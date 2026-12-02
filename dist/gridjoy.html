@@ -992,7 +992,6 @@ button.lg-perk:active{transform:scale(.98)}
 .ac-related{margin-top:16px}
 .ac-related div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ac-chip{min-height:40px;display:inline-flex;align-items:center;gap:5px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:600;background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.ac-prof .ac-next{margin-top:12px}
 /* mini board: 9×9, thick lines between boxes */
 .mb{display:grid;grid-template-columns:repeat(9,1fr);width:100%;max-width:340px;margin:0 auto;aspect-ratio:1;border:2px solid var(--board-thick);border-radius:8px;overflow:hidden;background:var(--board-thin);gap:1px}
 .mb-c{display:flex;align-items:center;justify-content:center;background:var(--board-bg);font-style:normal;font-family:var(--font-num);font-size:15px;color:var(--given);min-width:0;min-height:0}
@@ -1018,6 +1017,45 @@ button.lg-perk:active{transform:scale(.98)}
 /* avatar frame swatch (Profile) */
 .fr-dot{width:12px;height:12px;border-radius:50%;flex:none}
 button.duel-card{width:100%;text-align:left;font:inherit;color:inherit}
+/* Profile: Technique Academy card */
+.acp-head{display:flex;align-items:center;gap:12px}
+.acp-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--xp-soft);color:var(--xp)}
+.acp-titles{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.acp-titles span{font-size:13px;color:var(--ink-3)}
+.acp-all{min-height:44px;display:inline-flex;align-items:center;gap:2px;padding:0 4px 0 10px;margin-right:-6px;font-size:14px;font-weight:650;color:var(--accent)}
+.acp-levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:16px 0 0}
+.acp-lvl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.acp-lvl span{font-size:11.5px;font-weight:600;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acp-lvl i{display:block;height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden}
+.acp-lvl i b{display:block;height:100%;border-radius:3px;background:var(--lvl);min-width:0}
+.acp-lvl em{font-style:normal;font-size:12px;font-weight:700;color:var(--ink-2)}
+.acp-next{width:100%;display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px 14px 12px 12px;border-radius:var(--r-lg);text-align:left;color:var(--ink);background:color-mix(in srgb, var(--lvl) 8%, var(--surface-2));box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--lvl) 22%, transparent)}
+.acp-next:active{transform:scale(.99)}
+.acp-ring{position:relative;width:52px;height:52px;flex:none}
+.acp-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:750}
+.acp-next-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.acp-next-txt b{font-size:16px;font-weight:700}
+.acp-next-txt>span:last-child{font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acp-go{flex:none;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--accent-ink)}
+.acp-next-txt .ac-eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acp-done .ac-medal{flex:none}
+.acp-done{display:flex;align-items:center;gap:14px;margin-top:16px;padding:14px;border-radius:var(--r-lg);background:var(--success-soft)}
+.acp-done b{display:block;font-size:15.5px}
+.acp-done span span{display:block;font-size:13px;color:var(--ink-2);margin-top:2px}
+.acp-shelf-head{display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px}
+.acp-shelf-head .num{font-size:12.5px;color:var(--ink-3)}
+.acp-shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.acp-badge{min-width:0;min-height:96px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 2px;border-radius:14px;color:var(--ink-3)}
+.acp-badge:active{background:var(--surface-2)}
+.acp-medal{position:relative;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.acp-medal .ac-ring{position:absolute;inset:0}
+.acp-medal b{font-size:13px;font-weight:700;color:var(--ink-2)}
+.acp-badge.on .acp-medal{background:var(--lvl);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb, var(--lvl) 20%, transparent)}
+.acp-name{font-size:11.5px;font-weight:600;line-height:1.25;text-align:center;color:var(--ink-2)}
+.acp-badge.on .acp-name{color:var(--ink)}
+.acp-badge.more .acp-medal{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.acp-badge.more b{color:var(--accent)}
+.acp-badge.more .acp-name{color:var(--accent)}
 /* Store: coin packs, Premium plans, board themes and fonts. */
 .store{max-width:720px}
 .bal{display:flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:19px;background:var(--coin-soft);color:var(--coin);font-weight:800;font-size:16px}
@@ -5083,6 +5121,25 @@ function logSkills() {
   const cut = dayKey(addDays(new Date(), -ECON.skillTrendDays - 1));
   for (const k of Object.keys(S.skillLog)) if (k < cut) delete S.skillLog[k];
 }
+/* Technique Academy card: mastery by difficulty, what to do next, and the badge shelf (earned first). */
+const ACP_SHELF = 5; // badge tiles in one row: the 4 most relevant, then "+N more"
+function academyProfileCard() {
+  const av = TECHS.filter(t => t.hint), prog = new Map(av.map(t => [t, academyProgress(t)])), m = [...prog.values()].filter(p => p.mastered).length;
+  const levels = LV.map((L, lv) => { const ts = av.filter(t => t.lvl === lv); return { L, lv, n: ts.length, m: ts.filter(t => prog.get(t).mastered).length }; }).filter(x => x.n);
+  const next = academyNext(), np = next && prog.get(next);
+  const shelf = [...av].sort((a, b) => (prog.get(b).mastered - prog.get(a).mastered) || (prog.get(b).done - prog.get(a).done) || (a.lvl - b.lvl));
+  return `<section class="card pad20 acp">
+    <div class="acp-head"><span class="acp-ic">${ic('book')}</span><div class="acp-titles"><h2 class="h-sec">Technique Academy</h2><span>${m ? `${m} of ${av.length} badges earned` : `${av.length} badges to earn`}</span></div></div>
+    <div class="acp-levels" role="list" aria-label="Mastery by difficulty">${levels.map(x => `<div class="acp-lvl" role="listitem" style="${lvlStyle(x.lv)}" aria-label="${x.L.name}: ${x.m} of ${x.n} mastered"><span>${x.L.name}</span><i><b style="width:${(x.m / x.n * 100).toFixed(0)}%"></b></i><em class="num">${x.m}/${x.n}</em></div>`).join('')}</div>
+    ${next ? `<button class="acp-next" data-act="lesson" data-id="${next.id}" style="${lvlStyle(next.lvl)}">
+        <span class="acp-ring">${acRing(np.done / np.total, 52, 5)}<b class="num">${np.done}/${np.total}</b></span>
+        <span class="acp-next-txt"><span class="ac-eyebrow">${np.done ? 'Continue' : 'Up next'} · ${LV[next.lvl].name}</span><b>${next.name}</b><span>${np.done ? `${np.total - np.done} more to the badge` : `${np.total} practice puzzles to the badge`}</span></span>
+        <span class="acp-go">${ic('chev', 'sm')}</span></button>`
+      : `<div class="acp-done"><span class="ac-medal">${ic('check')}</span><span><b>Every badge earned</b><span>You've mastered all ${av.length} techniques the Academy teaches today.</span></span></div>`}
+    <div class="acp-shelf-head"><span class="ac-eyebrow">Badges</span><button class="acp-all" data-act="academy-open" aria-label="See all lessons in the Technique Academy">See all${ic('chev', 'xs')}</button></div>
+    <div class="acp-shelf" role="list">${shelf.slice(0, ACP_SHELF - 1).map(t => { const p = prog.get(t); return `<button class="acp-badge ${p.mastered ? 'on' : ''}" role="listitem" data-act="lesson" data-id="${t.id}" style="${lvlStyle(t.lvl)}" aria-label="${t.name}: ${p.mastered ? 'badge earned' : `${p.done} of ${p.total} practice puzzles`}"><span class="acp-medal">${p.mastered ? ic('check') : `${acRing(p.done / p.total, 48, 3)}<b class="num">${p.done}</b>`}</span><span class="acp-name">${t.name}</span></button>`; }).join('')}${shelf.length >= ACP_SHELF ? `<button class="acp-badge more" role="listitem" data-act="academy-open" aria-label="See all ${shelf.length} badges"><span class="acp-medal"><b class="num">+${shelf.length - ACP_SHELF + 1}</b></span><span class="acp-name">More</span></button>` : ''}</div>
+  </section>`;
+}
 function renderProfile() {
   const li = levelInfo(), stk = streak();
   const next = UNLOCKS.filter(u => u[0] > li.level).slice(0, 3);
@@ -5099,12 +5156,7 @@ function renderProfile() {
           <div class="stack gap12">${(() => { const tr = skillTrend(); return skills().map(([n, v], k) => { const d = tr ? tr[k] : null; return `<div class="skill${tr ? ' trend' : ''}"><span>${n}</span><div class="progress"><i style="width:${v}%"></i></div><b class="num" style="text-align:right">${v}</b>${tr ? `<em class="sk-d ${d > 0 ? 'up' : d < 0 ? 'down' : ''}" aria-label="${d > 0 ? 'up' : d < 0 ? 'down' : 'no change'} ${Math.abs(d)} in ${ECON.skillTrendDays} days">${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '±0'}</em>` : ''}</div>`; }).join(''); })()}</div>
           ${S.completed ? '' : '<p class="muted" style="font-size:13px;margin:12px 0 0">Finish a few puzzles to build your profile.</p>'}
         </section>
-        ${(() => { const av = TECHS.filter(t => t.hint), m = masteredTechs().length; return `<section class="card pad20 ac-prof"><div class="between"><h2 class="h-sec">Technique Academy</h2><span class="muted num" style="font-size:12.5px">${m} of ${av.length} badges</span></div>
-          <div class="progress" style="margin:12px 0 4px"><i style="width:${(m / av.length * 100).toFixed(1)}%;background:var(--success)"></i></div>
-          ${academyNextCard(academyNext())}
-          <div class="ac-badges">${av.map(t => { const on = academyProgress(t).mastered; return `<button class="${on ? 'on' : ''}" data-act="lesson" data-id="${t.id}" aria-label="${t.name}, ${on ? 'mastered' : 'not mastered yet'}">${on ? ic('check', 'xs') : `<span class="fr-dot" style="background:${DIFF_COLORS[t.lvl]}"></span>`}${t.name}</button>`; }).join('')}</div>
-          <button class="btn second block" style="margin-top:12px" data-act="academy-open">${ic('book', 'sm')}Open Academy</button>
-        </section>`; })()}
+        ${academyProfileCard()}
         ${S.owned.frames.length || li.level >= ECON.milestones.from ? `<section class="card pad20"><div class="between"><h2 class="h-sec">Avatar frames</h2><span class="muted num" style="font-size:12.5px">${S.owned.frames.length} / ${FRAMES.length}</span></div>
           <p class="muted" style="font-size:13.5px;margin:6px 0 0">Every ${ECON.milestones.every} levels after Level ${ECON.milestones.from}: a new frame and +${ECON.milestones.coins} coins.</p>
           <div class="ac-badges">${FRAMES.map(f => { const own = S.owned.frames.includes(f.id), on = S.equip.frame === f.id; return `<button class="${on ? 'on' : ''}" ${own ? `data-act="equip-frame" data-id="${f.id}"` : 'aria-disabled="true"'} aria-label="${f.n} frame, ${on ? 'in use' : own ? 'owned' : 'Level ' + f.lvl}"><span class="fr-dot" style="background:${f.c}"></span>${own ? f.n : `${f.n} · Level ${f.lvl}`}</button>`; }).join('')}</div>

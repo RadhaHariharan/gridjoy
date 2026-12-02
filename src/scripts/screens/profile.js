@@ -39,6 +39,25 @@ function logSkills() {
   const cut = dayKey(addDays(new Date(), -ECON.skillTrendDays - 1));
   for (const k of Object.keys(S.skillLog)) if (k < cut) delete S.skillLog[k];
 }
+/* Technique Academy card: mastery by difficulty, what to do next, and the badge shelf (earned first). */
+const ACP_SHELF = 5; // badge tiles in one row: the 4 most relevant, then "+N more"
+function academyProfileCard() {
+  const av = TECHS.filter(t => t.hint), prog = new Map(av.map(t => [t, academyProgress(t)])), m = [...prog.values()].filter(p => p.mastered).length;
+  const levels = LV.map((L, lv) => { const ts = av.filter(t => t.lvl === lv); return { L, lv, n: ts.length, m: ts.filter(t => prog.get(t).mastered).length }; }).filter(x => x.n);
+  const next = academyNext(), np = next && prog.get(next);
+  const shelf = [...av].sort((a, b) => (prog.get(b).mastered - prog.get(a).mastered) || (prog.get(b).done - prog.get(a).done) || (a.lvl - b.lvl));
+  return `<section class="card pad20 acp">
+    <div class="acp-head"><span class="acp-ic">${ic('book')}</span><div class="acp-titles"><h2 class="h-sec">Technique Academy</h2><span>${m ? `${m} of ${av.length} badges earned` : `${av.length} badges to earn`}</span></div></div>
+    <div class="acp-levels" role="list" aria-label="Mastery by difficulty">${levels.map(x => `<div class="acp-lvl" role="listitem" style="${lvlStyle(x.lv)}" aria-label="${x.L.name}: ${x.m} of ${x.n} mastered"><span>${x.L.name}</span><i><b style="width:${(x.m / x.n * 100).toFixed(0)}%"></b></i><em class="num">${x.m}/${x.n}</em></div>`).join('')}</div>
+    ${next ? `<button class="acp-next" data-act="lesson" data-id="${next.id}" style="${lvlStyle(next.lvl)}">
+        <span class="acp-ring">${acRing(np.done / np.total, 52, 5)}<b class="num">${np.done}/${np.total}</b></span>
+        <span class="acp-next-txt"><span class="ac-eyebrow">${np.done ? 'Continue' : 'Up next'} · ${LV[next.lvl].name}</span><b>${next.name}</b><span>${np.done ? `${np.total - np.done} more to the badge` : `${np.total} practice puzzles to the badge`}</span></span>
+        <span class="acp-go">${ic('chev', 'sm')}</span></button>`
+      : `<div class="acp-done"><span class="ac-medal">${ic('check')}</span><span><b>Every badge earned</b><span>You've mastered all ${av.length} techniques the Academy teaches today.</span></span></div>`}
+    <div class="acp-shelf-head"><span class="ac-eyebrow">Badges</span><button class="acp-all" data-act="academy-open" aria-label="See all lessons in the Technique Academy">See all${ic('chev', 'xs')}</button></div>
+    <div class="acp-shelf" role="list">${shelf.slice(0, ACP_SHELF - 1).map(t => { const p = prog.get(t); return `<button class="acp-badge ${p.mastered ? 'on' : ''}" role="listitem" data-act="lesson" data-id="${t.id}" style="${lvlStyle(t.lvl)}" aria-label="${t.name}: ${p.mastered ? 'badge earned' : `${p.done} of ${p.total} practice puzzles`}"><span class="acp-medal">${p.mastered ? ic('check') : `${acRing(p.done / p.total, 48, 3)}<b class="num">${p.done}</b>`}</span><span class="acp-name">${t.name}</span></button>`; }).join('')}${shelf.length >= ACP_SHELF ? `<button class="acp-badge more" role="listitem" data-act="academy-open" aria-label="See all ${shelf.length} badges"><span class="acp-medal"><b class="num">+${shelf.length - ACP_SHELF + 1}</b></span><span class="acp-name">More</span></button>` : ''}</div>
+  </section>`;
+}
 function renderProfile() {
   const li = levelInfo(), stk = streak();
   const next = UNLOCKS.filter(u => u[0] > li.level).slice(0, 3);
@@ -55,12 +74,7 @@ function renderProfile() {
           <div class="stack gap12">${(() => { const tr = skillTrend(); return skills().map(([n, v], k) => { const d = tr ? tr[k] : null; return `<div class="skill${tr ? ' trend' : ''}"><span>${n}</span><div class="progress"><i style="width:${v}%"></i></div><b class="num" style="text-align:right">${v}</b>${tr ? `<em class="sk-d ${d > 0 ? 'up' : d < 0 ? 'down' : ''}" aria-label="${d > 0 ? 'up' : d < 0 ? 'down' : 'no change'} ${Math.abs(d)} in ${ECON.skillTrendDays} days">${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '±0'}</em>` : ''}</div>`; }).join(''); })()}</div>
           ${S.completed ? '' : '<p class="muted" style="font-size:13px;margin:12px 0 0">Finish a few puzzles to build your profile.</p>'}
         </section>
-        ${(() => { const av = TECHS.filter(t => t.hint), m = masteredTechs().length; return `<section class="card pad20 ac-prof"><div class="between"><h2 class="h-sec">Technique Academy</h2><span class="muted num" style="font-size:12.5px">${m} of ${av.length} badges</span></div>
-          <div class="progress" style="margin:12px 0 4px"><i style="width:${(m / av.length * 100).toFixed(1)}%;background:var(--success)"></i></div>
-          ${academyNextCard(academyNext())}
-          <div class="ac-badges">${av.map(t => { const on = academyProgress(t).mastered; return `<button class="${on ? 'on' : ''}" data-act="lesson" data-id="${t.id}" aria-label="${t.name}, ${on ? 'mastered' : 'not mastered yet'}">${on ? ic('check', 'xs') : `<span class="fr-dot" style="background:${DIFF_COLORS[t.lvl]}"></span>`}${t.name}</button>`; }).join('')}</div>
-          <button class="btn second block" style="margin-top:12px" data-act="academy-open">${ic('book', 'sm')}Open Academy</button>
-        </section>`; })()}
+        ${academyProfileCard()}
         ${S.owned.frames.length || li.level >= ECON.milestones.from ? `<section class="card pad20"><div class="between"><h2 class="h-sec">Avatar frames</h2><span class="muted num" style="font-size:12.5px">${S.owned.frames.length} / ${FRAMES.length}</span></div>
           <p class="muted" style="font-size:13.5px;margin:6px 0 0">Every ${ECON.milestones.every} levels after Level ${ECON.milestones.from}: a new frame and +${ECON.milestones.coins} coins.</p>
           <div class="ac-badges">${FRAMES.map(f => { const own = S.owned.frames.includes(f.id), on = S.equip.frame === f.id; return `<button class="${on ? 'on' : ''}" ${own ? `data-act="equip-frame" data-id="${f.id}"` : 'aria-disabled="true"'} aria-label="${f.n} frame, ${on ? 'in use' : own ? 'owned' : 'Level ' + f.lvl}"><span class="fr-dot" style="background:${f.c}"></span>${own ? f.n : `${f.n} · Level ${f.lvl}`}</button>`; }).join('')}</div>

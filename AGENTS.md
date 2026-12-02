@@ -183,7 +183,7 @@ Useful console helpers on the dev page (all globals):
 | 21 | `screens/daily.js` | Daily: today's card, streak card and chain, freeze pill and sheet, month calendar, trophy |
 | 22 | `screens/games.js` | Mini-games: list, locks, early unlock, boosts |
 | 23 | `screens/leagues.js` | `TIERS`, `leagueStandings`, `leagueData`, `settleWeek`, League/Friends/Global tabs, result sheet, shield, floating rank row |
-| 24 | `screens/profile.js` | Profile: name, stats, League line, badges, trophy cabinet, rename, Technique Academy card; skill profile (Technique = Academy mastery + `S.techSeen`) |
+| 24 | `screens/profile.js` | Profile: name, stats, League line, badges, trophy cabinet, rename, Technique Academy card (`academyProfileCard`: mastery per difficulty, next step, one row of badges); skill profile (Technique = Academy mastery + `S.techSeen`) |
 | 24b | `screens/academy.js` | Technique Academy: lesson sheets (rule, how to spot, worked example on a mini board), practice puzzles from `Engine.practiceSet`, progress in `S.academy`, `academyRecord` (called by `finishGame`) |
 | 25 | `screens/settings.js` | Settings screen and options; `loadDemo()` (sample player); reset |
 | 26 | `screens/store.js` | Store: `THEMES`, `FONTS`, coin packs, `SKUS`, Premium, `LOGIN` rewards, freeze/shield rows, ad coins |

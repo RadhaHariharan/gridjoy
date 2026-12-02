@@ -2,6 +2,20 @@
 
 Newest first. Every task adds an entry. The format is in AGENTS.md §16.
 
+## 2026-12-02 — Profile: Technique Academy card redesign
+- The card now shows, top to bottom:
+  - a header with an icon, title and "3 of 13 badges earned";
+  - mastery by difficulty (a bar per level in its color, e.g. Medium 1/3);
+  - one Continue / Up next card with a progress ring, the level and "2 more to the badge" (an "Every badge earned" state when all are done);
+  - a single row of badge tiles (earned first, then in progress with their practice ring) ending in "+N More";
+  - one "See all" link to the Academy.
+- Replaces the old card's 13 wrapping chips and duplicate buttons. No sideways scrolling, following the layout rule.
+- Files: src/scripts/screens/profile.js (`academyProfileCard`, `ACP_SHELF`), src/styles/screens/academy.css.
+- Rules/numbers: none.
+- Tests: added academy · profile academy card (sample, new and all-mastered players on iPhone SE: per-level counts, the right next step, badge row order, title on one line, nothing clipped, See all). Visual baseline updated after review for profile (light and dark, iPhone and iPad).
+- PRD: n/a
+- Follow-ups: none.
+
 ## 2026-12-02 — Fixed sheet headers; Technique Academy redesign
 - Every sheet's title row (title, subtitle, close, optional back) now stays fixed while only the content scrolls. `openSheet` moves the `sheetHead` row into a new fixed `#sheet-head`, and a hairline appears under it once you scroll. The win screen's heading is pinned the same way and gained a close button. Checked all 18 sheets on iPhone SE: every titled sheet keeps its title fixed, and confirm dialogs and League results fit without scrolling.
 - Technique Academy redesigned:

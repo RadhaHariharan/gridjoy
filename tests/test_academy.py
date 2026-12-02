@@ -44,3 +44,22 @@ async def test_entry_points_open_lessons(b):
     n = await pg.evaluate("document.querySelectorAll('#sheet .ac-row').length")
     expect(n == await pg.evaluate("TECHS.length"), f"Academy lists every technique ({n})")
     expect(not errors, errors)
+
+async def test_profile_academy_card(b):
+    """The Profile card: mastery per difficulty, the right next step, the badge shelf, and no clipped text on the smallest phone."""
+    for setup, want_next in (("loadDemo(); save()", True), ("S=freshState(); S.onboarded=true; save()", True), ("loadDemo(); save()", False)):
+        pg, errors = await page(b, 375, 667, setup, preview='se')
+        if not want_next: await pg.evaluate("DEV_ACTIONS.academy('all')")
+        await pg.evaluate("closeSheet(true); showTab('profile')"); await pg.wait_for_timeout(250)
+        r = await pg.evaluate("""(()=>{ const c=document.querySelector('#tab-profile .acp'), cr=c.getBoundingClientRect(), av=TECHS.filter(t=>t.hint);
+          const levels=[...c.querySelectorAll('.acp-lvl em')].map(e=>e.textContent), expectL=LV.map((L,lv)=>av.filter(t=>t.lvl===lv)).filter(x=>x.length).map(x=>`${x.filter(t=>academyProgress(t).mastered).length}/${x.length}`);
+          const next=c.querySelector('.acp-next'), nx=academyNext();
+          return { levelsOk: JSON.stringify(levels)===JSON.stringify(expectL), nextOk: nx ? next && next.dataset.id===nx.id : !!c.querySelector('.acp-done'),
+            shelf: c.querySelectorAll('.acp-badge:not(.more)').length===Math.min(av.length, ACP_SHELF-1) && !!c.querySelector('.acp-badge.more'), earnedFirst: (()=>{ const tiles=[...c.querySelectorAll('.acp-badge:not(.more)')].map(b=>b.classList.contains('on')); return tiles.indexOf(false)<0 || !tiles.slice(tiles.indexOf(false)).includes(true) })(),
+            titleOneLine: c.querySelector('h2').getBoundingClientRect().height < 30,
+            clipped: [...c.querySelectorAll('h2,b,span,em')].filter(e=>!e.closest('.acp-shelf')&&e.getBoundingClientRect().right>cr.right+1).length }})()""")
+        expect(r['levelsOk'] and r['nextOk'] and r['shelf'] and r['earnedFirst'] and r['titleOneLine'] and r['clipped'] == 0, f"{setup} all={not want_next}: {r}")
+        await pg.click('#tab-profile .acp [data-act="academy-open"]'); await pg.wait_for_timeout(250)
+        expect(await pg.inner_text('#sheet-title') == 'Technique Academy', "See all opens the Academy")
+        expect(not errors, errors)
+        await pg.context.close()
