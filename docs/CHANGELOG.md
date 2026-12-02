@@ -2,6 +2,19 @@
 
 Newest first. Every task adds an entry. The format is in AGENTS.md §16.
 
+## 2026-12-02 — Hints and grading: Hidden Pair, Hidden Triple, Swordfish, XY-Wing
+- Hints now explain 11 techniques. New: Hidden Pair, Hidden Triple, Swordfish and XY-Wing, each with its cells highlighted and a plain explanation.
+- Grades are now: 0 singles · 1 Pointing, Naked or Hidden Pair · 2 Box-Line Reduction or a Naked or Hidden Triple · 3 X-Wing or Swordfish · 4 XY-Wing · 5 beyond (chains, coloring).
+  - Expert now matches the PRD (X-Wing or Swordfish).
+  - Master puzzles need exactly an XY-Wing, so hints can explain every step of every puzzle at every level. In a check of 360 generated puzzles, no hint fell back to "Candidate check".
+- Hidden Pair moved from Hard to Medium in the technique list, because Medium puzzles can need it.
+- Rebuilt the puzzle bank (`npm run puzzles`, about 70 s).
+- Files: src/scripts/engine/sudoku.js (`hiddenSubsets`, `swordfish`, `xyWing`, `FINDER_GRADE`, `GRADES`, grade 5, `LEVELS` comment, technique flags), src/scripts/engine/puzzle-bank.js (regenerated); AGENTS.md §1, §5.2, §8.1.
+- Rules/numbers: none.
+- Tests: hints · hints explain launch techniques → hints · hints explain every technique. It adds a fixed Swordfish position, sweeps Medium to Master (400 puzzles: no wrong hint, no unexplained step, all 11 techniques seen). Checked by hand: 22,683 hints on 400 minimal puzzles, plus 3 Swordfish positions. No wrong hints, and the guard against wrong eliminations never fired. No visual change. 33 of 33 pass.
+- PRD: Expert now matches. Master differs: chains and coloring are not built (AGENTS.md §1).
+- Follow-ups: chains and coloring for hints and grading, so Master can include them.
+
 ## 2026-12-02 — Puzzles graded by the techniques they need
 - Every puzzle now needs exactly its level's hardest technique, as the PRD asks. Before, the generator only counted givens: 93% of Medium puzzles and 42% of Master puzzles could be solved with singles alone.
   - Beginner, Easy: singles only (44 and 38 givens)

@@ -72,7 +72,7 @@ const Engine = (() => {
     })(0);
     return g;
   }
-  // `grade` = the hardest step a puzzle at this level needs (see grade()): 0 singles, 1 pairs, 2 triples and box-line, 3 X-Wing, 4 more than X-Wing.
+  // `grade` = the hardest step a puzzle at this level needs (see grade()): 0 singles, 1 pairs, 2 triples and box-line, 3 X-Wing or Swordfish, 4 XY-Wing.
   // `givens` is a guide only: puzzles are topped up toward it without changing their grade.
   const LEVELS = [
     { id: 'beginner', name: 'Beginner', givens: 44, par: 6, base: 5, mult: 1, xp: 20, tech: 'Naked and Hidden Singles', grade: 0 },
@@ -93,8 +93,8 @@ const Engine = (() => {
     { id: 'pointing-pair', name: 'Pointing Pair', lvl: 2, launch: true, hint: true, tip: "When a number's spots in a box sit in one line, remove it from the rest of that line.", spot: "Inside a box, check whether a number's candidates all sit on one row or column." },
     { id: 'naked-triple', name: 'Naked Triple', lvl: 3, launch: true, hint: true, tip: 'If three cells in a row, column or box share only three numbers between them, remove those numbers from the rest of it.', spot: 'Find three cells whose pencil marks together use just three numbers.' },
     { id: 'box-line', name: 'Box-Line Reduction', lvl: 3, launch: true, hint: true, tip: "When a number's spots in a row or column all sit in one box, remove it from the rest of that box.", spot: 'Scan a row or column for a number that only fits inside one box.' },
-    { id: 'hidden-pair', name: 'Hidden Pair', lvl: 3, launch: false, hint: false, tip: 'If two numbers fit in only the same two cells of a row, column or box, remove every other number from those two cells.', spot: 'Pick two numbers and check whether they share exactly the same two spots in a unit.' },
-    { id: 'hidden-triple', name: 'Hidden Triple', lvl: 3, launch: false, hint: false, tip: 'If three numbers fit in only the same three cells of a row, column or box, remove every other number from those cells.', spot: 'Look for three numbers whose spots in a unit all fall inside the same three cells.' },
+    { id: 'hidden-pair', name: 'Hidden Pair', lvl: 2, launch: false, hint: true, tip: 'If two numbers fit in only the same two cells of a row, column or box, remove every other number from those two cells.', spot: 'Pick two numbers and check whether they share exactly the same two spots in a unit.' },
+    { id: 'hidden-triple', name: 'Hidden Triple', lvl: 3, launch: false, hint: true, tip: 'If three numbers fit in only the same three cells of a row, column or box, remove every other number from those cells.', spot: 'Look for three numbers whose spots in a unit all fall inside the same three cells.' },
     { id: 'x-wing', name: 'X-Wing', lvl: 4, launch: true, hint: true, tip: 'If a number fits in exactly two cells in each of two rows, and those cells share two columns, remove it from the rest of those columns.', spot: 'Look for one number making a rectangle of four candidates across two rows.' },
     { id: 'naked-quad', name: 'Naked Quad', lvl: 4, launch: false, hint: false, tip: 'If four cells in a row, column or box share only four numbers between them, remove those numbers from the rest of it.', spot: 'Find four cells whose pencil marks together use just four numbers.' },
     { id: 'hidden-quad', name: 'Hidden Quad', lvl: 4, launch: false, hint: false, tip: 'If four numbers fit in only the same four cells of a row, column or box, remove every other number from those cells.', spot: 'Look for four numbers whose spots in a unit all fall inside the same four cells.' },
@@ -104,9 +104,9 @@ const Engine = (() => {
     { id: 'xyz-wing', name: 'XYZ-Wing', lvl: 4, launch: false, hint: false, tip: 'A cell with candidates XYZ sees an XZ cell and a YZ cell: any cell that sees all three can\'t be Z.', spot: 'Look for a three-candidate cell next to two two-candidate cells that share its numbers.' },
     { id: 'w-wing', name: 'W-Wing', lvl: 4, launch: false, hint: false, tip: 'Two cells with the same two candidates, linked by a number with only two spots: cells that see both can\'t hold their other number.', spot: 'Find two matching pairs that are not in the same unit, then look for a two-spot link between them.' },
     { id: 'finned-x-wing', name: 'Finned X-Wing', lvl: 4, launch: false, hint: false, tip: 'An X-Wing with one extra candidate, the fin. Remove the number only from cells that see the fin as well.', spot: 'Look for an almost-X-Wing where one row has an extra candidate in the same box as a corner.' },
-    { id: 'swordfish', name: 'Swordfish', lvl: 4, launch: false, hint: false, tip: 'An X-Wing across three rows and three columns: remove the number from the rest of those columns.', spot: 'Find a number that fits in two or three cells in each of three rows, all inside the same three columns.' },
+    { id: 'swordfish', name: 'Swordfish', lvl: 4, launch: false, hint: true, tip: 'An X-Wing across three rows and three columns: remove the number from the rest of those columns.', spot: 'Find a number that fits in two or three cells in each of three rows, all inside the same three columns.' },
     { id: 'jellyfish', name: 'Jellyfish', lvl: 5, launch: false, hint: false, tip: 'An X-Wing across four rows and four columns: remove the number from the rest of those columns.', spot: 'Find a number that fits in two to four cells in each of four rows, all inside the same four columns.' },
-    { id: 'xy-wing', name: 'XY-Wing', lvl: 5, launch: false, hint: false, tip: 'A two-candidate cell sees two others that share a third number; any cell that sees both of those can\'t be that number.', spot: 'Look for three two-candidate cells: AB in the middle, AC and BC around it.' },
+    { id: 'xy-wing', name: 'XY-Wing', lvl: 5, launch: false, hint: true, tip: 'A two-candidate cell sees two others that share a third number; any cell that sees both of those can\'t be that number.', spot: 'Look for three two-candidate cells: AB in the middle, AC and BC around it.' },
     { id: 'chains', name: 'Chains', lvl: 5, launch: false, hint: false, tip: 'Link cells where "if not here, then there" holds. Follow the chain to rule out a number at its ends.', spot: 'Start from a number with only two spots in a unit and follow the links.' },
     { id: 'coloring', name: 'Coloring', lvl: 5, launch: false, hint: false, tip: 'Give one number two colors along cells where it has only two spots. A cell that sees both colors can\'t hold it.', spot: 'Pick one number and shade its two-spot pairs in alternating colors.' },
     { id: 'unique-rectangle', name: 'Unique Rectangle', lvl: 5, launch: false, hint: false, tip: 'A puzzle has only one solution, so four cells in two boxes can\'t all end up as the same two numbers. Remove what would make that happen.', spot: 'Look for four cells in a rectangle across two boxes where three show the same two candidates.' },
@@ -280,14 +280,75 @@ const Engine = (() => {
     }
     return out;
   }
-  const FINDERS = [pointing, c => nakedSubsets(c, 2, 'Naked Pair'), boxLine, c => nakedSubsets(c, 3, 'Naked Triple'), xWing];
+  function hiddenSubsets(cand, n, tech) {
+    const out = [];
+    for (const { type, u, cells } of ALL_UNITS) {
+      const spots = d => cells.filter(i => cand[i] & (1 << d));
+      const ds = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => { const k = spots(d).length; return k >= 2 && k <= n; });
+      for (const set of combos(ds, n)) {
+        const where = [...new Set(set.flatMap(spots))];
+        if (where.length !== n) continue;
+        const keep = set.reduce((a, d) => a | (1 << d), 0);
+        const removes = where.filter(i => cand[i] & ~keep).map(i => [i, cand[i] & ~keep]);
+        if (!removes.length) continue;
+        const unit = unitName(type, u), N = n === 2 ? 'two' : 'three';
+        out.push(...elim(tech, removes, where.sort((a, b) => a - b), cells, `Look at ${unit}. ${n === 2 ? 'Two' : 'Three'} numbers there fit in only the same ${N} cells.`,
+          `In ${unit}, the ${listAnd(set)} fit only in ${cellsText(where.sort((a, b) => a - b))}. Those ${N} cells must hold those ${N} numbers, so they can't be anything else.`));
+      }
+    }
+    return out;
+  }
+  function swordfish(cand) {
+    const out = [];
+    for (const [type, other, idx, oidx] of [['row', 'col', ROW, COL], ['col', 'row', COL, ROW]]) for (let d = 1; d <= 9; d++) {
+      const lines = [];
+      for (let u = 0; u < 9; u++) { const sp = UNITS[type][u].filter(i => cand[i] & (1 << d)); if (sp.length >= 2 && sp.length <= 3) lines.push(sp); }
+      for (const trio of combos(lines, 3)) {
+        const cover = [...new Set(trio.flat().map(oidx))];
+        if (cover.length !== 3) continue;
+        const fish = trio.flat(), base = trio.map(sp => idx(sp[0]));
+        const removes = cover.flatMap(l => UNITS[other][l]).filter(i => !fish.includes(i) && cand[i] & (1 << d)).map(i => [i, 1 << d]);
+        if (!removes.length) continue;
+        const L = t => t === 'row' ? 'rows' : 'columns', cs = cover.sort((a, b) => a - b).map(x => x + 1), bs = base.map(x => x + 1);
+        out.push(...elim('Swordfish', removes, fish, [...base.flatMap(b => UNITS[type][b]), ...cover.flatMap(l => UNITS[other][l])],
+          `Look at where the ${d} can go in ${L(type)} ${listAnd(bs)}.`,
+          `In ${L(type)} ${listAnd(bs)}, the ${d} only fits in ${L(other)} ${listAnd(cs)}. Each of those ${L(type)} needs a ${d}, so these three ${L(type)} use up the ${d} for those three ${L(other)}. No other cell in ${L(other)} ${listAnd(cs, 'or')} can be ${d}.`));
+      }
+    }
+    return out;
+  }
+  function xyWing(cand) {
+    const out = [];
+    const two = i => cand[i] && bitCount(cand[i]) === 2;
+    for (let p = 0; p < 81; p++) {
+      if (!two(p)) continue;
+      const [x, y] = digitsOf(cand[p]);
+      const wings = PEERS[p].filter(i => two(i) && bitCount(cand[i] & cand[p]) === 1);
+      for (const a of wings) for (const b of wings) {
+        if (a >= b || !(cand[a] & (1 << x)) === !(cand[b] & (1 << x))) continue; // one wing shares x, the other y
+        const za = cand[a] & ~cand[p], zb = cand[b] & ~cand[p];
+        if (za !== zb) continue;
+        const z = digitsOf(za)[0];
+        const removes = PEERS[a].filter(i => i !== p && i !== b && PEERS[b].includes(i) && cand[i] & za).map(i => [i, za]);
+        if (!removes.length) continue;
+        const [wx, wy] = cand[a] & (1 << x) ? [a, b] : [b, a];
+        out.push(...elim('XY-Wing', removes, [p, a, b], [p, a, b, ...removes.map(r => r[0])],
+          `Look at ${cellName(p)}. It can only be ${x} or ${y}, and two cells it sees share a third number.`,
+          `${cap(cellName(p))} can only be ${x} or ${y}. If it's ${x}, then ${cellName(wx)} must be ${z}; if it's ${y}, then ${cellName(wy)} must be ${z}. Either way one of them is ${z}, so a cell that sees both of them can't be ${z}.`));
+      }
+    }
+    return out;
+  }
+  // Easiest first. FINDER_GRADE (below) gives each one's difficulty grade.
+  const FINDERS = [pointing, c => nakedSubsets(c, 2, 'Naked Pair'), c => hiddenSubsets(c, 2, 'Hidden Pair'), boxLine, c => nakedSubsets(c, 3, 'Naked Triple'), c => hiddenSubsets(c, 3, 'Hidden Triple'), xWing, swordfish, xyWing];
   const applyElim = (cand, e) => { const c = cand.slice(); for (const [i, m] of e.removes) c[i] &= ~m; return c; };
 
   // ---------- Grader ----------
   // Solves like a person (easiest technique first) and reports the hardest step needed:
-  // 0 singles · 1 Pointing Pair / Naked Pair · 2 Box-Line Reduction / Naked Triple · 3 X-Wing · 4 needs more than X-Wing.
-  const FINDER_GRADE = [1, 1, 2, 2, 3];
-  const GRADES = ['Singles only', 'Pointing Pair or Naked Pair', 'Box-Line Reduction or Naked Triple', 'X-Wing', 'A technique beyond X-Wing'];
+  // 0 singles · 1 Pointing, Naked or Hidden Pair · 2 Box-Line Reduction, Naked or Hidden Triple · 3 X-Wing, Swordfish
+  // · 4 XY-Wing · 5 needs more than these (chains, coloring…).
+  const FINDER_GRADE = [1, 1, 1, 2, 2, 2, 3, 3, 4];
+  const GRADES = ['Singles only', 'A Pointing, Naked or Hidden Pair', 'Box-Line Reduction or a Naked or Hidden Triple', 'An X-Wing or Swordfish', 'An XY-Wing', 'A technique beyond XY-Wing'];
   function grade(puz) {
     const g = puz.slice(), cand = baseCands(g), used = new Set();
     let hardest = 0;
@@ -305,7 +366,7 @@ const Engine = (() => {
       }
       if (!moved) break;
     }
-    return { grade: 4, used: [...used] };
+    return { grade: 5, used: [...used] };
   }
 
   function singleHint(g, s) {
@@ -382,8 +443,8 @@ const Engine = (() => {
       i: best, d: solution[best], tech: 'Candidate check', proof: [], area: [...UNITS.row[r], ...UNITS.col[c]],
       nudge: `Look at row ${r + 1}, column ${c + 1}. It has the fewest possibilities on the board.`,
       nudgeArea: [best],
-      technique: `This cell can only be ${cs.join(' or ')}. The next step needs a harder technique than hints explain yet, such as a Swordfish or an XY-Wing. Try pencilling in the candidates around it.`,
-      steps: [`Possible numbers here: ${cs.join(', ')}.`, `The next logical step needs a technique beyond the seven that hints explain.`, `So the answer is ${solution[best]}.`],
+      technique: `This cell can only be ${cs.join(' or ')}. The next step needs a harder technique than hints explain yet, such as a chain or coloring. Try pencilling in the candidates around it.`,
+      steps: [`Possible numbers here: ${cs.join(', ')}.`, `The next logical step needs a technique hints don't explain yet.`, `So the answer is ${solution[best]}.`],
       missing: null
     };
   }

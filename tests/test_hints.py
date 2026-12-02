@@ -62,16 +62,20 @@ async def test_dev_readout_matches_panel(b):
         said = await pg.evaluate("devHintSource(2)[1]")
         expect(word in said, f"preset {preset}: dev readout says {said!r}")
 
-async def test_hints_explain_launch_techniques(b):
+async def test_hints_explain_every_technique(b):
     pg, errors = await page(b, 1440, 900, preview='phone')
     # a known Expert position whose next step needs an X-Wing
     r = await pg.evaluate("""(()=>{const g=[...'050370401410508079067194502500701004700000125030050897025000710070005940000817250'].map(Number), sol=Engine.solve(g);
       const H=Engine.explain(g,sol); return {tech:H.tech, ok:H.d===sol[H.i]&&!g[H.i], proof:H.proof.length, text:H.technique}})()""")
     expect(r['tech'] == 'X-Wing' and r['ok'] and r['proof'] == 4 and 'an X-Wing' in r['text'], f"X-Wing hint {r}")
-    # solve many hard puzzles with hints only: every hint must be right, and every launch technique must come up
-    r = await pg.evaluate("""(()=>{const seen={}; let wrong=0;
-      for (let lv=4; lv<6; lv++) for (let s=1; s<=150; s++) { const p=Engine.generate(lv, s*7919+lv), g=p.puzzle.slice();
-        while (g.some(v=>!v)) { const H=Engine.explain(g,p.solution); if (H.d!==p.solution[H.i]||g[H.i]) wrong++; seen[H.tech]=1; g[H.i]=H.d; } }
-      return {wrong, missing: TECHS.filter(t=>t.hint&&!seen[t.name]).map(t=>t.name)}})()""")
-    expect(r['wrong'] == 0 and not r['missing'], f"hint sweep {r}")
+    # known positions for the rarer techniques (found by searching graded puzzles)
+    for state, tech in (('060387200000240600000160000000632005020514308513798462750920834839450020040873500', 'Swordfish'),):
+        r = await pg.evaluate(f"""(()=>{{const g=[...'{state}'].map(Number), sol=Engine.solve(g), H=Engine.explain(g,sol); return {{tech:H.tech, ok:H.d===sol[H.i]&&!g[H.i], proof:H.proof.length}}}})()""")
+        expect(r['tech'] == tech and r['ok'] and r['proof'] >= 6, f"{tech} hint {r}")
+    # solve Medium to Master puzzles with hints only: every hint right, no unexplained step, every hint technique seen
+    r = await pg.evaluate("""(()=>{const seen={}; let wrong=0, unexplained=0;
+      for (let lv=2; lv<6; lv++) for (let s=1; s<=100; s++) { const p=Engine.generate(lv, s*7919+lv), g=p.puzzle.slice();
+        while (g.some(v=>!v)) { const H=Engine.explain(g,p.solution); if (H.d!==p.solution[H.i]||g[H.i]) wrong++; if (H.tech==='Candidate check') unexplained++; seen[H.tech]=1; g[H.i]=H.d; } }
+      return {wrong, unexplained, missing: TECHS.filter(t=>t.hint&&!seen[t.name]).map(t=>t.name)}})()""")
+    expect(r['wrong'] == 0 and r['unexplained'] == 0 and not r['missing'], f"hint sweep {r}")
     expect(not errors, errors)
