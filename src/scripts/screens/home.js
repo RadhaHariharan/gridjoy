@@ -44,7 +44,12 @@ function renderHome() {
   </div>`;
 }
 
+let todPreview = null; // desktop Inspector only: id of a technique to show on Home instead of today's
+function todCard(t) {
+  return `<section class="duel-card tip"><span class="sq" style="background:var(--xp-soft);color:var(--xp)">${ic('book')}</span><span class="dc-body"><b>Technique of the day · ${t.name}</b><span>${t.tip}</span></span></section>`;
+}
 function homeExtra(li) {
+  if (todPreview) return todCard(TECHS.find(t => t.id === todPreview));
   if (li.level >= 3 || S.demo) {
     ensureDuels();
     const d = S.duels.find(x => x.status === 'incoming' || x.status === 'sent');
@@ -52,9 +57,7 @@ function homeExtra(li) {
       <span class="dc-body"><b>${d.status === 'incoming' ? esc(d.opp.split(' ')[0]) + ' challenged you' : 'Your turn vs ' + esc(d.opp.split(' ')[0])}</b><span>${LV[d.level].name}${d.status === 'incoming' ? ` · beat ${fmtShort(d.oppTime)}` : ''} · same puzzle</span></span>
       <button class="btn primary sm" data-act="play-duel" data-id="${d.id}">Play</button></section>`;
   }
-  const tips = [['Hidden Single', 'If a number fits in only one cell of a row, column or box, it goes there.'], ['Naked Single', 'If a cell has only one possible number left, that number is the answer.'], ['Pointing Pair', "When a number's spots in a box sit in one line, remove it from the rest of that line."]];
-  const t = tips[new Date().getDate() % tips.length];
-  return `<section class="duel-card tip"><span class="sq" style="background:var(--xp-soft);color:var(--xp)">${ic('book')}</span><span class="dc-body"><b>Technique of the day · ${t[0]}</b><span>${t[1]}</span></span></section>`;
+  return todCard(Engine.techOfDay());
 }
 function nextBadges() {
   const prog = { first: [S.completed, 1], perfect: [S.perfects, 1], s7: [Math.max(S.bestStreak, streak()), 7], speed: [S.fastest, 1], learner: [S.hintsUsedTotal, 1], hard: [(S.stats.hard || {}).won || 0, 1], d10: [Object.keys(S.dailyDone).length, 10], expert: [(S.stats.expert || {}).won || 0, 1], s30: [Math.max(S.bestStreak, streak()), 30], hundred: [S.completed, 100], master: [(S.stats.master || {}).won || 0, 1], duel: [S.duels.filter(d => d.status === 'won').length, 1] };

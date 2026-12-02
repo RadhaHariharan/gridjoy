@@ -17,7 +17,7 @@ async def test_rendered_text_is_clean(b):
             await show(pg, t) if t != 'level' else await pg.evaluate("showTab('level')")
             bad = problems(await pg.inner_text('#app'))
             expect(not bad, f"{label} · {t}: {bad}")
-        for mode in ('explain', 'dev'):
+        for mode in ('explain', 'dev', 'tod'):
             await pg.click(f'[data-insmode="{mode}"]'); await pg.wait_for_timeout(100)
             tabs = INS_TABS if mode == 'explain' else [None]
             for t in tabs:

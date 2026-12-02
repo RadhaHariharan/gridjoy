@@ -19,6 +19,7 @@
   ],
   "scripts": [
     "scripts/engine/sudoku.js",
+    "scripts/engine/puzzle-bank.js",
     "scripts/core/utils.js",
     "scripts/core/config.js",
     "scripts/core/state.js",

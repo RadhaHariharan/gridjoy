@@ -2,6 +2,54 @@
 
 Newest first. Every task adds an entry. The format is in AGENTS.md §16.
 
+## 2026-12-02 — Puzzles graded by the techniques they need
+- Every puzzle now needs exactly its level's hardest technique, as the PRD asks. Before, the generator only counted givens: 93% of Medium puzzles and 42% of Master puzzles could be solved with singles alone.
+  - Beginner, Easy: singles only (44 and 38 givens)
+  - Medium: needs a Pointing Pair or Naked Pair (33)
+  - Hard: needs Box-Line Reduction or a Naked Triple (29)
+  - Expert: needs an X-Wing (about 26)
+  - Master: needs something beyond X-Wing (about 25). Hints fall back to "Candidate check" for that step.
+- New grader `Engine.grade(puzzle)`: solves like a person, easiest technique first, and reports the hardest step it needed.
+- Searching for an X-Wing puzzle takes up to 2 s, too slow for New game. So `npm run puzzles` (new `scripts/make-puzzles.mjs`, about 20 s) builds `src/scripts/engine/puzzle-bank.js`: 60 graded puzzles per level. `Engine.generate(level, seed)` picks one by seed and disguises it: it relabels the digits, shuffles bands, stacks, rows and columns, and sometimes mirrors the grid. This never changes the techniques needed, takes under 5 ms, and the same seed always gives the same puzzle (dailies and duels still match).
+- Faster hint finder (bit tricks for singles; explanation text is only built for steps that are used).
+- Inspector → Technique of the day → By difficulty now shows what every puzzle at each level needs and its average givens.
+- Files: src/scripts/engine/sudoku.js (`grade`, `GRADES`, `generateGraded`, `disguise`, new `generate`; `LEVELS[].singles` → `grade`; removed the unused `singlesSolvable`), src/scripts/engine/puzzle-bank.js (new, generated), src/manifest.json, scripts/make-puzzles.mjs (new), package.json (`npm run puzzles`), tools/inspector.js; AGENTS.md §1, §3, §5.2, §6, §9, §14.1; README; docs/ARCHITECTURE.md.
+- Rules/numbers: none (no economy values).
+- Tests: added gameplay · every level needs its technique (all 360 bank puzzles graded and unique; 240 generated puzzles with the right grade, valid solution, same puzzle for the same seed, under 50 ms). The hints X-Wing test now solves its fixed position directly. Checked by hand: 1,800 generated puzzles, all correct, at most 4.4 ms. Visual baseline updated for game, hint1, hint3 (light and dark, iPhone and iPad): the seeded Medium puzzle changed. 33 of 33 pass.
+- PRD: matches "Difficulty is set by the solver's hardest technique" for Beginner to Hard. Differs for Expert and Master (listed in AGENTS.md §1): Swordfish puzzles count as Master, and Master is "beyond X-Wing" until the grader learns XY-Wing, chains and coloring.
+- Follow-ups: teach the grader and hints Swordfish, XY-Wing and Hidden Pair/Triple, so that Expert and Master can be graded exactly. Then run `npm run puzzles`.
+
+## 2026-12-02 — Test setup on this Mac: visual baselines and noise tolerance
+- Installed the test tools (Playwright, Pillow, Chromium headless shell 159). Full suite: 32 of 32 pass.
+- The saved visual baselines came from another machine or Chromium version: the last commit, with no changes, failed on all 64 screens here. Compared against that commit rendered on this Mac, this session's work changed only the 4 desk_* screens (the 3-button mode switch). The other 2 differences were rendering noise.
+- Refreshed all 64 baselines on this Mac.
+- `test_visual` now ignores anti-aliasing noise. A pixel counts as changed only if a color channel moves by more than `NOISE` (8 of 255). The same machine rendered 4–15 pixels 1–2 shades apart between runs, which made the test flaky.
+- Files: tests/test_visual.py, tests/visual/baseline/*.png; AGENTS.md §14.4.
+- Rules/numbers: none.
+- Tests: visual baseline updated for all 64 screens (machine change; intended content change only in desk_dev, desk_ins_live, desk_ins_coins, desk_ins_leagues).
+- PRD: n/a
+- Follow-ups: if these tests run on another machine or in CI, refresh the baselines there the same way.
+
+## 2026-12-02 — Hints explain all 7 launch techniques
+- Hints now explain Naked Pair, Pointing Pair, Naked Triple, Box-Line Reduction and X-Wing, as well as Naked and Hidden Singles. When no single is on the board, the hint finder rules out candidates with these techniques (easiest first) until a single appears. The hint then names the technique, highlights its cells (the pair, the pointing cells, the X-Wing corners) and explains how it leads to the answer.
+- If more than one step was needed, the Answer step says which earlier techniques were used. Steps that need a technique outside the 7 still get the "Candidate check" hint. Its text no longer claims a pair was used, which was not always true.
+- The Technique of the day labels, the Inspector note and the "Learn" toast now say hints explain 7 techniques.
+- Files: src/scripts/engine/sudoku.js (`findSingle` takes a candidate grid; new `pointing`, `nakedSubsets`, `boxLine`, `xWing`, `explain`), tools/inspector.js, game/controls.js; AGENTS.md §5.2, §8.1.
+- Rules/numbers: none.
+- Tests: added hints · hints explain launch techniques (a known X-Wing position, plus 300 Expert and Master puzzles solved by hints only: every hint correct, all 7 techniques seen). Checked by hand over 800 Expert and Master puzzles (44,541 hints, all correct, at most 3 ms each). Generated puzzles and seeds are unchanged.
+- PRD: now matches "Techniques covered at launch" for hints.
+- Follow-ups: hints for the Technique Academy (P1) techniques.
+
+## 2026-12-02 — Inspector: Technique of the day mode
+- New third Inspector mode, **Technique of the day**, next to Explain and Dev mode. It shows today's technique, the next 7 days, all 28 techniques (with the first difficulty that needs each, the Home tip, how to spot it, whether it is in the rotation, and whether hints explain it yet), and the hardest technique per difficulty.
+- "Show on Home" puts any technique on the Home card in the device, even when a duel would normally replace it. "Back to today" clears it. It is a preview only and is never saved.
+- Home's Technique of the day now rotates through all 28 techniques in list order (easiest first), one per calendar day, so a full cycle takes 28 days. Before, it cycled through 3 tips by day of the month. 7 are the PRD launch set (Naked and Hidden Single, Naked Pair, Pointing Pair, Naked Triple, Box-Line Reduction, X-Wing); the other 21 are Technique Academy (P1) techniques, shown in the rotation by request: Hidden Pair and Triple (Hard); Naked and Hidden Quad, Skyscraper, 2-String Kite, Empty Rectangle, XYZ-Wing, W-Wing, Finned X-Wing, Swordfish (Expert); Jellyfish, XY-Wing, Chains, Coloring, Unique Rectangle, BUG+1, Remote Pairs, X-Cycles, ALS-XZ, Forcing Chains (Master).
+- Files: src/scripts/engine/sudoku.js (`TECHNIQUES`, `TOD_SET`, `techOfDay`), core/utils.js (`TECHS`), screens/home.js (`todCard`, `todPreview`), tools/inspector.js (`insTod`, mode switch), styles/tools/inspector.css; AGENTS.md §5.6, §8.1, §9; README.
+- Rules/numbers: none.
+- Tests: added tools · technique of the day mode; copy · rendered text is clean now also covers the new mode. The 4 desk_* baselines change because the mode switch now has 3 buttons.
+- PRD: matches §P0 "Techniques covered at launch". The PRD plans 15–20 Academy lessons; the list now has 28 techniques, so the Academy will need to pick from them. Hints for the 7 launch techniques are in the entry above.
+- Follow-ups: none.
+
 ## 2026-12-02 — Config in one place, live dev server, static checks, agent manual
 - Every economy number now lives in `src/scripts/core/config.js` (`ECON`), and logic, screens, sheets, toasts, the Inspector and Dev mode read from it. Changing a price or reward in config now changes the game and every sentence that mentions it.
   - Covers: prices, rewards, limits, multipliers, League group size and zones, the unlock level, and mini-game costs.

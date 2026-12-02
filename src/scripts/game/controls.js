@@ -23,7 +23,7 @@ document.addEventListener('click', e => {
     'hint-next': hintNext, 'hint-close': closeHint,
     resume: () => setPaused(false), restart: () => restartGame(), newpick: pickDifficulty,
     'pz-home': () => { saveGame(); showTab('home'); },
-    academy: () => toast('Technique Academy lessons arrive in P1. This prototype explains Singles.'),
+    academy: () => toast(`Technique Academy lessons arrive in P1. Hints already explain ${TECHS.filter(t => t.hint).length} techniques.`),
   };
   if (acts[a]) { e.preventDefault(); acts[a](); }
   else if (typeof ACTIONS !== 'undefined' && ACTIONS[a]) { e.preventDefault(); ACTIONS[a](t, e); }

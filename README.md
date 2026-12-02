@@ -9,6 +9,7 @@ Open `dist/gridjoy.html` in Chrome or Safari. On a desktop you get the preview t
 - **Preview bar** (drag it by the dots on its left): device sizes on the first row; sample data, fresh start, theme and the Inspector on the second.
 - **Inspector → Explain**: every formula (coins, score, XP, hints, daily and streak, leagues, earn and spend) with live calculators.
 - **Inspector → Dev mode**: change real saved data and simulate real wins to test any scenario, including every hint and league outcome.
+- **Inspector → Technique of the day**: today's technique, the next 7 days, and every technique the app teaches. "Show on Home" puts any of them on the Home card in the device.
 
 ## Develop
 
@@ -25,6 +26,7 @@ Every rebuild also updates `dist/gridjoy.html`. Needs Node 18 or later, no packa
 ```
 npm run build        # build dist/gridjoy.html once
 npm run check        # fast static rules (under 1 s)
+npm run puzzles      # rebuild the graded puzzle bank (only after changing how puzzles are graded)
 ```
 
 **Agents and contributors: read [AGENTS.md](AGENTS.md) first.** It covers the rules, the change-impact matrix, the Definition of Done, and which docs to update.
@@ -54,7 +56,7 @@ Set `CHROME=/path/to/chrome` to use a specific browser.
 AGENTS.md                  how to work on this project (start here)
 GridJoy PRD — Sudoku, Blocks & Numbers.md   product spec (PRD)
 docs/                      ARCHITECTURE.md, CHANGELOG.md
-scripts/                   build.mjs, dev.mjs (live server), check.mjs (static rules)
+scripts/                   build.mjs, dev.mjs (live server), check.mjs (static rules), make-puzzles.mjs (puzzle bank)
 dist/gridjoy.html          the built prototype (open this)
 src/
   index.html               page template
@@ -71,6 +73,7 @@ src/
     tools/                 preview.css, inspector.css (desktop only)
   scripts/                 loaded in this order:
     engine/sudoku.js
+    engine/puzzle-bank.js
     core/config.js           every economy number (ECON)
     core/utils.js
     core/state.js

@@ -61,3 +61,24 @@ async def test_preview_bar_two_rows_and_drag(b):
     await pg.reload(); await pg.wait_for_timeout(400)
     kept = await pg.evaluate("document.getElementById('preview-bar').classList.contains('placed')")
     expect(moved and kept, "preview bar should stay inside the window and remember its position")
+
+async def test_technique_of_the_day_mode(b):
+    for w, h in ((1440, 900), (1100, 760)):
+        pg, errors = await page(b, w, h, mobile=False, preview='phone', inspector='1')
+        await pg.click('[data-insmode="tod"]'); await pg.wait_for_timeout(150)
+        r = await pg.evaluate("""(()=>{const i=document.getElementById('inspector').getBoundingClientRect(),m=document.getElementById('ins-mode');
+          const clip=[...document.querySelectorAll('#ins-body td,#ins-body b,#ins-body span,#ins-mode button')].filter(e=>{const q=e.getBoundingClientRect();return q.width&&q.right>i.right-1}).length;
+          return {clip, modeFits: m.scrollWidth<=m.clientWidth, tabsHidden: document.getElementById('ins-tabs').hidden,
+            items: document.querySelectorAll('.tod-item').length, all: TECHS.length, today: document.querySelector('.tod-hero b').textContent, expected: Engine.techOfDay().name}})()""")
+        expect(r['clip'] == 0 and r['modeFits'] and r['tabsHidden'] and r['items'] == r['all'] and r['today'] == r['expected'], f"{w}x{h}: {r}")
+        expect(not errors, errors)
+        await pg.context.close()
+    # every launch technique comes up within one cycle; "Show on Home" forces the card even when a duel would replace it
+    pg, errors = await page(b, 1440, 900, preview='phone', inspector='1')
+    seen = await pg.evaluate("new Set([...Array(Engine.TOD_SET.length)].map((_, i) => Engine.techOfDay(addDays(new Date(2026, 0, 1), i)).id)).size")
+    expect(seen == await pg.evaluate("Engine.TOD_SET.length"), f"rotation covers every launch technique ({seen})")
+    await pg.click('[data-insmode="tod"]'); await pg.click('#inspector [data-tod="xy-wing"]'); await pg.wait_for_timeout(300)
+    expect('XY-Wing' in await pg.inner_text('#app .duel-card.tip'), "Home shows the previewed technique")
+    await pg.click('#inspector [data-tod="today"]'); await pg.wait_for_timeout(300)
+    expect(await pg.evaluate("todPreview === null"), "Back to today clears the preview")
+    expect(not errors, errors)

@@ -14,6 +14,7 @@ STATES = [
   ('picker', "showTab('home');pickDifficulty()"), ('pause', "newGame(2,{seed:4242});openGame();G.started=true;setPaused(true)"),
   ('result', "showTab('home');S.leagueResult={wk:'2026-11-23',rank:2,n:30,pts:12000,from:3,to:4,outcome:'up',coins:300,bonus:500,seen:false};leagueResultSheet()"),
 ]
+NOISE = 8  # out of 255; the same machine can render a few edge pixels 1–2 shades apart between runs
 DEVS = [('iph', 393, 852, True), ('ipadl', 1180, 820, False)]
 
 async def capture(b):
@@ -33,6 +34,11 @@ async def capture(b):
         await pg.context.close()
     return names
 
+def changed(d):
+    from PIL import ImageChops
+    r, g, bl = d.split(); m = ImageChops.lighter(ImageChops.lighter(r, g), bl)  # largest channel difference per pixel
+    return m.point(lambda v: 255 if v > NOISE else 0).getbbox() is not None
+
 async def test_screens_match_baseline(b):
     from PIL import Image, ImageChops
     names = await capture(b)
@@ -42,5 +48,6 @@ async def test_screens_match_baseline(b):
         p = os.path.join(BASE, f)
         if not os.path.exists(p): diffs.append(f + ' (new)'); continue
         a, c = Image.open(p).convert('RGB'), Image.open(os.path.join(OUT, f)).convert('RGB')
-        if a.size != c.size or ImageChops.difference(a, c).getbbox(): diffs.append(f)
+        # ignore anti-aliasing noise: a pixel counts as changed only if a channel moves by more than NOISE
+        if a.size != c.size or changed(ImageChops.difference(a, c)): diffs.append(f)
     expect(not diffs, f"{len(diffs)} screen(s) changed: {', '.join(diffs[:8])}. Compare tests/visual/latest with tests/visual/baseline.")

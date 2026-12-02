@@ -158,13 +158,43 @@ function insStore() {
     insCard('Purchases', insTable(['Item', 'Price'], Object.values(SKUS).map(([a, b]) => [a, b])) + insNote('Prototype: purchases are simulated. In the app, Apple shows your local price.', 'warn'));
 }
 
+/* ---------- Technique of the day mode ---------- */
+const todShowBtn = t => todPreview === t.id
+  ? `<button class="dv-btn" data-tod="today">${ic('refresh', 'xs')}Back to today</button>`
+  : `<button class="dv-btn ${t === Engine.techOfDay() && !todPreview ? '' : 'ghost'}" data-tod="${t.id}">Show on Home</button>`;
+function insTod() {
+  const today = Engine.techOfDay(), set = Engine.TOD_SET, now = new Date();
+  const chips = t => `<span class="tod-chips">${t.launch ? '<em class="on">Launch · P0</em>' : '<em>Technique Academy · P1</em>'}${t.hint ? '<em class="on">Hints explain it</em>' : '<em>Hints don\'t explain it yet</em>'}</span>`;
+  const shown = todPreview ? TECHS.find(t => t.id === todPreview) : null;
+  const head = insCard('Today', `<div class="tod-hero"><b>${today.name}</b><span>From ${LV[today.lvl].name}</span></div><p class="tod-tip">${today.tip}</p><p class="tod-spot"><b>How to spot it:</b> ${today.spot}</p>
+      <div class="dv-row">${todShowBtn(today)}</div>` +
+    (shown ? insNote(`Home is showing <b>${shown.name}</b> as a preview. Players see ${today.name} today.`, 'warn') : '') +
+    insNote('Shown on Home under the Continue button. From Level 3, a waiting duel takes its place. "Show on Home" forces the card so you can see it in the device.'), dayKey(now));
+  const week = insCard('Next 7 days', insTable(['Day', 'Technique', 'From'], [...Array(7)].map((_, i) => { const d = addDays(now, i), t = Engine.techOfDay(d); return [i ? d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'Today', t.name, LV[t.lvl].name]; })) +
+    insNote(`Rotates through all ${set.length} techniques in list order (easiest first), one per day, changing at local midnight. Everyone sees the same technique on the same day.`));
+  const all = insCard(`All techniques (${TECHS.length})`, `<div class="tod-list">${TECHS.map(t => `<div class="tod-item${t === today ? ' today' : ''}">
+      <div class="tod-top"><b>${t.name}${t === today ? ' <em class="in-you">Today</em>' : ''}</b><span>From ${LV[t.lvl].name}</span></div>${chips(t)}
+      <p class="tod-tip">${t.tip}</p><p class="tod-spot"><b>How to spot it:</b> ${t.spot}</p><div class="dv-row">${todShowBtn(t)}</div></div>`).join('')}</div>` +
+    insNote(`All ${set.length} techniques rotate on Home, so a full cycle takes ${set.length} days. ${TECHS.filter(t => t.launch).length} are in the launch set (PRD P0); the other ${TECHS.filter(t => !t.launch).length} arrive with Technique Academy (P1). Hints explain ${TECHS.filter(t => t.hint).length} of them (marked "Hints explain it"). When a step needs any other technique, the hint says so and points to the cell with the fewest options.`));
+  const byLevel = insCard('By difficulty', insTable(['Difficulty', 'Every puzzle needs', 'Givens'], LV.map((l, i) => [l.name, Engine.GRADES[l.grade], typeof PUZZLE_BANK !== 'undefined' ? Math.round(PUZZLE_BANK[i].reduce((a, k) => a + k.replace(/0/g, '').length, 0) / PUZZLE_BANK[i].length) : l.givens])) +
+    insNote(`Puzzles are graded by the hardest step a solver needs, trying the easiest technique first. Each level's puzzles need exactly that step: a Hard puzzle can't be solved with pairs alone, and never needs an X-Wing. ${typeof PUZZLE_BANK !== 'undefined' ? `They come from a bank of ${PUZZLE_BANK[0].length} graded puzzles per level, each shuffled into a new-looking grid (same logic, different numbers and layout).` : ''}`));
+  return head + week + all + byLevel;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('#inspector [data-tod]'); if (!b) return;
+  todPreview = b.dataset.tod === 'today' ? null : b.dataset.tod;
+  if ($('#game').classList.contains('active')) toast('Leave the puzzle to see Home');
+  else showTab('home');
+  renderInspector(true);
+});
+
 /* ---------- shell ---------- */
 function renderInspector(keepScroll) {
   const el = $('#inspector'); if (!el) return;
-  const dev = insMode === 'dev';
-  const body = dev ? insDev() : { live: insLive, coins: insCoins, score: insScore, xp: insXP, hints: insHints, daily: insDaily, leagues: insLeagues, store: insStore }[insTab]();
-  $('#ins-mode').innerHTML = [['explain', 'Explain'], ['dev', 'Dev mode']].map(([k, n]) => `<button role="tab" aria-selected="${(dev ? 'dev' : 'explain') === k}" data-insmode="${k}">${k === 'dev' ? ic('gear', 'xs') : ic('book', 'xs')}${n}</button>`).join('');
-  $('#ins-tabs').hidden = dev; el.classList.toggle('dev', dev);
+  const dev = insMode === 'dev', tod = insMode === 'tod';
+  const body = dev ? insDev() : tod ? insTod() : { live: insLive, coins: insCoins, score: insScore, xp: insXP, hints: insHints, daily: insDaily, leagues: insLeagues, store: insStore }[insTab]();
+  $('#ins-mode').innerHTML = [['explain', 'Explain', 'book'], ['dev', 'Dev mode', 'gear'], ['tod', 'Technique of the day', 'bulb']].map(([k, n, i]) => `<button role="tab" aria-selected="${insMode === k}" data-insmode="${k}">${ic(i, 'xs')}${n}</button>`).join('');
+  $('#ins-tabs').hidden = dev || tod; el.classList.toggle('dev', dev); el.classList.toggle('tod', tod);
   const bd = $('#ins-body'), top = bd ? bd.scrollTop : 0;
   $('#ins-tabs').innerHTML = INS_TABS.map(([k, n, i]) => `<button role="tab" aria-selected="${insTab === k}" data-ins="${k}">${ic(i, 'xs')}<span>${n}</span></button>`).join('');
   bd.innerHTML = body;
@@ -190,7 +220,7 @@ document.addEventListener('input', e => {
   const [g, k] = t.dataset.ic.split('.');
   IC[g][k] = t.type === 'checkbox' ? t.checked : +t.value;
   if (t.type === 'range') { // patch labels and results only, so the slider keeps being dragged
-    const tmp = document.createElement('div'); tmp.innerHTML = insMode === 'dev' ? insDev() : { coins: insCoins, score: insScore, xp: insXP, hints: insHints, leagues: insLeagues }[insTab]();
+    const tmp = document.createElement('div'); tmp.innerHTML = insMode === 'dev' ? insDev() : insMode === 'tod' ? insTod() : { coins: insCoins, score: insScore, xp: insXP, hints: insHints, leagues: insLeagues }[insTab]();
     const live = $('#ins-body');
     ['.in-field label', '.in-result', '.in-note'].forEach(sel => { const a = live.querySelectorAll(sel), b = tmp.querySelectorAll(sel); a.forEach((n, i) => { if (b[i] && n.innerHTML !== b[i].innerHTML) n.innerHTML = b[i].innerHTML; }); });
   } else renderInspector(true);

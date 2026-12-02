@@ -51,3 +51,16 @@ async def test_streak_freeze_is_used_automatically(b):
         expect((r['streak'] >= 7) == kept, f"missed {gap} day(s) holding {fz}: streak {r['streak']}")
         expect(r['freezes'] == (fz - gap if kept else fz), f"missed {gap} holding {fz}: freezes left {r['freezes']}")
         await pg.context.close()
+
+async def test_every_level_needs_its_technique(b):
+    pg, errors = await page(b, 1440, 900, preview='phone')
+    r = await pg.evaluate("""(()=>{const out={};
+      PUZZLE_BANK.forEach((list, lv) => { out['bank'+lv] = list.filter(k => { const p=[...k].map(Number); return Engine.grade(p).grade!==LV[lv].grade || Engine.countSolutions(p,2)!==1; }).length; });
+      for (let lv=0; lv<LV.length; lv++) { let bad=0, slow=0;
+        for (let s=1; s<=40; s++) { const seed=s*2654435761>>>0, t=performance.now(), p=Engine.generate(lv, seed); if (performance.now()-t > 50) slow++;
+          const sol=p.solution, okSol=p.puzzle.every((v,i)=>!v||v===sol[i]) && Engine.countSolutions(p.puzzle,2)===1;
+          if (!okSol || Engine.grade(p.puzzle).grade!==LV[lv].grade || Engine.generate(lv, seed).puzzle.join('')!==p.puzzle.join('')) bad++; }
+        out['gen'+lv]=bad; out['slow'+lv]=slow; }
+      return out})()""")
+    expect(all(v == 0 for v in r.values()), f"graded puzzles (bank: wrong or not unique; gen: wrong grade, bad solution or not repeatable; slow: over 50 ms): {r}")
+    expect(not errors, errors)
