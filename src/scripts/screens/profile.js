@@ -18,6 +18,9 @@ const BADGES = [
   { id: 'rush1', n: 'Rush starter', i: 'bolt', c: '--promo', ok: () => S.rush.runs >= 1, d: 'Finish a Sudoku Rush run.' },
   { id: 'rush10', n: 'Ten in a rush', i: 'clock', c: '--promo', ok: () => S.rush.bestPuzzles >= ECON.rush.ten, d: `Solve ${ECON.rush.ten} puzzles in one Rush run.` },
   { id: 'rushclean', n: 'Steady hands', i: 'check', c: '--promo', ok: () => S.rush.flawless, d: 'Solve 5 or more puzzles in a Rush run with no wrong numbers.' },
+  { id: 'merge1', n: 'First merge', i: 'plus', c: '--coin', ok: () => S.merge.unlocked >= 1, d: `Clear Number Merge level 1 (reach ${ECON.merge.targets[0]}).` },
+  { id: 'merge512', n: 'Five-twelve', i: 'star', c: '--coin', ok: () => S.merge.bestTile >= 512, d: 'Make a 512 tile in Number Merge.' },
+  { id: 'mergeclean', n: 'No going back', i: 'target', c: '--coin', ok: () => S.merge.clean, d: 'Clear Number Merge level 3 or higher without an undo.' },
   { id: 'hundred', n: 'Centurion', i: 'grid', c: '--accent', ok: () => S.completed >= 100, d: 'Finish 100 puzzles.' }
 ];
 function skills() {

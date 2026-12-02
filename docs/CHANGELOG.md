@@ -2,6 +2,32 @@
 
 Newest first. Every task adds an entry. The format is in AGENTS.md §16.
 
+## 2026-12-02 — Number Merge (mini-game 2)
+- New mini-game, Number Merge (PRD mini-game 2, unlocks at Level 6 or early for 1,000 coins).
+  - Swipe (or use the arrow keys) to slide every tile; two equal tiles merge into their sum.
+  - Six levels with targets 64, 128, 256, 512, 1,024 and 2,048 on a 4×4 board. Clearing a level opens the next; you can keep playing past the target for a higher score.
+  - Tiles slide and merges pop with short animations, in the app's own colors.
+- When you run out of moves (or any time from the Undo button), you can undo the last 3 moves for an ad or 40 coins, up to 3 times a game. This is the PRD's rewarded-ad hook; after the last undo, only "end game" is left. Leaving keeps the board, and Continue restores it.
+- PRD mini-game rules:
+  - how to play in 3 slides;
+  - a tutorial board (make a 16);
+  - a stats card (best score, best tile, levels won, games);
+  - 3 badges (First merge, Five-twelve, No going back).
+- Rewards: coins 5–30 and XP 10–30 by level, via `Rules.mergeRewards` (PRD: "Mini-game level finished: 10–30 XP"). Only clearing a level pays. No League points (the PRD Score section lists only Sudoku and Rush).
+- Inspector Earn & spend lists the reward and the undo. Dev mode has a Number Merge card (unlock, first time, clear all levels, reset, out of moves now, one merge from target).
+- Fixed during testing: a key pressed in the moment after the tutorial's target was reached could act on a closed board. Moves now stop if their board was closed, and input pauses once a target is reached.
+- Files: src/scripts/engine/merge.js (new), src/scripts/screens/merge.js (new), src/styles/screens/merge.css (new), markup/app.html (#merge), core/config.js (`ECON.merge`), core/rules.js (`mergeRewards`), core/state.js (`S.merge`), screens/games.js, screens/profile.js (badges), tools/inspector.js, tools/dev-mode.js, manifest; AGENTS.md §1, §5.2, §5.3, §6, §8, §14.2; README.
+- Rules/numbers: new `ECON.merge`.
+- Tests: new test_merge.py (rules, first-time flow and levels, out of moves with coins and ad, saving and Continue, iPhone SE layout). Visual: a Merge board added (72 → 76 screens).
+- PRD: matches the mini-game rules, except "each game takes its turn in the daily challenge rotation" (not built, as for Rush).
+- After all levels (added on review):
+  - Replays pay less: full coins and XP only the first time you clear a level; a replay pays 25% of the coins (at least 1) and 10 XP (`ECON.merge.replay`, `Rules.mergeRewards(level, replay)`). The lobby shows which reward each level pays, and the cleared sheet says "First clear" or "Replay".
+  - Endless unlocks once all 6 levels are cleared (shown locked before that): no target, beat your best. When a game ends it pays 1 coin per 1,000 points (up to 20) and 10–30 XP by the biggest tile (`ECON.merge.endless`, `Rules.mergeEndlessRewards`). Restarting pays nothing. It is saved and continued like a level.
+  - The Games tab card says "Play · Endless" after the last level (it said "Play · level 6"), or "Continue" when a board is saved.
+- Fixed: merge and slide sounds never played. A comment had been inserted mid-line in `mgMove`, swallowing the sound call.
+- Tests: also merge · replay rewards endless and label.
+- Not committed: left for the user to review and commit.
+
 ## 2026-12-02 — PRD: League points from Sudoku Rush
 - PRD updated at the user's request:
   - "Weekly leagues" now says points come from Sudoku solves (Classic and Killer) plus a small, capped amount from Sudoku Rush.

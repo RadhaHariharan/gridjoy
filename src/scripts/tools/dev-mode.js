@@ -85,6 +85,9 @@ function insDev() {
   insCard('Sudoku Rush', `<div class="dv-kv"><span>Now</span><b>${rushOpen() ? 'unlocked' : 'locked'} · ${S.rush.runs} runs · best ${S.rush.best} · League runs today ${S.rush.leagueDay && S.rush.leagueDay.day === dayKey() ? S.rush.leagueDay.runs : 0}/${ECON.rush.league.runsPerDay}</b></div>
     <div class="dv-row">${devBtn('rush:unlock', 'Unlock')}${devBtn('rush:first', 'First time (how to play + tutorial)')}${devBtn('rush:reset', 'Reset stats', 'ghost')}${RUSH && RUSH.phase === 'play' ? devBtn('rush:end', '5 s left', 'primary') : ''}</div>` +
     insNote(`A run is ${ECON.rush.seconds} s; a wrong number costs ${ECON.rush.wrongPenalty} s; the +${ECON.rush.boostSeconds} s boost is offered once when time runs out.`)) +
+  insCard('Number Merge', `<div class="dv-kv"><span>Now</span><b>${mergeOpen() ? 'unlocked' : 'locked'} · ${S.merge.unlocked} of ${ECON.merge.targets.length} levels · best tile ${S.merge.bestTile || '–'}</b></div>
+    <div class="dv-row">${devBtn('merge:unlock', 'Unlock')}${devBtn('merge:first', 'First time (how to play + tutorial)')}${devBtn('merge:levels', 'Clear all levels')}${devBtn('merge:reset', 'Reset', 'ghost')}${MG && !MG.tutorial && !MG.over ? devBtn('merge:stuck', 'Out of moves now', 'primary') + devBtn('merge:near', 'One merge from target', 'primary') : ''}</div>` +
+    insNote(`Out of moves: undo the last ${ECON.merge.undo.moves} moves for an ad or ${ECON.miniGames.boostCoins} coins, up to ${ECON.merge.undo.perGame} times a game.`)) +
   insCard('Fresh puzzles', `<div class="dv-kv"><span>Ready now</span><b>${LV.map((l, i) => `${l.name.slice(0, 3)} ${(S.pool[i] || []).length}`).join(' · ')}</b></div>
     <div class="dv-kv"><span>Background worker</span><b>${poolBusy ? 'making a puzzle…' : 'idle'}</b></div>
     <div class="dv-row">${devBtn('pool:empty', 'Empty (shows the loader next game)')}${devBtn('pool:fill', 'Fill now')}${devBtn('pool:loader', 'Preview the loader', 'ghost')}</div>` +
@@ -117,6 +120,20 @@ function devStreak(n) {
 }
 const devHintBase = () => { S.devLearner = false; S.premium = false; S.freeHintUsed = true; S.hintDay = dayKey(); S.hintTokens = 0; adHintsLeft(); S.adHints.used = 0; };
 const DEV_ACTIONS = {
+  merge: v => {
+    if (v === 'unlock') S.unlockedEarly.merge = true;
+    if (v === 'first') S.merge = { ...S.merge, intro: false, tutorial: false };
+    if (v === 'levels') S.merge = { ...S.merge, intro: true, tutorial: true, unlocked: ECON.merge.targets.length };
+    if (v === 'reset') S.merge = { intro: S.merge.intro, tutorial: S.merge.tutorial, games: 0, cleared: 0, unlocked: 0, bestScore: 0, bestTile: 0, clean: false, game: null };
+    if ((v === 'stuck' || v === 'near') && MG && !MG.over) {
+      const n = MG.st.size, half = MG.level === MG_ENDLESS ? 1024 : mgTarget() / 2; let id = MG.st.nextId;
+      // a full board with no equal neighbours (they differ by 1 or 2 doublings); "near" puts two halves of the target side by side
+      MG.st = { ...MG.st, tiles: [...Array(n * n)].map((_, k) => ({ id: id++, v: v === 'near' && k < 2 ? half : 2 ** (1 + ((2 * Math.floor(k / n) + k % n) % Math.max(3, Math.log2(mgTarget()) - 1))), r: Math.floor(k / n), c: k % n })), nextId: id + 1 };
+      if (v === 'near') MG.st.tiles = MG.st.tiles.filter(t => !(t.r === n - 1 && t.c === n - 1));
+      renderMergePlay(); mgSave(); devRefresh(v === 'near' ? 'Swipe left to reach the target' : 'Board is out of moves: swipe to see the undo offer'); return;
+    }
+    devRefresh({ unlock: 'Number Merge unlocked', first: 'Next visit shows how to play and the tutorial', levels: 'All Merge levels cleared', reset: 'Merge progress reset' }[v]);
+  },
   rush: v => {
     if (v === 'unlock') S.unlockedEarly.rush = true;
     if (v === 'first') S.rush = { ...S.rush, intro: false, tutorial: false };

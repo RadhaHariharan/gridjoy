@@ -1,6 +1,11 @@
 /* Reward formulas in one place: coins, points, XP, hint prices, league rewards and moves. The game and the Inspector both use these. */
 /* ---------------- rules (single source for rewards; used by the game and the Inspector) ---------------- */
 const Rules = {
+  // Number Merge: coins and XP for clearing a level (0-based), from ECON.merge.
+  // Number Merge: coins and XP for clearing a level (0-based). Full rewards the first time; a replay pays a share of the coins and flat XP.
+  mergeRewards: (level, replay) => { const M = ECON.merge, coins = M.coins[level], xp = Math.min(M.xp.max, M.xp.base + M.xp.per * level); return replay ? { coins: Math.max(1, Math.round(coins * M.replay.coinShare)), xp: Math.min(xp, M.replay.xp) } : { coins, xp }; },
+  // Number Merge Endless (no target): coins by score (capped), XP by the biggest tile, within the PRD's 10–30.
+  mergeEndlessRewards: (score, top) => { const E = ECON.merge.endless; return { coins: Math.min(E.coinCap, Math.floor(score / E.coinsPer)), xp: Math.min(E.xp.max, E.xp.base + E.xp.perDoubling * Math.max(0, Math.log2(top / E.xp.from) + 1)) }; },
   // Sudoku Rush: points per solved puzzle by size; coins per puzzle (capped); XP base + per puzzle, within the PRD's 10–30.
   rushRewards: ({ solved4 = 0, solved6 = 0 }) => { const R = ECON.rush; return { points: solved4 * R.points[4] + solved6 * R.points[6], coins: Math.min(R.coinCap, solved4 * R.coins[4] + solved6 * R.coins[6]), xp: Math.min(R.xp.max, R.xp.base + R.xp.per * (solved4 + solved6)), league: Math.min(R.league.perRun, solved4 * R.league[4] + solved6 * R.league[6]) }; },
   // Coins for levels gained: every level pays levelUpCoins; after milestones.from, every `every` levels also pays milestones.coins.

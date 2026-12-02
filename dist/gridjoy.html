@@ -717,6 +717,49 @@ svg.i.xs{width:15px;height:15px}
 @keyframes rs-pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 @keyframes rs-shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 @keyframes rs-float{from{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(-50%,-140%)}}
+/* Number Merge: lobby (hero, levels, continue) and the board (cells, sliding tiles, merge and spawn animations, tools). */
+#merge{--merge:#B45A00}
+#merge .scroll{flex:1;overflow-y:auto;min-height:0}
+.mg-chip{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 6px;border-radius:10px;font:800 15px/1 var(--font-num);flex:none}
+.mg-chip.empty{background:rgba(255,255,255,.18)}
+.mg-hero-art{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:124px;height:124px;padding:8px;border-radius:28px;background:var(--merge);box-shadow:0 12px 30px color-mix(in srgb, var(--merge) 35%, transparent)}
+.mg-hero-art .mg-chip{min-width:0;width:100%;height:100%;border-radius:6px;font-size:10px;padding:0}
+.mg-continue{display:flex;align-items:center;gap:12px;width:100%;max-width:400px;padding:12px 14px;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);text-align:left}
+.mg-continue>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mg-continue b{font-size:15.5px}
+.mg-continue>div>span:last-child{font-size:12.5px;color:var(--ink-3)}
+.mg-levels{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.mg-level{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 10px;border-radius:12px;text-align:left;background:var(--surface-2);color:var(--ink)}
+.mg-level.locked{opacity:.55}
+.mg-level.next{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.mg-level-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mg-level-txt b{font-size:15px}
+.mg-level-txt span{font-size:12.5px;color:var(--ink-3)}
+.mg-badge.on>span{background:var(--merge)}
+.mg-inf{background:linear-gradient(135deg,#6A3FD1,#0E7C70);color:#fff;font-size:22px}
+.mg-level.endless.locked .mg-inf{background:var(--surface-3);color:var(--ink-3)}
+.mg-note{margin:10px 2px 0;font-size:12.5px;line-height:1.45;color:var(--ink-3)}
+/* board */
+.mg-play .mg-hud{grid-template-columns:1fr 1fr 1fr}
+.mg-goal{align-items:flex-start}
+.mg-goal .mg-chip{height:30px;min-width:44px;font-size:14px}
+.mg-goal .mg-chip.won{box-shadow:0 0 0 3px var(--success)}
+.mg-board{--g:10px;position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);gap:var(--g);padding:var(--g);width:min(100%, 420px);aspect-ratio:1;border-radius:18px;background:color-mix(in srgb, var(--ink) 12%, var(--surface-3));touch-action:none;user-select:none;-webkit-user-select:none}
+.mg-cell{border-radius:10px;background:color-mix(in srgb, var(--surface) 55%, transparent)}
+.mg-tiles{position:absolute;inset:0;pointer-events:none}
+.mg-tile{position:absolute;left:0;top:0;width:calc((100% - (var(--n) + 1) * var(--g)) / var(--n));height:calc((100% - (var(--n) + 1) * var(--g)) / var(--n));border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-weight:800;font-size:calc(min(100vw, 420px) / var(--n) * .38);box-shadow:0 2px 0 rgba(0,0,0,.08);transform:translate(calc(var(--g) + var(--c) * (100% + var(--g))), calc(var(--g) + var(--r) * (100% + var(--g))));transition:transform .11s var(--ease);will-change:transform}
+.mg-tile[data-d="3"]{font-size:calc(min(100vw, 420px) / var(--n) * .31)}
+.mg-tile[data-d="4"]{font-size:calc(min(100vw, 420px) / var(--n) * .25)}
+.mg-tile.new{animation:mg-new .18s var(--ease)}
+.mg-tile.merged{animation:mg-merge .2s var(--ease);z-index:1}
+.mg-board.bump{animation:rs-shake .25s}
+.mg-tools{display:grid;grid-template-columns:2fr 1fr;gap:8px;width:min(100%, 420px);margin-top:14px}
+.mg-tools .btn{min-height:48px;gap:6px}
+.mg-left{margin-left:4px;font-size:11.5px;font-weight:600;color:var(--ink-3)}
+.mg-help{margin:10px 0 0;font-size:12.5px;color:var(--ink-3)}
+.mg-win-tile .mg-chip{width:64px;height:64px;font-size:20px;border-radius:16px}
+@keyframes mg-new{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+@keyframes mg-merge{0%{scale:1}50%{scale:1.1}100%{scale:1}}
 /* Leagues: league card, all-leagues ladder, standings, floating rank row, friends podium, duels, global ranking and the week results sheet. */
 .tier{flex:1;height:44px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:700;background:rgba(255,255,255,.12);opacity:.65}
 .tier.cur{background:#fff;color:#1d2433;opacity:1}
@@ -1824,6 +1867,7 @@ body.fit #preview-bar{top:auto;bottom:calc(var(--safe-bottom) + 70px);opacity:.0
 
   <!-- Onboarding -->
   <div class="screen" id="rush" aria-label="Sudoku Rush"></div>
+  <div class="screen" id="merge" aria-label="Number Merge"></div>
   <div class="screen" id="onboard"><div class="scroll"><div class="ob" id="ob"></div></div></div>
 
   <div class="scrim" id="scrim"></div>
@@ -2657,6 +2701,60 @@ function makeMini(E) {
   return { GEO, generate, count, singlesSolve, cand };
 }
 const Mini = makeMini(Engine);
+/* Number Merge engine (mini-game 2): slide and merge tiles on a square board, spawns, game over and undo history. UI-free. */
+/* A game state is { size, tiles: [{ id, v, r, c }], score, moves, seed, nextId, best }. move(state, dir) returns a new
+   state plus what happened (slides and merges, for animation). Spawns are deterministic per (seed, moves), so a game can
+   be replayed and tested. Each equal pair merges once per move; the merged tile's value is added to the score. */
+function makeMerge(E) {
+  const DIRS = { left: [0, -1], right: [0, 1], up: [-1, 0], down: [1, 0] };
+  const clone = st => ({ ...st, tiles: st.tiles.map(t => ({ ...t })) });
+  const at = (st, r, c) => st.tiles.find(t => t.r === r && t.c === c);
+  const empties = st => { const out = []; for (let r = 0; r < st.size; r++) for (let c = 0; c < st.size; c++) if (!at(st, r, c)) out.push([r, c]); return out; };
+  function spawn(st, fourChance) {
+    const free = empties(st); if (!free.length) return null;
+    const r = E.rng(st.seed + st.moves * 7919 + st.nextId * 31);
+    const [rr, cc] = free[(r() * free.length) | 0], v = r() < fourChance ? 4 : 2;
+    const t = { id: st.nextId++, v, r: rr, c: cc }; st.tiles.push(t); return t;
+  }
+  function start(size, seed, fourChance, preset) {
+    const st = { size, tiles: [], score: 0, moves: 0, seed, nextId: 1 };
+    if (preset) preset.forEach(([v, r, c]) => st.tiles.push({ id: st.nextId++, v, r, c }));
+    else { spawn(st, fourChance); spawn(st, fourChance); }
+    return st;
+  }
+  // slide everything toward dir; returns { state, moved, slides: [{id, r, c}], merges: [{id, v, r, c, from: [id, id]}], spawned, gained }
+  function move(st0, dir, fourChance) {
+    const st = clone(st0), [dr, dc] = DIRS[dir], n = st.size, slides = [], merges = [], next = [];
+    let gained = 0, moved = false;
+    for (let line = 0; line < n; line++) {
+      // cells of this line, ordered from the edge the tiles move toward
+      const cells = [...Array(n).keys()].map(k => dr ? [dr > 0 ? n - 1 - k : k, line] : [line, dc > 0 ? n - 1 - k : k]);
+      const tiles = cells.map(([r, c]) => at(st, r, c)).filter(Boolean);
+      let pos = 0;
+      for (let k = 0; k < tiles.length; k++) {
+        const t = tiles[k], [r, c] = cells[pos], nxt = tiles[k + 1];
+        if (nxt && nxt.v === t.v) {
+          const m = { id: st.nextId++, v: t.v * 2, r, c, from: [t.id, nxt.id] };
+          merges.push(m); next.push({ id: m.id, v: m.v, r, c }); gained += m.v;
+          slides.push({ id: t.id, r, c }, { id: nxt.id, r, c });
+          moved = true; k++;
+        } else {
+          if (t.r !== r || t.c !== c) moved = true;
+          slides.push({ id: t.id, r, c }); next.push({ ...t, r, c });
+        }
+        pos++;
+      }
+    }
+    if (!moved) return { state: st0, moved: false, slides: [], merges: [], spawned: null, gained: 0 };
+    st.tiles = next; st.score += gained; st.moves++;
+    const spawned = spawn(st, fourChance);
+    return { state: st, moved: true, slides, merges, spawned, gained };
+  }
+  const canMove = st => empties(st).length > 0 || st.tiles.some(t => st.tiles.some(u => u.v === t.v && Math.abs(u.r - t.r) + Math.abs(u.c - t.c) === 1));
+  const maxTile = st => st.tiles.reduce((a, t) => Math.max(a, t.v), 0);
+  return { DIRS, clone, start, move, spawn, canMove, maxTile, empties };
+}
+const Merge = makeMerge(Engine);
 /* Pre-graded puzzles per difficulty, made by scripts/make-puzzles.mjs. Do not edit by hand: run npm run puzzles. */
 // Each entry: 81 digits, row by row, 0 = empty. Engine.generate() picks one by seed and disguises it.
 const PUZZLE_BANK = [
@@ -3914,6 +4012,11 @@ const ECON = Object.freeze({
   secondChance: 50,                                         // coins to continue after the mistake limit
   adCoins: { amount: 25, perDay: 5 },                       // Store: watch an ad for coins
   miniGames: { unlockEarly: 1000, boostCoins: 40 },
+  // Number Merge: reach targets[level] on a size×size board. Coins and XP per level cleared (XP within the PRD's 10–30).
+  // undo: when out of moves (or any time), undo the last `moves` moves for an ad or ECON.miniGames.boostCoins, up to perGame times.
+  merge: { size: 4, targets: [64, 128, 256, 512, 1024, 2048], coins: [5, 8, 12, 16, 22, 30], xp: { base: 10, per: 4, max: 30 }, undo: { moves: 3, perGame: 3 }, fourChance: .1, tutorialTarget: 16,
+    replay: { coinShare: .25, xp: 10 },                     // clearing a level again: a share of its coins (at least 1) and flat XP
+    endless: { coinsPer: 1000, coinCap: 20, xp: { base: 10, perDoubling: 5, from: 256, max: 30 } } }, // after all levels: coins by score, XP by biggest tile
   // Sudoku Rush: a timed run of small Sudokus (4×4, then 6×6 after sizeUpAfter solves). givens = starting numbers per size.
   rush: { seconds: 120, boostSeconds: 30, wrongPenalty: 5, sizeUpAfter: 3, givens: { 4: 6, 6: 14 }, points: { 4: 10, 6: 25 }, coins: { 4: 1, 6: 3 }, coinCap: 40, xp: { base: 10, per: 2, max: 30 }, ten: 10,
     league: { 4: 30, 6: 80, perRun: 500, runsPerDay: 3 } }, // League points from a run: per puzzle, capped per run; only the first runsPerDay runs a day count       // unlock a mini-game before its level; boost without the ad
@@ -3949,12 +4052,13 @@ function freshState() {
     solvesToday: { day: '', byLevel: {} }, perfects: 0, fastest: 0, hintsUsedTotal: 0, unlockedEarly: {}, shield: '', leagueBase: 0, tier: 0, bestTier: 0, tierHistory: [], leagueResult: null, weekBump: 0,
     owned: { themes: ['classic'], fonts: ['rounded'], frames: [] }, equip: { theme: 'classic', font: 'rounded', frame: '' }, login: { last: '', idx: 0 }, adCoins: { day: '', n: 0 }, premium: false, noAds: false, premHints: { day: '', used: 0 },
     academy: {}, techSeen: {}, skillLog: {}, pendingUnlock: null, pool: {}, dailyPuzzle: null, killerOn: false, lastKiller: 2, killerIntro: false, saved: {},
-    rush: { intro: false, tutorial: false, runs: 0, best: 0, puzzles: 0, bestPuzzles: 0, flawless: false }
+    rush: { intro: false, tutorial: false, runs: 0, best: 0, puzzles: 0, bestPuzzles: 0, flawless: false },
+    merge: { intro: false, tutorial: false, games: 0, cleared: 0, unlocked: 0, bestScore: 0, bestTile: 0, clean: false, game: null, endlessBest: 0, endlessGames: 0 }
   };
 }
 let S = load();
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { const f = freshState(); const m = { ...f, ...s }; m.settings = { ...DEFAULT_SETTINGS, ...s.settings }; if (!s.settings || !s.settings.themeMigrated) { m.settings.theme = 'light'; m.settings.themeMigrated = true; } if (s.tier === undefined) { m.tier = s.devTier != null ? s.devTier : s.demo ? 3 : 0; if (s.demo && !s.tierHistory) m.tierHistory = []; } if (s.bestTier === undefined) m.bestTier = Math.max(m.tier || 0, ...((m.tierHistory || []).map(h => h.to))); m.rush = { ...f.rush, ...(s.rush || {}) }; if (!s.saved && s.game && !s.game.finished) m.saved = { [s.game.variant === 'killer' ? 'killer' : 'classic']: s.game }; m.owned = { ...f.owned, ...(s.owned || {}) }; m.equip = { ...f.equip, ...(s.equip || {}) }; return m; } } catch (e) { }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { const f = freshState(); const m = { ...f, ...s }; m.settings = { ...DEFAULT_SETTINGS, ...s.settings }; if (!s.settings || !s.settings.themeMigrated) { m.settings.theme = 'light'; m.settings.themeMigrated = true; } if (s.tier === undefined) { m.tier = s.devTier != null ? s.devTier : s.demo ? 3 : 0; if (s.demo && !s.tierHistory) m.tierHistory = []; } if (s.bestTier === undefined) m.bestTier = Math.max(m.tier || 0, ...((m.tierHistory || []).map(h => h.to))); m.rush = { ...f.rush, ...(s.rush || {}) }; m.merge = { ...f.merge, ...(s.merge || {}) }; if (!s.saved && s.game && !s.game.finished) m.saved = { [s.game.variant === 'killer' ? 'killer' : 'classic']: s.game }; m.owned = { ...f.owned, ...(s.owned || {}) }; m.equip = { ...f.equip, ...(s.equip || {}) }; return m; } } catch (e) { }
   return freshState();
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
@@ -3963,6 +4067,11 @@ const DIFF_COLORS = ['#38BDF8', '#22C55E', '#EAB308', '#F97316', '#EF4444', '#A8
 /* Reward formulas in one place: coins, points, XP, hint prices, league rewards and moves. The game and the Inspector both use these. */
 /* ---------------- rules (single source for rewards; used by the game and the Inspector) ---------------- */
 const Rules = {
+  // Number Merge: coins and XP for clearing a level (0-based), from ECON.merge.
+  // Number Merge: coins and XP for clearing a level (0-based). Full rewards the first time; a replay pays a share of the coins and flat XP.
+  mergeRewards: (level, replay) => { const M = ECON.merge, coins = M.coins[level], xp = Math.min(M.xp.max, M.xp.base + M.xp.per * level); return replay ? { coins: Math.max(1, Math.round(coins * M.replay.coinShare)), xp: Math.min(xp, M.replay.xp) } : { coins, xp }; },
+  // Number Merge Endless (no target): coins by score (capped), XP by the biggest tile, within the PRD's 10–30.
+  mergeEndlessRewards: (score, top) => { const E = ECON.merge.endless; return { coins: Math.min(E.coinCap, Math.floor(score / E.coinsPer)), xp: Math.min(E.xp.max, E.xp.base + E.xp.perDoubling * Math.max(0, Math.log2(top / E.xp.from) + 1)) }; },
   // Sudoku Rush: points per solved puzzle by size; coins per puzzle (capped); XP base + per puzzle, within the PRD's 10–30.
   rushRewards: ({ solved4 = 0, solved6 = 0 }) => { const R = ECON.rush; return { points: solved4 * R.points[4] + solved6 * R.points[6], coins: Math.min(R.coinCap, solved4 * R.coins[4] + solved6 * R.coins[6]), xp: Math.min(R.xp.max, R.xp.base + R.xp.per * (solved4 + solved6)), league: Math.min(R.league.perRun, solved4 * R.league[4] + solved6 * R.league[6]) }; },
   // Coins for levels gained: every level pays levelUpCoins; after milestones.from, every `every` levels also pays milestones.coins.
@@ -5235,12 +5344,12 @@ function renderGames() {
     <div class="between" style="margin:0 4px 10px"><h2 class="h-sec">Mini-games</h2><span class="muted" style="font-size:12.5px">One new game every 4–6 weeks</span></div>
     <div class="games">${MINI.map((g, i) => {
     const open = li.level >= g.lvl || S.unlockedEarly[g.id];
-    const live = g.id === 'rush'; // built so far: Sudoku Rush
-    return `<button class="game-card ${open ? '' : 'locked'}" data-act="${live && open ? 'rush-open' : 'mini'}" data-id="${g.id}" aria-label="${g.name}, ${open ? (live ? 'play' : 'unlocked, coming soon') : 'unlocks at level ' + g.lvl}">
+    const live = g.id === 'rush' || g.id === 'merge'; // built so far: Sudoku Rush, Number Merge
+    return `<button class="game-card ${open ? '' : 'locked'}" data-act="${live && open ? g.id + '-open' : 'mini'}" data-id="${g.id}" aria-label="${g.name}, ${open ? (live ? 'play' : 'unlocked, coming soon') : 'unlocks at level ' + g.lvl}">
         <div class="game-art" style="background:${g.color}">${miniArt(g, i)}</div>
         ${open ? '' : `<span class="lock">${ic('lock', 'xs')}</span>`}
         <b>${g.name}</b><p>${g.desc}</p>
-        <span class="chip ${open ? (live ? 'good' : 'accent') : ''}" style="align-self:flex-start;margin-top:auto">${open ? (live ? (S.rush.best ? `Play · best ${nf(S.rush.best)}` : 'Play now') : 'Coming soon') : 'Unlocks at Level ' + g.lvl}</span>
+        <span class="chip ${open ? (live ? 'good' : 'accent') : ''}" style="align-self:flex-start;margin-top:auto">${open ? (live ? (g.id === 'rush' ? (S.rush.best ? `Play · best ${nf(S.rush.best)}` : 'Play now') : S.merge.game ? 'Continue' : S.merge.unlocked >= ECON.merge.targets.length ? 'Play · Endless' : S.merge.unlocked ? `Play · level ${S.merge.unlocked + 1}` : 'Play now') : 'Coming soon') : 'Unlocks at Level ' + g.lvl}</span>
       </button>`;
   }).join('')}</div>
   </div>`;
@@ -5256,7 +5365,7 @@ ACTIONS['mini'] = t => {
     </div>
     <div class="sample-note" style="margin-bottom:14px">${ic('info', 'sm')}Mini-games launch one at a time after Classic Sudoku. This prototype includes Classic Sudoku only.</div>
     ${open ? `<button class="btn ghost block" data-act="close-sheet">Got it</button>` : `<button class="btn primary block" id="unlock-early" ${S.coins < ECON.miniGames.unlockEarly ? 'disabled' : ''}>${ic('lock', 'sm')}Unlock early · ${nf(ECON.miniGames.unlockEarly)} coins</button>${S.coins < ECON.miniGames.unlockEarly ? `<p class="muted" style="text-align:center;font-size:12.5px;margin:8px 0 0">You have ${nf(S.coins)} coins</p>` : ''}`}`);
-  const u = $('#unlock-early'); if (u) u.onclick = () => { closeSheet(true); spendCoins(ECON.miniGames.unlockEarly, `unlocking ${g.name} early`, () => { S.unlockedEarly[g.id] = true; save(); render('games'); toast(`${g.name} unlocked`); if (g.id === 'rush') openRush(); }); };
+  const u = $('#unlock-early'); if (u) u.onclick = () => { closeSheet(true); spendCoins(ECON.miniGames.unlockEarly, `unlocking ${g.name} early`, () => { S.unlockedEarly[g.id] = true; save(); render('games'); toast(`${g.name} unlocked`); if (g.id === 'rush') openRush(); if (g.id === 'merge') openMerge(); }); };
 };
 /* Sudoku Rush (mini-game 1): lobby with stats and badges, how to play, a guided tutorial, the 2-minute run, boost and results. */
 /* A run: ECON.rush.seconds to solve as many small Sudokus as possible (4×4, then 6×6 after sizeUpAfter solves). A wrong
@@ -5483,6 +5592,245 @@ ACTIONS['rush-how-done'] = () => { closeSheet(true); S.rush.intro = true; save()
 ACTIONS['rush-cell'] = t => { if (!RUSH || RUSH.phase === 'count') return; const i = +t.dataset.i; if (RUSH.p.puzzle[i]) return; RUSH.sel = i; rushPaint(); };
 ACTIONS['rush-key'] = t => rushPlace(+t.dataset.d);
 ACTIONS['rush-pause'] = () => rushPause(true);
+/* Number Merge (mini-game 2): lobby with levels, stats and badges, how to play, a tutorial board, play with swipes, undo and results. */
+/* Levels: reach ECON.merge.targets[level] on a 4×4 board; clearing a level pays Rules.mergeRewards and unlocks the next.
+   Out of moves (or any time): undo the last ECON.merge.undo.moves moves for an ad or ECON.miniGames.boostCoins coins,
+   up to undo.perGame times a game. The board in progress is saved in S.merge.game, so leaving keeps it for Continue. */
+let MG = null;
+const MG_ENDLESS = -1; // the level index used for Endless (no target), open once every level is cleared
+const mergeAllCleared = () => S.merge.unlocked >= ECON.merge.targets.length;
+const mergeOpen = () => { const g = MINI.find(x => x.id === 'merge'); return levelInfo().level >= g.lvl || S.unlockedEarly.merge; };
+const MG_COLORS = { 2: ['#EEF2FB', '#2A3346'], 4: ['#DCE5FA', '#2A3346'], 8: ['#A9C0F6', '#14213D'], 16: ['#6E93FF', '#fff'], 32: ['#2F5BEA', '#fff'], 64: ['#6A3FD1', '#fff'], 128: ['#8E3B8E', '#fff'], 256: ['#C0392B', '#fff'], 512: ['#E4572E', '#fff'], 1024: ['#0E7C70', '#fff'], 2048: ['#D4A017', '#fff'] };
+const mgColor = v => MG_COLORS[v] || ['#1F2532', '#fff'];
+const mgTile = (v, cls = '') => `<span class="mg-chip ${cls}" style="background:${mgColor(v)[0]};color:${mgColor(v)[1]}">${v}</span>`;
+const mgTarget = () => MG.tutorial ? ECON.merge.tutorialTarget : MG.level === MG_ENDLESS ? Infinity : ECON.merge.targets[MG.level];
+const mgLevelName = lv => lv === MG_ENDLESS ? 'Endless' : `Level ${lv + 1}`;
+const mgSave = () => { S.merge.game = MG && !MG.tutorial && !MG.over ? { st: MG.st, level: MG.level, history: MG.history, undosUsed: MG.undosUsed, usedUndo: MG.usedUndo, cleared: MG.cleared } : null; save(); };
+
+/* ---------- lobby ---------- */
+function renderMergeLobby() {
+  const M = S.merge, E = ECON.merge, g = M.game, badges = BADGES.filter(b => b.id.startsWith('merge'));
+  $('#merge').innerHTML = `<div class="scroll"><div class="rs-lobby mg-lobby">
+    <header class="rs-bar"><button class="icon-btn" data-act="merge-back" aria-label="Back to Games">${ic('back')}</button><b>Number Merge</b><button class="icon-btn" data-act="merge-how" aria-label="How to play">${ic('info')}</button></header>
+    <section class="rs-hero">
+      <div class="mg-hero-art" aria-hidden="true">${[2, 4, 8, 16, 32, 64, 128, 0, 4, 0, 2, 256, 0, 2, 0, 8].map(v => v ? mgTile(v) : '<span class="mg-chip empty"></span>').join('')}</div>
+      <h1>Number Merge</h1>
+      <p>Slide the tiles. Two equal numbers merge into their sum. Reach the target tile to clear a level.</p>
+      ${g ? `<div class="mg-continue"><div><span class="ac-eyebrow">In progress</span><b>${g.level === MG_ENDLESS ? 'Endless · no target' : `Level ${g.level + 1} · reach ${E.targets[g.level]}`}</b><span>Score ${nf(g.st.score)} · best tile ${Merge.maxTile(g.st)}</span></div><button class="btn primary sm" data-act="merge-continue">Continue</button></div>` : ''}
+    </section>
+    <section class="card pad20"><div class="between"><h2 class="h-sec">Levels</h2><span class="muted num" style="font-size:12.5px">${mergeAllCleared() ? 'All cleared · Endless open' : `${M.unlocked} of ${E.targets.length} cleared`}</span></div>
+      <div class="mg-levels">${E.targets.map((t, k) => { const done = k < M.unlocked, open = k <= M.unlocked, rw = Rules.mergeRewards(k, done);
+        return `<button class="mg-level ${done ? 'done' : open ? 'next' : 'locked'}" ${open ? `data-act="merge-level" data-l="${k}"` : 'aria-disabled="true"'} aria-label="Level ${k + 1}: reach ${t}, ${done ? 'cleared' : open ? 'ready' : 'locked'}">
+          ${mgTile(t)}<span class="mg-level-txt"><b>Level ${k + 1}</b><span>Reach ${t} · ${done ? 'replay ' : ''}+${rw.coins} coin${rw.coins === 1 ? '' : 's'}, +${rw.xp} XP</span></span>${done ? `<span class="ac-pill done">${ic('check', 'xs')}Cleared</span>` : open ? `<span class="ac-pill lvl" style="--lvl:var(--accent)">Play</span>` : ic('lock', 'sm')}</button>`; }).join('')}
+        <button class="mg-level endless ${mergeAllCleared() ? 'next' : 'locked'}" ${mergeAllCleared() ? 'data-act="merge-endless"' : 'aria-disabled="true"'} aria-label="Endless: ${mergeAllCleared() ? 'no target, beat your best' : 'clear all levels to unlock'}">
+          <span class="mg-chip mg-inf" aria-hidden="true">∞</span><span class="mg-level-txt"><b>Endless</b><span>${mergeAllCleared() ? `No target. Beat your best${M.endlessBest ? ` (${nf(M.endlessBest)})` : ''}` : `Clear all ${E.targets.length} levels to unlock`}</span></span>${mergeAllCleared() ? `<span class="ac-pill lvl" style="--lvl:var(--accent)">Play</span>` : ic('lock', 'sm')}</button></div>
+      <p class="mg-note">Full coins and XP the first time you clear a level; replays pay ${Math.round(E.replay.coinShare * 100)}% of the coins and ${E.replay.xp} XP.</p>
+    </section>
+    <section class="card pad20"><div class="between"><h2 class="h-sec">Your stats</h2><span class="muted" style="font-size:12.5px">${M.games} game${M.games === 1 ? '' : 's'}</span></div>
+      <div class="rs-stat-grid"><div><b class="num">${nf(M.bestScore)}</b><span>Best score</span></div><div><b class="num">${M.bestTile || '–'}</b><span>Best tile</span></div><div><b class="num">${M.cleared}</b><span>Levels won</span></div><div><b class="num">${M.games}</b><span>Games</span></div></div>
+    </section>
+    <section class="card pad20"><div class="between"><h2 class="h-sec">Merge badges</h2><span class="muted num" style="font-size:12.5px">${badges.filter(b => b.ok()).length} / ${badges.length}</span></div>
+      <div class="rs-badges">${badges.map(b => { const ok = b.ok(); return `<button class="rs-badge mg-badge ${ok ? 'on' : ''}" data-act="badge" data-id="${b.id}" aria-label="${b.n}, ${ok ? 'earned' : 'not earned yet'}"><span>${ic(ok ? b.i : 'lock', 'sm')}</span><b>${b.n}</b><em>${b.d}</em></button>`; }).join('')}</div>
+    </section>
+    <section class="card pad20 rs-rules"><h2 class="h-sec" style="margin-bottom:8px">When you run out of moves</h2>
+      <div class="rs-rule"><span>Undo the last ${E.undo.moves} moves</span><b>watch an ad or ${ECON.miniGames.boostCoins} coins</b></div><div class="rs-rule"><span>Undos per game</span><b>up to ${E.undo.perGame}</b></div><div class="rs-rule"><span>Keep playing after the target</span><b>for a higher score</b></div>
+    </section>
+  </div></div>`;
+}
+function openMerge() {
+  if (!mergeOpen()) return;
+  showScreen('merge'); renderMergeLobby();
+  if (!S.merge.intro) { mergeSlide = 0; mergeHow(true); }
+}
+
+/* ---------- how to play (3 slides) and the tutorial ---------- */
+const MERGE_HOW = [
+  ['grid', 'Slide every tile', 'Swipe left, right, up or down (or use the arrow keys). All tiles slide as far as they can, and a new 2 or 4 appears.'],
+  ['plus', 'Equal numbers merge', 'When two equal tiles meet, they merge into one tile with their sum: 2 + 2 = 4, 4 + 4 = 8, and so on.'],
+  ['target', 'Reach the target', `Each level has a target tile, from ${ECON.merge.targets[0]} up to ${ECON.merge.targets[ECON.merge.targets.length - 1]}. Clear all ${ECON.merge.targets.length} to unlock Endless. Stuck? Undo your last ${ECON.merge.undo.moves} moves for an ad or ${ECON.miniGames.boostCoins} coins.`]
+];
+let mergeSlide = 0, mergeHowFirst = false;
+function mergeHow(first) {
+  mergeHowFirst = first;
+  const [i, t, d] = MERGE_HOW[mergeSlide], last = mergeSlide === MERGE_HOW.length - 1;
+  openSheet(`${sheetHead('How to play Merge', `${mergeSlide + 1} of ${MERGE_HOW.length}`)}
+    <div class="kh"><span class="kh-ic">${ic(i)}</span><h3>${t}</h3><p>${d}</p></div>
+    <div class="kh-dots" aria-hidden="true">${MERGE_HOW.map((_, k) => `<i class="${k === mergeSlide ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="row" style="gap:8px;margin-top:16px"><button class="btn ghost" style="flex:1" data-act="merge-how-step" data-d="-1" ${mergeSlide ? '' : 'disabled'}>Back</button><button class="btn primary" style="flex:2" data-act="${last ? 'merge-how-done' : 'merge-how-step'}" data-d="1">${last ? (first && !S.merge.tutorial ? 'Try a practice board' : 'Got it') : 'Next'}</button></div>`);
+}
+function startMerge(level, opts = {}) {
+  closeSheet(true);
+  const tutorial = !!opts.tutorial;
+  const preset = tutorial ? [[4, 0, 0], [4, 0, 1], [2, 1, 3], [2, 2, 3]] : null; // a board where a 16 is a few merges away
+  MG = { level, tutorial, st: Merge.start(ECON.merge.size, opts.seed ?? ((Math.random() * 2 ** 31) | 0), ECON.merge.fourChance, preset), history: [], undosUsed: 0, usedUndo: false, cleared: false, over: false, busy: false };
+  if (opts.resume) Object.assign(MG, opts.resume);
+  showScreen('merge'); renderMergePlay(); mgSave();
+}
+
+/* ---------- play ---------- */
+function renderMergePlay() {
+  const n = MG.st.size, E = ECON.merge, undoLeft = E.undo.perGame - MG.undosUsed;
+  $('#merge').innerHTML = `<div class="rs-play-wrap mg-play">
+    <header class="rs-bar"><button class="icon-btn" data-act="merge-leave" aria-label="${MG.tutorial ? 'Leave practice' : 'Save and go back'}">${ic('back')}</button><b>${MG.tutorial ? 'Practice board' : mgLevelName(MG.level)}</b><button class="icon-btn" data-act="merge-how" aria-label="How to play">${ic('info')}</button></header>
+    ${MG.tutorial ? `<div class="rs-coach">${ic('bulb', 'sm')}<span>Swipe left to push the two 4s together, then keep merging until you make a ${E.tutorialTarget}. No score on this one.</span></div>`
+      : `<div class="rs-hud mg-hud"><div class="rs-sc"><span>Score</span><b id="mg-score" class="num">${nf(MG.st.score)}</b></div>${MG.level === MG_ENDLESS ? `<div class="rs-sc"><span>Best tile</span><b id="mg-top" class="num">${Merge.maxTile(MG.st)}</b></div><div class="rs-sc"><span>Your best</span><b class="num">${nf(Math.max(S.merge.endlessBest, MG.st.score))}</b></div>` : `<div class="rs-sc"><span>Best</span><b class="num">${nf(Math.max(S.merge.bestScore, MG.st.score))}</b></div><div class="rs-sc mg-goal"><span>Target</span>${mgTile(mgTarget(), MG.cleared ? 'won' : '')}</div>`}</div>`}
+    <div class="mg-board" id="mg-board" style="--n:${n}" role="application" aria-label="Number Merge board. Swipe or use the arrow keys.">
+      ${[...Array(n * n)].map(() => '<i class="mg-cell"></i>').join('')}<div class="mg-tiles" id="mg-tiles"></div>
+    </div>
+    ${MG.tutorial ? '' : `<div class="mg-tools"><button class="btn ghost" data-act="merge-undo" ${!MG.history.length || undoLeft <= 0 ? 'disabled' : ''}>${ic('undo', 'sm')}Undo ${E.undo.moves} moves<span class="mg-left">${undoLeft} left</span></button><button class="btn ghost" data-act="merge-restart">${ic('refresh', 'sm')}Restart</button></div>`}
+    <p class="mg-help">Swipe on the board, or use the arrow keys</p>
+    <p class="sr-only" id="mg-live" aria-live="polite"></p>
+  </div>`;
+  mgPaintTiles(true);
+  mgSwipe($('#mg-board'));
+}
+function mgTileEl(t, cls) {
+  const el = document.createElement('span'); el.className = 'mg-tile ' + (cls || ''); el.dataset.id = t.id;
+  el.style.setProperty('--r', t.r); el.style.setProperty('--c', t.c);
+  const [bg, fg] = mgColor(t.v); el.style.background = bg; el.style.color = fg; el.textContent = t.v;
+  el.dataset.d = String(t.v).length; return el;
+}
+function mgPaintTiles() {
+  const box = $('#mg-tiles'); if (!box) return; box.innerHTML = '';
+  MG.st.tiles.forEach(t => box.appendChild(mgTileEl(t)));
+  mgLabel();
+}
+function mgLabel() {
+  const b = $('#mg-board'); if (!b) return;
+  const rows = [...Array(MG.st.size)].map((_, r) => [...Array(MG.st.size)].map((_, c) => { const t = MG.st.tiles.find(x => x.r === r && x.c === c); return t ? t.v : 'empty'; }).join(', '));
+  b.setAttribute('aria-description', rows.map((x, r) => `Row ${r + 1}: ${x}`).join('. '));
+}
+function mgMove(dir) {
+  if (!MG || MG.busy || MG.over || $('#sheet').classList.contains('show')) return;
+  const res = Merge.move(MG.st, dir, ECON.merge.fourChance);
+  if (!res.moved) { const b = $('#mg-board'); if (b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } return; }
+  MG.history.push(MG.st); if (MG.history.length > ECON.merge.undo.moves) MG.history.shift();
+  MG.st = res.state; MG.busy = true; haptic(); if (res.merges.length) sound('ok'); else sound('tap');
+  const game = MG; // the board this move belongs to
+  const box = $('#mg-tiles');
+  // 1) slide existing tiles to their new cells
+  res.slides.forEach(s => { const el = box.querySelector(`[data-id="${s.id}"]`); if (el) { el.style.setProperty('--r', s.r); el.style.setProperty('--c', s.c); } });
+  // 2) after the slide: merged pairs become one tile (pop), and the new tile appears
+  setTimeout(() => {
+    if (MG !== game) return; // the board was closed or replaced during the slide
+    res.merges.forEach(m => { m.from.forEach(id => { const el = box.querySelector(`[data-id="${id}"]`); if (el) el.remove(); }); box.appendChild(mgTileEl(m, 'merged')); });
+    if (res.spawned) box.appendChild(mgTileEl(res.spawned, 'new'));
+    const sc = $('#mg-score'); if (sc) sc.textContent = nf(MG.st.score);
+    const tp = $('#mg-top'); if (tp) tp.textContent = Merge.maxTile(MG.st);
+    if (res.gained && !MG.tutorial) mgFloat(`+${res.gained}`);
+    mgLabel(); MG.busy = false; mgSave();
+    const undoBtn = $('#merge [data-act="merge-undo"]'); if (undoBtn) undoBtn.disabled = !MG.history.length || MG.undosUsed >= ECON.merge.undo.perGame;
+    const top = Merge.maxTile(MG.st);
+    if (!MG.cleared && top >= mgTarget()) { MG.cleared = true; MG.busy = true; setTimeout(() => { if (MG === game) { MG.busy = false; mergeCleared(); } }, 250); return; }
+    if (!Merge.canMove(MG.st)) setTimeout(mergeStuck, 300);
+  }, 120);
+}
+function mgFloat(t) {
+  const s = $('#mg-score'); if (!s) return;
+  const f = document.createElement('span'); f.className = 'rs-float good mg-float'; f.textContent = t;
+  const a = s.getBoundingClientRect(), w = $('#merge').getBoundingClientRect();
+  f.style.left = `${a.left - w.left + a.width / 2}px`; f.style.top = `${a.top - w.top + a.height / 2}px`;
+  $('#merge').appendChild(f); setTimeout(() => f.remove(), 900);
+}
+function mgSwipe(el) {
+  if (!el) return; let x0 = 0, y0 = 0, on = false;
+  el.addEventListener('pointerdown', e => { on = true; x0 = e.clientX; y0 = e.clientY; el.setPointerCapture && el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointerup', e => {
+    if (!on) return; on = false;
+    const dx = e.clientX - x0, dy = e.clientY - y0; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    mgMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  });
+  el.addEventListener('pointercancel', () => { on = false; });
+}
+
+/* ---------- undo (the rewarded-ad hook), out of moves, level cleared, results ---------- */
+function mergeUndoSheet(stuck) {
+  const E = ECON.merge, c = ECON.miniGames.boostCoins, left = E.undo.perGame - MG.undosUsed, can = MG.history.length > 0 && left > 0;
+  openSheet(`${sheetHead(stuck ? 'Out of moves' : `Undo ${E.undo.moves} moves`, stuck ? `Score ${nf(MG.st.score)} · best tile ${Merge.maxTile(MG.st)}. ${can ? 'Undo and try another way?' : 'No undos left this game.'}` : `Go back ${MG.history.length} move${MG.history.length === 1 ? '' : 's'} and try another way. ${left} of ${E.undo.perGame} left this game.`)}
+    ${can ? `<div class="list">
+      <button class="li" id="mu-ad"><span style="color:var(--accent)">${ic('video')}</span><div style="flex:1"><div class="t">Watch a short ad · undo ${MG.history.length} move${MG.history.length === 1 ? '' : 's'}</div><div class="s">${left} undo${left === 1 ? '' : 's'} left this game</div></div>${ic('chev', 'sm')}</button>
+      <button class="li" id="mu-coins" ${S.coins < c ? 'aria-disabled="true"' : ''}><span style="color:var(--coin)">${ic('coin')}</span><div style="flex:1"><div class="t">${c} coins · undo ${MG.history.length} move${MG.history.length === 1 ? '' : 's'}</div><div class="s">${S.coins < c ? `You have ${nf(S.coins)} coins` : `You have ${nf(S.coins)}`}</div></div>${ic('chev', 'sm')}</button>
+    </div>` : ''}
+    ${stuck ? `<button class="btn ${can ? 'ghost' : 'primary'} block" style="margin-top:14px" id="mu-end">End game and see results</button>` : ''}`, { onClose: () => { if (stuck && MG && !Merge.canMove(MG.st) && !MG.over) mergeOver(); } });
+  const doUndo = () => { MG.st = MG.history[0]; MG.history = []; MG.undosUsed++; MG.usedUndo = true; closeSheet(true); renderMergePlay(); mgSave(); toast(`Undid ${ECON.merge.undo.moves} moves`); };
+  const ad = $('#mu-ad'); if (ad) ad.onclick = () => { closeSheet(true); showAd(`Undo ${E.undo.moves} moves`, doUndo); };
+  const co = $('#mu-coins'); if (co) co.onclick = () => { if (S.coins < c) { toast(`Not enough coins: an undo costs ${c}`); return; } closeSheet(true); spendCoins(c, `undoing ${E.undo.moves} moves`, doUndo); };
+  const end = $('#mu-end'); if (end) end.onclick = () => { closeSheet(true); mergeOver(); };
+}
+const mergeStuck = () => { if (MG && !MG.over && !Merge.canMove(MG.st)) mergeUndoSheet(true); };
+function mergeCleared() {
+  if (MG.tutorial) { S.merge.tutorial = true; S.merge.intro = true; MG = null; save(); renderMergeLobby(); showScreen('merge'); toast(`You made a ${ECON.merge.tutorialTarget}. Pick a level to start.`); return; }
+  const M = S.merge, lv = MG.level, replay = lv < M.unlocked, rw = Rules.mergeRewards(lv, replay), before = levelInfo().level, prev = new Set(BADGES.filter(b => b.ok()).map(b => b.id));
+  M.cleared++; M.unlocked = Math.max(M.unlocked, lv + 1); M.bestTile = Math.max(M.bestTile, Merge.maxTile(MG.st));
+  if (lv >= 2 && !MG.usedUndo) M.clean = true;
+  S.coins += rw.coins; S.xp += rw.xp;
+  const after = levelInfo().level; let lvl = null;
+  if (after > before) { lvl = grantLevels(before, after); if (UNLOCKS.some(u => u[0] > before && u[0] <= after)) S.pendingUnlock = { from: before, to: after }; }
+  mgSave(); sound('win');
+  const earned = BADGES.filter(b => b.ok() && !prev.has(b.id)), hasNext = lv + 1 < ECON.merge.targets.length;
+  openSheet(`<header class="sh-head win-hero"><button class="icon-btn sh-close win-x" data-act="close-sheet" aria-label="Close">${ic('close', 'sm')}</button><div class="mg-win-tile">${mgTile(mgTarget())}</div><h2 id="sheet-title" style="font-size:26px">Level ${lv + 1} cleared</h2><div class="muted" style="font-size:14px">You reached ${mgTarget()} · score ${nf(MG.st.score)}</div></header>
+    <div class="ledger"><div class="l" style="color:var(--ink);font-weight:700"><span>${replay ? 'Replay rewards' : 'First clear rewards'}</span><span><span style="color:var(--coin)">+${rw.coins} coin${rw.coins === 1 ? '' : 's'}</span> · <span style="color:var(--xp)">+${rw.xp} XP</span></span></div>${replay ? `<div class="l"><span>Replays pay ${Math.round(ECON.merge.replay.coinShare * 100)}% of the coins (first clear: ${Rules.mergeRewards(lv).coins})</span><span></span></div>` : ''}${lvl ? `<div class="l"><span>Level ${after} reached</span><span class="num">+${nf(lvl.coins)} coins</span></div>` : ''}</div>
+    ${earned.length ? `<div class="rs-earned">${earned.map(b => `<span>${ic(b.i, 'xs')}${b.n}</span>`).join('')}</div>` : ''}
+    ${!hasNext && !replay ? `<div class="sample-note" style="margin-top:10px">${ic('sparkle', 'sm')}Every level cleared. Endless is now open in the lobby.</div>` : ''}
+    <div class="stack gap8" style="margin-top:16px">${hasNext ? `<button class="btn primary block" id="mc-next">Next level · reach ${ECON.merge.targets[lv + 1]}</button>` : ''}<button class="btn ${hasNext ? 'ghost' : 'primary'} block" id="mc-keep">Keep playing for a higher score</button></div>`, { onClose: () => { if (MG && !Merge.canMove(MG.st)) mergeStuck(); } });
+  const nx = $('#mc-next'); if (nx) nx.onclick = () => { mergeOver(true); startMerge(lv + 1); };
+  $('#mc-keep').onclick = () => { closeSheet(true); if (!Merge.canMove(MG.st)) mergeStuck(); };
+  if (earned.length) setTimeout(() => toast(`Badge earned: ${earned[0].n}`), 700);
+}
+function mergeOver(silent) {
+  if (!MG || MG.over) return;
+  MG.over = true;
+  const M = S.merge, score = MG.st.score, top = Merge.maxTile(MG.st), newBest = score > M.bestScore;
+  const prev = new Set(BADGES.filter(b => b.ok()).map(b => b.id)), endless = MG.level === MG_ENDLESS, newEndless = endless && score > M.endlessBest;
+  M.games++; M.bestScore = Math.max(M.bestScore, score); M.bestTile = Math.max(M.bestTile, top); M.game = null;
+  let rw = null, lvl = null, after = 0;
+  if (endless && !silent) { // Endless pays when a game ends (not when it's restarted)
+    rw = Rules.mergeEndlessRewards(score, top); M.endlessGames++; M.endlessBest = Math.max(M.endlessBest, score);
+    const before = levelInfo().level; S.coins += rw.coins; S.xp += rw.xp; after = levelInfo().level;
+    if (after > before) { lvl = grantLevels(before, after); if (UNLOCKS.some(u => u[0] > before && u[0] <= after)) S.pendingUnlock = { from: before, to: after }; }
+  }
+  save();
+  if (silent) return;
+  const earned = BADGES.filter(b => b.ok() && !prev.has(b.id));
+  openSheet(`<header class="sh-head win-hero"><button class="icon-btn sh-close win-x" data-act="close-sheet" aria-label="Close">${ic('close', 'sm')}</button><div class="mg-win-tile">${mgTile(top)}</div><h2 id="sheet-title" style="font-size:26px">${nf(score)} points</h2><div class="muted" style="font-size:14px">${endless ? `${newEndless ? 'New Endless best · ' : ''}Endless` : `${newBest ? 'New best score · ' : ''}Level ${MG.level + 1} · ${MG.cleared ? 'cleared' : `target ${mgTarget()} not reached`}`}</div></header>
+    <div class="statgrid" style="margin:4px 0 10px"><div class="stat"><span>Best tile</span><b class="num">${top}</b><small>this game</small></div><div class="stat"><span>Moves</span><b class="num">${MG.st.moves}</b><small>${MG.undosUsed} undo${MG.undosUsed === 1 ? '' : 's'}</small></div><div class="stat"><span>${endless ? 'Endless best' : 'Best score'}</span><b class="num">${nf(endless ? M.endlessBest : M.bestScore)}</b><small>all games</small></div></div>
+    ${endless ? `<div class="ledger"><div class="l" style="color:var(--ink);font-weight:700"><span>Rewards</span><span><span style="color:var(--coin)">+${rw.coins} coin${rw.coins === 1 ? '' : 's'}</span> · <span style="color:var(--xp)">+${rw.xp} XP</span></span></div>
+      <div class="l"><span>Coins: 1 per ${nf(ECON.merge.endless.coinsPer)} points (up to ${ECON.merge.endless.coinCap})</span><span class="num">+${rw.coins}</span></div><div class="l"><span>XP: by your biggest tile (${top})</span><span class="num">+${rw.xp}</span></div>${lvl ? `<div class="l"><span>Level ${after} reached</span><span class="num">+${nf(lvl.coins)} coins</span></div>` : ''}</div>`
+      : MG.cleared ? '' : `<div class="sample-note">${ic('info', 'sm')}Coins and XP come with clearing the level. Reach ${mgTarget()} next time.</div>`}
+    ${earned.length ? `<div class="rs-earned">${earned.map(b => `<span>${ic(b.i, 'xs')}${b.n}</span>`).join('')}</div>` : ''}
+    <div class="row" style="gap:8px;margin-top:16px"><button class="btn ghost" style="flex:1" id="mo-done">Done</button><button class="btn primary" style="flex:2" id="mo-again">${ic('refresh', 'sm')}${endless ? 'Play Endless again' : `Play level ${MG.level + 1} again`}</button></div>`, { onClose: () => renderMergeLobby() });
+  const lv = MG.level;
+  $('#mo-again').onclick = () => { closeSheet(true); startMerge(lv); };
+  $('#mo-done').onclick = () => { closeSheet(true); MG = null; renderMergeLobby(); };
+}
+document.addEventListener('keydown', e => {
+  if (!$('#merge').classList.contains('active') || !MG || $('#sheet').classList.contains('show')) return;
+  const d = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down' }[e.key];
+  if (d) { e.preventDefault(); mgMove(d); }
+});
+
+ACTIONS['merge-open'] = () => openMerge();
+ACTIONS['merge-back'] = () => { MG = null; showTab('games'); };
+ACTIONS['merge-leave'] = () => { if (MG && MG.tutorial) { MG = null; renderMergeLobby(); return; } mgSave(); MG = null; renderMergeLobby(); };
+ACTIONS['merge-how'] = () => { mergeSlide = 0; mergeHow(false); };
+ACTIONS['merge-how-step'] = t => { mergeSlide = Math.max(0, Math.min(MERGE_HOW.length - 1, mergeSlide + +t.dataset.d)); mergeHow(mergeHowFirst); };
+ACTIONS['merge-how-done'] = () => { closeSheet(true); S.merge.intro = true; save(); if (mergeHowFirst && !S.merge.tutorial) startMerge(0, { tutorial: true, seed: 7 }); };
+ACTIONS['merge-level'] = t => {
+  const lv = +t.dataset.l, g = S.merge.game;
+  if (!S.merge.tutorial) { startMerge(0, { tutorial: true, seed: 7 }); return; }
+  if (g && g.st.moves > 0) confirmSheet({ title: 'Start a new board?', body: `Your ${mgLevelName(g.level)} board (score ${nf(g.st.score)}) is saved under Continue. Starting Level ${lv + 1} replaces it.`, ok: 'Start new board', onOk: () => startMerge(lv) });
+  else startMerge(lv);
+};
+ACTIONS['merge-continue'] = () => { const g = S.merge.game; if (!g) return; startMerge(g.level, { resume: { st: g.st, history: g.history || [], undosUsed: g.undosUsed || 0, usedUndo: !!g.usedUndo, cleared: !!g.cleared } }); };
+ACTIONS['merge-endless'] = () => {
+  if (!mergeAllCleared()) return;
+  const g = S.merge.game;
+  if (g && g.st.moves > 0 && g.level !== MG_ENDLESS) confirmSheet({ title: 'Start an Endless board?', body: `Your ${mgLevelName(g.level)} board (score ${nf(g.st.score)}) is saved under Continue. Starting Endless replaces it.`, ok: 'Start Endless', onOk: () => startMerge(MG_ENDLESS) });
+  else if (g && g.level === MG_ENDLESS) ACTIONS['merge-continue']();
+  else startMerge(MG_ENDLESS);
+};
+ACTIONS['merge-undo'] = () => { if (MG && !MG.busy) mergeUndoSheet(false); };
+ACTIONS['merge-restart'] = () => confirmSheet({ title: MG.level === MG_ENDLESS ? 'Restart Endless?' : 'Restart this level?', body: MG.level === MG_ENDLESS ? 'You get a fresh board. A restarted board counts as a game but pays no rewards.' : 'You get a fresh board. This board counts as a finished game.', ok: 'Restart', onOk: () => { const lv = MG.level; mergeOver(true); startMerge(lv); } });
 /* Leagues: league ladder, weekly groups and week settlement, friends and duels, global ranking. */
 /* ---------------- LEAGUES ---------------- */
 // The 6 leagues. Moving up = bigger weekly rewards (mult), tougher rivals (strength), and a one-time bonus the first time you get there.
@@ -5740,6 +6088,9 @@ const BADGES = [
   { id: 'rush1', n: 'Rush starter', i: 'bolt', c: '--promo', ok: () => S.rush.runs >= 1, d: 'Finish a Sudoku Rush run.' },
   { id: 'rush10', n: 'Ten in a rush', i: 'clock', c: '--promo', ok: () => S.rush.bestPuzzles >= ECON.rush.ten, d: `Solve ${ECON.rush.ten} puzzles in one Rush run.` },
   { id: 'rushclean', n: 'Steady hands', i: 'check', c: '--promo', ok: () => S.rush.flawless, d: 'Solve 5 or more puzzles in a Rush run with no wrong numbers.' },
+  { id: 'merge1', n: 'First merge', i: 'plus', c: '--coin', ok: () => S.merge.unlocked >= 1, d: `Clear Number Merge level 1 (reach ${ECON.merge.targets[0]}).` },
+  { id: 'merge512', n: 'Five-twelve', i: 'star', c: '--coin', ok: () => S.merge.bestTile >= 512, d: 'Make a 512 tile in Number Merge.' },
+  { id: 'mergeclean', n: 'No going back', i: 'target', c: '--coin', ok: () => S.merge.clean, d: 'Clear Number Merge level 3 or higher without an undo.' },
   { id: 'hundred', n: 'Centurion', i: 'grid', c: '--accent', ok: () => S.completed >= 100, d: 'Finish 100 puzzles.' }
 ];
 function skills() {
@@ -6405,8 +6756,8 @@ function insLeagues() {
 }
 
 function insStore() {
-  return insCard('Ways to earn coins', insTable(['Source', 'Coins'], [['Solving a puzzle', 'See the Coins tab'], ['Daily puzzle', '+' + E.daily.coins], ['Level up', `+${E.levelUpCoins} per level`], [`Every ${E.milestones.every} levels after ${E.milestones.from}`, `+${E.milestones.coins} and an avatar frame`], ['League week (by rank and league)', `+${nf(Rules.leagueReward(E.league.baseRanks[1] + 1, E.league.group, 0))} to +${nf(Rules.leagueReward(1, E.league.group, TIERS.length - 1))} (see Leagues)`], ['First time reaching a league', `+${nf(TIERS[1].bonus)} to +${nf(TIERS[TIERS.length - 1].bonus)}`], ['Daily reward (7-day cycle)', LOGIN.map(v => '+' + v).join(', ')], ['Watch an ad in the Store', `+${E.adCoins.amount}, up to ${E.adCoins.perDay} a day`], ['Double a win (ad)', '× 2 that puzzle\'s coins'], ['Sudoku Rush run', `${E.rush.coins[4]} per 4×4, ${E.rush.coins[6]} per 6×6 solved (up to ${E.rush.coinCap}), ${E.rush.xp.base}–${E.rush.xp.max} XP, up to ${E.rush.league.perRun} League points (${E.rush.league.runsPerDay} runs a day)`], ['Invite a friend', `+${E.inviteCoins} each (shown, not active in the prototype)`]])) +
-    insCard('Ways to spend coins', insTable(['Item', 'Coins'], [['Technique / answer hint', `${E.hints.technique} / ${E.hints.answer} (see Hints)`], ['Second chance after the mistake limit', `${E.secondChance}, or watch an ad`], ['Check my board (when checking isn\'t Auto)', `${E.boardCheck.cost}, once per ${E.boardCheck.everyMin} min`], ['Sudoku Rush +' + E.rush.boostSeconds + ' seconds (once per run)', `${E.miniGames.boostCoins}, or watch an ad`], ['Duel rematch on the same puzzle', `${E.duel.rematchSameSeed} (a new puzzle is free)`], ['Streak freeze', String(E.freeze.cost)], ['League shield', String(E.shield.cost)], ['Unlock a mini-game early', nf(E.miniGames.unlockEarly)], ...THEMES.filter(t => t.id !== 'classic').map(t => [t.n + ' board theme', t.lvl ? 'Unlocks at Level ' + t.lvl : nf(t.price)]), ...FONTS.filter(f => f.price).map(f => [f.n + ' number font', nf(f.price)])])) +
+  return insCard('Ways to earn coins', insTable(['Source', 'Coins'], [['Solving a puzzle', 'See the Coins tab'], ['Daily puzzle', '+' + E.daily.coins], ['Level up', `+${E.levelUpCoins} per level`], [`Every ${E.milestones.every} levels after ${E.milestones.from}`, `+${E.milestones.coins} and an avatar frame`], ['League week (by rank and league)', `+${nf(Rules.leagueReward(E.league.baseRanks[1] + 1, E.league.group, 0))} to +${nf(Rules.leagueReward(1, E.league.group, TIERS.length - 1))} (see Leagues)`], ['First time reaching a league', `+${nf(TIERS[1].bonus)} to +${nf(TIERS[TIERS.length - 1].bonus)}`], ['Daily reward (7-day cycle)', LOGIN.map(v => '+' + v).join(', ')], ['Watch an ad in the Store', `+${E.adCoins.amount}, up to ${E.adCoins.perDay} a day`], ['Double a win (ad)', '× 2 that puzzle\'s coins'], ['Sudoku Rush run', `${E.rush.coins[4]} per 4×4, ${E.rush.coins[6]} per 6×6 solved (up to ${E.rush.coinCap}), ${E.rush.xp.base}–${E.rush.xp.max} XP, up to ${E.rush.league.perRun} League points (${E.rush.league.runsPerDay} runs a day)`], ['Number Merge level cleared (first time)', `${E.merge.coins[0]}–${E.merge.coins[E.merge.coins.length - 1]} by level (targets ${E.merge.targets[0]}–${E.merge.targets[E.merge.targets.length - 1]}) and ${Rules.mergeRewards(0).xp}–${Rules.mergeRewards(E.merge.targets.length - 1).xp} XP`], ['Number Merge level replayed', `${Math.round(E.merge.replay.coinShare * 100)}% of its coins (at least 1) and ${E.merge.replay.xp} XP`], ['Number Merge Endless game', `1 coin per ${nf(E.merge.endless.coinsPer)} points (up to ${E.merge.endless.coinCap}) and ${E.merge.endless.xp.base}–${E.merge.endless.xp.max} XP by biggest tile`], ['Invite a friend', `+${E.inviteCoins} each (shown, not active in the prototype)`]])) +
+    insCard('Ways to spend coins', insTable(['Item', 'Coins'], [['Technique / answer hint', `${E.hints.technique} / ${E.hints.answer} (see Hints)`], ['Second chance after the mistake limit', `${E.secondChance}, or watch an ad`], ['Check my board (when checking isn\'t Auto)', `${E.boardCheck.cost}, once per ${E.boardCheck.everyMin} min`], ['Sudoku Rush +' + E.rush.boostSeconds + ' seconds (once per run)', `${E.miniGames.boostCoins}, or watch an ad`], ['Number Merge: undo the last ' + E.merge.undo.moves + ' moves', `${E.miniGames.boostCoins}, or watch an ad (up to ${E.merge.undo.perGame} a game)`], ['Duel rematch on the same puzzle', `${E.duel.rematchSameSeed} (a new puzzle is free)`], ['Streak freeze', String(E.freeze.cost)], ['League shield', String(E.shield.cost)], ['Unlock a mini-game early', nf(E.miniGames.unlockEarly)], ...THEMES.filter(t => t.id !== 'classic').map(t => [t.n + ' board theme', t.lvl ? 'Unlocks at Level ' + t.lvl : nf(t.price)]), ...FONTS.filter(f => f.price).map(f => [f.n + ' number font', nf(f.price)])])) +
     insCard('Purchases', insTable(['Item', 'Price'], Object.values(SKUS).map(([a, b]) => [a, b])) + insNote(`Any spend over ${E.confirmSpendOver} coins asks to confirm first; smaller ones are one tap.`) + insNote('Prototype: purchases are simulated. In the app, Apple shows your local price.', 'warn'));
 }
 
@@ -6571,6 +6922,9 @@ function insDev() {
   insCard('Sudoku Rush', `<div class="dv-kv"><span>Now</span><b>${rushOpen() ? 'unlocked' : 'locked'} · ${S.rush.runs} runs · best ${S.rush.best} · League runs today ${S.rush.leagueDay && S.rush.leagueDay.day === dayKey() ? S.rush.leagueDay.runs : 0}/${ECON.rush.league.runsPerDay}</b></div>
     <div class="dv-row">${devBtn('rush:unlock', 'Unlock')}${devBtn('rush:first', 'First time (how to play + tutorial)')}${devBtn('rush:reset', 'Reset stats', 'ghost')}${RUSH && RUSH.phase === 'play' ? devBtn('rush:end', '5 s left', 'primary') : ''}</div>` +
     insNote(`A run is ${ECON.rush.seconds} s; a wrong number costs ${ECON.rush.wrongPenalty} s; the +${ECON.rush.boostSeconds} s boost is offered once when time runs out.`)) +
+  insCard('Number Merge', `<div class="dv-kv"><span>Now</span><b>${mergeOpen() ? 'unlocked' : 'locked'} · ${S.merge.unlocked} of ${ECON.merge.targets.length} levels · best tile ${S.merge.bestTile || '–'}</b></div>
+    <div class="dv-row">${devBtn('merge:unlock', 'Unlock')}${devBtn('merge:first', 'First time (how to play + tutorial)')}${devBtn('merge:levels', 'Clear all levels')}${devBtn('merge:reset', 'Reset', 'ghost')}${MG && !MG.tutorial && !MG.over ? devBtn('merge:stuck', 'Out of moves now', 'primary') + devBtn('merge:near', 'One merge from target', 'primary') : ''}</div>` +
+    insNote(`Out of moves: undo the last ${ECON.merge.undo.moves} moves for an ad or ${ECON.miniGames.boostCoins} coins, up to ${ECON.merge.undo.perGame} times a game.`)) +
   insCard('Fresh puzzles', `<div class="dv-kv"><span>Ready now</span><b>${LV.map((l, i) => `${l.name.slice(0, 3)} ${(S.pool[i] || []).length}`).join(' · ')}</b></div>
     <div class="dv-kv"><span>Background worker</span><b>${poolBusy ? 'making a puzzle…' : 'idle'}</b></div>
     <div class="dv-row">${devBtn('pool:empty', 'Empty (shows the loader next game)')}${devBtn('pool:fill', 'Fill now')}${devBtn('pool:loader', 'Preview the loader', 'ghost')}</div>` +
@@ -6603,6 +6957,20 @@ function devStreak(n) {
 }
 const devHintBase = () => { S.devLearner = false; S.premium = false; S.freeHintUsed = true; S.hintDay = dayKey(); S.hintTokens = 0; adHintsLeft(); S.adHints.used = 0; };
 const DEV_ACTIONS = {
+  merge: v => {
+    if (v === 'unlock') S.unlockedEarly.merge = true;
+    if (v === 'first') S.merge = { ...S.merge, intro: false, tutorial: false };
+    if (v === 'levels') S.merge = { ...S.merge, intro: true, tutorial: true, unlocked: ECON.merge.targets.length };
+    if (v === 'reset') S.merge = { intro: S.merge.intro, tutorial: S.merge.tutorial, games: 0, cleared: 0, unlocked: 0, bestScore: 0, bestTile: 0, clean: false, game: null };
+    if ((v === 'stuck' || v === 'near') && MG && !MG.over) {
+      const n = MG.st.size, half = MG.level === MG_ENDLESS ? 1024 : mgTarget() / 2; let id = MG.st.nextId;
+      // a full board with no equal neighbours (they differ by 1 or 2 doublings); "near" puts two halves of the target side by side
+      MG.st = { ...MG.st, tiles: [...Array(n * n)].map((_, k) => ({ id: id++, v: v === 'near' && k < 2 ? half : 2 ** (1 + ((2 * Math.floor(k / n) + k % n) % Math.max(3, Math.log2(mgTarget()) - 1))), r: Math.floor(k / n), c: k % n })), nextId: id + 1 };
+      if (v === 'near') MG.st.tiles = MG.st.tiles.filter(t => !(t.r === n - 1 && t.c === n - 1));
+      renderMergePlay(); mgSave(); devRefresh(v === 'near' ? 'Swipe left to reach the target' : 'Board is out of moves: swipe to see the undo offer'); return;
+    }
+    devRefresh({ unlock: 'Number Merge unlocked', first: 'Next visit shows how to play and the tutorial', levels: 'All Merge levels cleared', reset: 'Merge progress reset' }[v]);
+  },
   rush: v => {
     if (v === 'unlock') S.unlockedEarly.rush = true;
     if (v === 'first') S.rush = { ...S.rush, intro: false, tutorial: false };

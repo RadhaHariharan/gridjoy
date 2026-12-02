@@ -19,6 +19,11 @@ const ECON = Object.freeze({
   secondChance: 50,                                         // coins to continue after the mistake limit
   adCoins: { amount: 25, perDay: 5 },                       // Store: watch an ad for coins
   miniGames: { unlockEarly: 1000, boostCoins: 40 },
+  // Number Merge: reach targets[level] on a size×size board. Coins and XP per level cleared (XP within the PRD's 10–30).
+  // undo: when out of moves (or any time), undo the last `moves` moves for an ad or ECON.miniGames.boostCoins, up to perGame times.
+  merge: { size: 4, targets: [64, 128, 256, 512, 1024, 2048], coins: [5, 8, 12, 16, 22, 30], xp: { base: 10, per: 4, max: 30 }, undo: { moves: 3, perGame: 3 }, fourChance: .1, tutorialTarget: 16,
+    replay: { coinShare: .25, xp: 10 },                     // clearing a level again: a share of its coins (at least 1) and flat XP
+    endless: { coinsPer: 1000, coinCap: 20, xp: { base: 10, perDoubling: 5, from: 256, max: 30 } } }, // after all levels: coins by score, XP by biggest tile
   // Sudoku Rush: a timed run of small Sudokus (4×4, then 6×6 after sizeUpAfter solves). givens = starting numbers per size.
   rush: { seconds: 120, boostSeconds: 30, wrongPenalty: 5, sizeUpAfter: 3, givens: { 4: 6, 6: 14 }, points: { 4: 10, 6: 25 }, coins: { 4: 1, 6: 3 }, coinCap: 40, xp: { base: 10, per: 2, max: 30 }, ten: 10,
     league: { 4: 30, 6: 80, perRun: 500, runsPerDay: 3 } }, // League points from a run: per puzzle, capped per run; only the first runsPerDay runs a day count       // unlock a mini-game before its level; boost without the ad

@@ -56,12 +56,12 @@ function renderGames() {
     <div class="between" style="margin:0 4px 10px"><h2 class="h-sec">Mini-games</h2><span class="muted" style="font-size:12.5px">One new game every 4–6 weeks</span></div>
     <div class="games">${MINI.map((g, i) => {
     const open = li.level >= g.lvl || S.unlockedEarly[g.id];
-    const live = g.id === 'rush'; // built so far: Sudoku Rush
-    return `<button class="game-card ${open ? '' : 'locked'}" data-act="${live && open ? 'rush-open' : 'mini'}" data-id="${g.id}" aria-label="${g.name}, ${open ? (live ? 'play' : 'unlocked, coming soon') : 'unlocks at level ' + g.lvl}">
+    const live = g.id === 'rush' || g.id === 'merge'; // built so far: Sudoku Rush, Number Merge
+    return `<button class="game-card ${open ? '' : 'locked'}" data-act="${live && open ? g.id + '-open' : 'mini'}" data-id="${g.id}" aria-label="${g.name}, ${open ? (live ? 'play' : 'unlocked, coming soon') : 'unlocks at level ' + g.lvl}">
         <div class="game-art" style="background:${g.color}">${miniArt(g, i)}</div>
         ${open ? '' : `<span class="lock">${ic('lock', 'xs')}</span>`}
         <b>${g.name}</b><p>${g.desc}</p>
-        <span class="chip ${open ? (live ? 'good' : 'accent') : ''}" style="align-self:flex-start;margin-top:auto">${open ? (live ? (S.rush.best ? `Play · best ${nf(S.rush.best)}` : 'Play now') : 'Coming soon') : 'Unlocks at Level ' + g.lvl}</span>
+        <span class="chip ${open ? (live ? 'good' : 'accent') : ''}" style="align-self:flex-start;margin-top:auto">${open ? (live ? (g.id === 'rush' ? (S.rush.best ? `Play · best ${nf(S.rush.best)}` : 'Play now') : S.merge.game ? 'Continue' : S.merge.unlocked >= ECON.merge.targets.length ? 'Play · Endless' : S.merge.unlocked ? `Play · level ${S.merge.unlocked + 1}` : 'Play now') : 'Coming soon') : 'Unlocks at Level ' + g.lvl}</span>
       </button>`;
   }).join('')}</div>
   </div>`;
@@ -77,5 +77,5 @@ ACTIONS['mini'] = t => {
     </div>
     <div class="sample-note" style="margin-bottom:14px">${ic('info', 'sm')}Mini-games launch one at a time after Classic Sudoku. This prototype includes Classic Sudoku only.</div>
     ${open ? `<button class="btn ghost block" data-act="close-sheet">Got it</button>` : `<button class="btn primary block" id="unlock-early" ${S.coins < ECON.miniGames.unlockEarly ? 'disabled' : ''}>${ic('lock', 'sm')}Unlock early · ${nf(ECON.miniGames.unlockEarly)} coins</button>${S.coins < ECON.miniGames.unlockEarly ? `<p class="muted" style="text-align:center;font-size:12.5px;margin:8px 0 0">You have ${nf(S.coins)} coins</p>` : ''}`}`);
-  const u = $('#unlock-early'); if (u) u.onclick = () => { closeSheet(true); spendCoins(ECON.miniGames.unlockEarly, `unlocking ${g.name} early`, () => { S.unlockedEarly[g.id] = true; save(); render('games'); toast(`${g.name} unlocked`); if (g.id === 'rush') openRush(); }); };
+  const u = $('#unlock-early'); if (u) u.onclick = () => { closeSheet(true); spendCoins(ECON.miniGames.unlockEarly, `unlocking ${g.name} early`, () => { S.unlockedEarly[g.id] = true; save(); render('games'); toast(`${g.name} unlocked`); if (g.id === 'rush') openRush(); if (g.id === 'merge') openMerge(); }); };
 };
