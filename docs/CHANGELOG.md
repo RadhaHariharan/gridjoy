@@ -2,6 +2,17 @@
 
 Newest first. Every task adds an entry. The format is in AGENTS.md §16.
 
+## 2026-12-02 — PRD: League points from Sudoku Rush
+- PRD updated at the user's request:
+  - "Weekly leagues" now says points come from Sudoku solves (Classic and Killer) plus a small, capped amount from Sudoku Rush.
+  - The Score section gains "League points from Sudoku Rush": 30 per 4×4, 80 per 6×6, up to 500 a run, first 3 runs a day, at most 1,500 a day, as initial Remote Config tuning. It also notes that Killer uses the same score events as Classic, and that other mini-games add no League points unless listed.
+- The matching "known difference" row is removed from AGENTS.md §1, since the PRD and the prototype now agree.
+- Files: GridJoy PRD — Sudoku, Blocks & Numbers.md; AGENTS.md §1.
+- Rules/numbers: none (the values already in `ECON.rush.league`).
+- Tests: no change.
+- PRD: matches.
+- Follow-ups: none.
+
 ## 2026-12-02 — Sudoku Rush adds capped League points
 - A Rush run now adds League points: 30 per 4×4 and 80 per 6×6 solved, up to 500 a run. Only the first 3 runs each day count, so at most 1,500 a day. For comparison, a Medium Sudoku solve is worth several thousand, so Sudoku stays the main source.
 - The results screen shows the League line ("run 2 of 3 today" or "today's 3 counted runs are used"). The Rush lobby's Scoring card, Inspector → Leagues (new "Sudoku Rush points" card) and Earn & spend list the rule. Dev mode shows today's counted runs, and Reset stats clears them.

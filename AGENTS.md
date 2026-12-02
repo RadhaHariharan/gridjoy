@@ -60,7 +60,6 @@ Known differences. Do not "fix" these unasked; when a task touches one, ask or f
 | Topic | PRD | Prototype | Status |
 |---|---|---|---|
 | Default theme | System | Light | user decision (light by default) |
-| League points from mini-games | Leagues ranked by "puzzles solved, difficulty and accuracy" | Sudoku Rush also adds League points, capped (`ECON.rush.league`: up to 500 a run, first 3 runs a day) | user decision; PRD not yet updated |
 | League week coins | "League placement 50–500" | 20–500 by rank × League multiplier, plus a one-time first-time bonus (100–1,000) | redesigned with the user; PRD not yet updated |
 
 Built ahead of the PRD's schedule: **Sudoku Rush** (mini-game 1, unlocks at Level 3): how to play, tutorial, stats card, 3 badges and the +30 s boost as the PRD's mini-game rules ask. Not yet done for it: "each game takes its turn in the daily challenge rotation". **Killer Sudoku** (PRD P2 "Variants"), as a Sudoku variant that shares the Sudoku screen, levels, hints and rewards. It has its own level ladder (`Killer.SPEC`): Killer difficulty comes from cage logic and fewer starting numbers, not from the classic X-Wing scale.

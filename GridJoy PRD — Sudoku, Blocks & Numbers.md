@@ -150,7 +150,7 @@ Balance rule: a Level-3 hint costs about three Medium solves, so hints feel valu
 **Social (P1)**
 
 - Friend duels: both players solve the same seeded puzzle asynchronously, through Game Center (Challenges on iOS 26+, turn-based matches on iOS 17–25) or a share link for friends without Game Center. Fastest time wins, with a penalty for hints and mistakes.
-- Weekly leagues: groups of 30 players, each ranked by points that combine puzzles solved, difficulty and accuracy. The top 5 move up and the bottom 5 move down, across 6 tiers from Pebble to Diamond. League records live in the CloudKit public database, and rankings are calculated in the app.
+- Weekly leagues: groups of 30 players, each ranked by points that combine puzzles solved, difficulty and accuracy. Points come from Sudoku solves (Classic and Killer), plus a small, capped amount from Sudoku Rush (see Score). The top 5 move up and the bottom 5 move down, across 6 tiers from Pebble to Diamond. League records live in the CloudKit public database, and rankings are calculated in the app.
 - Shareable result: an emoji summary of time, mistakes and hints (e.g. "GridJoy Daily #212 ⭐ 7:42 ✅ 0 mistakes"), shared to WhatsApp, Instagram or X.
 - Invite a friend: both players get 200 coins.
 
@@ -612,6 +612,10 @@ Score is separate from coins. Coins are spent; score ranks players. Score reward
 | Perfect finish (no mistakes, no hints) | +20% of the total |
 
 A "Show score" setting displays the live score at the top of the board; it is off by default so relaxed players aren't pressured.
+
+Killer Sudoku uses the same score events and multipliers as Classic Sudoku.
+
+**League points from Sudoku Rush.** A Rush run adds 30 points per 4×4 and 80 per 6×6 solved, up to 500 per run. Only the first 3 runs each day count, so Rush adds at most 1,500 a day and Sudoku solves stay the main source of League points. Other mini-games add no League points unless they are listed here. These values are initial tuning, controlled through Remote Config.
 
 ### Game states and rules
 
