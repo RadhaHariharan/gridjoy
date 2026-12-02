@@ -16,7 +16,7 @@ function renderHome() {
     <div class="h2-cards">
       <button class="tile" data-act="daily-tile" aria-label="Daily challenge, ${done ? 'solved' : 'not played yet'}">
         <div class="tile-art">${ART.calendar(now.getDate(), 58)}${done ? `<span class="tile-check">${ic('check', 'xs')}</span>` : ''}</div>
-        <b>Daily challenge</b><span class="tile-sub">${now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · ${done ? 'Solved in ' + fmtShort(done.t) : 'Medium'}</span>
+        <b>Daily challenge</b><span class="tile-sub">${now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · ${done ? 'Solved in ' + fmtShort(done.t) : LV[dailyLevel()].name}</span>
         <span class="tile-foot ${stk ? 'hot' : ''}">${ic('flame', 'xs')}${stk ? `${stk}-day streak` : 'Start a streak'}</span>
       </button>
       <button class="tile" data-tab="leagues" aria-label="${leaguesOpen ? lg.tier.name + ' league, rank ' + lg.myRank : 'Leagues, unlock at level 5'}">
@@ -46,7 +46,7 @@ function renderHome() {
 
 let todPreview = null; // desktop Inspector only: id of a technique to show on Home instead of today's
 function todCard(t) {
-  return `<section class="duel-card tip"><span class="sq" style="background:var(--xp-soft);color:var(--xp)">${ic('book')}</span><span class="dc-body"><b>Technique of the day · ${t.name}</b><span>${t.tip}</span></span></section>`;
+  return `<button class="duel-card tip" data-act="lesson" data-id="${t.id}" aria-label="Technique of the day: ${t.name}. Open the lesson"><span class="sq" style="background:var(--xp-soft);color:var(--xp)">${ic('book')}</span><span class="dc-body"><b>Technique of the day · ${t.name}</b><span>${t.tip}</span></span>${ic('chev', 'sm')}</button>`;
 }
 function homeExtra(li) {
   if (todPreview) return todCard(TECHS.find(t => t.id === todPreview));
@@ -71,4 +71,4 @@ function homeStats(stk) {
 }
 ACTIONS['new-game'] = () => pickDifficulty();
 ACTIONS['quick'] = t => { S.lastDiff = +t.dataset.lv; save(); startGameFlow(+t.dataset.lv); };
-ACTIONS['daily-tile'] = () => { if (S.dailyDone[dayKey()]) showTab('daily'); else startGameFlow(2, { daily: true, dayKey: dayKey() }); };
+ACTIONS['daily-tile'] = () => { if (S.dailyDone[dayKey()]) showTab('daily'); else startGameFlow(dailyLevel(), { daily: true, dayKey: dayKey() }); };

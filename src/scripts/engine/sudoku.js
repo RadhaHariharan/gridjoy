@@ -72,7 +72,7 @@ const Engine = (() => {
     })(0);
     return g;
   }
-  // `grade` = the hardest step a puzzle at this level needs (see grade()): 0 singles, 1 pairs, 2 triples and box-line, 3 X-Wing or Swordfish, 4 XY-Wing.
+  // `grade` = the hardest step a puzzle at this level needs (see grade()): 0 singles, 1 pairs, 2 triples and box-line, 3 X-Wing or Swordfish, 4 XY-Wing, coloring or chains.
   // `givens` is a guide only: puzzles are topped up toward it without changing their grade.
   const LEVELS = [
     { id: 'beginner', name: 'Beginner', givens: 44, par: 6, base: 5, mult: 1, xp: 20, tech: 'Naked and Hidden Singles', grade: 0 },
@@ -107,8 +107,8 @@ const Engine = (() => {
     { id: 'swordfish', name: 'Swordfish', lvl: 4, launch: false, hint: true, tip: 'An X-Wing across three rows and three columns: remove the number from the rest of those columns.', spot: 'Find a number that fits in two or three cells in each of three rows, all inside the same three columns.' },
     { id: 'jellyfish', name: 'Jellyfish', lvl: 5, launch: false, hint: false, tip: 'An X-Wing across four rows and four columns: remove the number from the rest of those columns.', spot: 'Find a number that fits in two to four cells in each of four rows, all inside the same four columns.' },
     { id: 'xy-wing', name: 'XY-Wing', lvl: 5, launch: false, hint: true, tip: 'A two-candidate cell sees two others that share a third number; any cell that sees both of those can\'t be that number.', spot: 'Look for three two-candidate cells: AB in the middle, AC and BC around it.' },
-    { id: 'chains', name: 'Chains', lvl: 5, launch: false, hint: false, tip: 'Link cells where "if not here, then there" holds. Follow the chain to rule out a number at its ends.', spot: 'Start from a number with only two spots in a unit and follow the links.' },
-    { id: 'coloring', name: 'Coloring', lvl: 5, launch: false, hint: false, tip: 'Give one number two colors along cells where it has only two spots. A cell that sees both colors can\'t hold it.', spot: 'Pick one number and shade its two-spot pairs in alternating colors.' },
+    { id: 'chains', name: 'Chains', lvl: 5, launch: false, hint: true, tip: 'Link cells where "if not here, then there" holds. Follow the chain to rule out a number at its ends.', spot: 'Start from a number with only two spots in a unit and follow the links.' },
+    { id: 'coloring', name: 'Coloring', lvl: 5, launch: false, hint: true, tip: 'Give one number two colors along cells where it has only two spots. A cell that sees both colors can\'t hold it.', spot: 'Pick one number and shade its two-spot pairs in alternating colors.' },
     { id: 'unique-rectangle', name: 'Unique Rectangle', lvl: 5, launch: false, hint: false, tip: 'A puzzle has only one solution, so four cells in two boxes can\'t all end up as the same two numbers. Remove what would make that happen.', spot: 'Look for four cells in a rectangle across two boxes where three show the same two candidates.' },
     { id: 'bug-plus-one', name: 'BUG+1', lvl: 5, launch: false, hint: false, tip: 'When every unsolved cell but one has exactly two candidates, that last cell must be the number that appears three times in its units.', spot: 'Check whether all unsolved cells have two candidates except a single cell with three.' },
     { id: 'remote-pairs', name: 'Remote Pairs', lvl: 5, launch: false, hint: false, tip: 'A chain of cells that all hold the same two candidates: a cell that sees both ends of an even-length chain can\'t be either number.', spot: 'Follow cells with the same pair of candidates that see each other one after another.' },
@@ -175,13 +175,49 @@ const Engine = (() => {
     return { puzzle, solution, seed, level: levelIdx, givens: puzzle.filter(v => v).length, grade: LEVELS[levelIdx].grade };
   }
 
+  // Technique Academy: a bank puzzle by index, disguised by seed (same idea as generate()).
+  function fromBank(levelIdx, idx, seed) {
+    const base = [...PUZZLE_BANK[levelIdx][idx]].map(Number);
+    const { puzzle, solution } = disguise(base, solve(base), rng(seed));
+    return { puzzle, solution, seed, level: levelIdx, givens: puzzle.filter(v => v).length, grade: LEVELS[levelIdx].grade, bankIdx: idx };
+  }
+  // Up to `n` bank puzzles that need a technique (by name), easiest level first. Cached.
+  const practiceCache = {};
+  function practiceSet(name, n) {
+    const key = name + n;
+    if (practiceCache[key]) return practiceCache[key];
+    const out = [];
+    if (typeof PUZZLE_BANK !== 'undefined') {
+      for (let lv = 0; lv < PUZZLE_BANK.length && out.length < n; lv++)
+        PUZZLE_BANK[lv].forEach((k, idx) => { if (out.length < n && grade([...k].map(Number)).used.includes(name)) out.push({ level: lv, idx }); });
+    }
+    return (practiceCache[key] = out);
+  }
+  // A worked example: the first position in a practice puzzle where the hint for the next step is this technique.
+  const exampleCache = {};
+  function exampleFor(name) {
+    if (name in exampleCache) return exampleCache[name];
+    let found = null;
+    for (const { level, idx } of practiceSet(name, 5)) {
+      const g = [...PUZZLE_BANK[level][idx]].map(Number), sol = solve(g);
+      for (let guard = 0; guard < 81 && !found; guard++) {
+        if (g.every(v => v)) break;
+        const H = explain(g, sol);
+        if (H.tech === name) found = { g: g.slice(), H };
+        else g[H.i] = H.d;
+      }
+      if (found) break;
+    }
+    return (exampleCache[name] = found);
+  }
+
   // ---------- Hint finder ----------
   // Works on a candidate grid: singles first, then the launch elimination techniques (easiest first)
   // until a single appears. The hint names the technique that unlocked that single.
   const unitName = (type, idx) => type === 'box' ? `box ${idx + 1}` : type === 'row' ? `row ${idx + 1}` : `column ${idx + 1}`;
   const cellName = i => `row ${ROW(i) + 1}, column ${COL(i) + 1}`;
   const listAnd = (a, w = 'and') => a.length < 2 ? String(a[0]) : `${a.slice(0, -1).join(', ')} ${w} ${a[a.length - 1]}`;
-  const cellsText = set => set.every(i => ROW(i) === ROW(set[0])) ? `columns ${listAnd(set.map(i => COL(i) + 1))} of row ${ROW(set[0]) + 1}`
+  const cellsText = set => set.length === 1 ? cellName(set[0]) : set.every(i => ROW(i) === ROW(set[0])) ? `columns ${listAnd(set.map(i => COL(i) + 1))} of row ${ROW(set[0]) + 1}`
     : set.every(i => COL(i) === COL(set[0])) ? `rows ${listAnd(set.map(i => ROW(i) + 1))} of column ${COL(set[0]) + 1}`
     : listAnd(set.map(cellName));
   const ALL_UNITS = ['box', 'row', 'col'].flatMap(type => UNITS[type].map((cells, u) => ({ type, u, cells })));
@@ -339,16 +375,92 @@ const Engine = (() => {
     }
     return out;
   }
+  // Strong links for one number: pairs of cells that are its only two spots in a row, column or box.
+  function strongLinks(cand, d) {
+    const links = new Map(), bit = 1 << d;
+    for (const { cells } of ALL_UNITS) {
+      const sp = cells.filter(i => cand[i] & bit);
+      if (sp.length !== 2) continue;
+      for (const [a, b] of [sp, [sp[1], sp[0]]]) { if (!links.has(a)) links.set(a, new Set()); links.get(a).add(b); }
+    }
+    return links;
+  }
+  const sees = (a, b) => a !== b && PEERS[a].includes(b);
+  function coloring(cand) {
+    const out = [];
+    for (let d = 1; d <= 9; d++) {
+      const links = strongLinks(cand, d), done = new Set(), bit = 1 << d;
+      for (const start of links.keys()) {
+        if (done.has(start)) continue;
+        const color = new Map([[start, 0]]), queue = [start];
+        while (queue.length) { const a = queue.shift(); for (const b of links.get(a)) if (!color.has(b)) { color.set(b, 1 - color.get(a)); queue.push(b); } }
+        color.forEach((_, c) => done.add(c));
+        if (color.size < 4) continue;
+        const groups = [[...color].filter(([, c]) => c === 0).map(([i]) => i), [...color].filter(([, c]) => c === 1).map(([i]) => i)];
+        const intro = `Follow the ${d}s through rows, columns and boxes where the ${d} has only two spots, giving them two colors in turn (${groups[0].length} and ${groups[1].length} cells, highlighted). In each such pair one cell is the ${d}, so exactly one color holds every ${d}.`;
+        // rule 1: two cells of one color see each other → that color is wrong
+        for (const k of [0, 1]) {
+          const g = groups[k], clash = g.flatMap(a => g.filter(b => a < b && sees(a, b)).map(b => [a, b]))[0];
+          if (!clash) continue;
+          const removes = g.filter(i => cand[i] & bit).map(i => [i, bit]);
+          out.push(...elim('Coloring', removes, [...color.keys()], [...color.keys()], `Look at where the ${d} has only two spots in its rows, columns and boxes.`,
+            `${intro} Two cells of the same color, ${cellName(clash[0])} and ${cellName(clash[1])}, see each other, so that color can't be the ${d}. None of its ${g.length} cells can be ${d}.`));
+        }
+        // rule 2: a cell that sees both colors can't be d
+        const removes = [];
+        for (let i = 0; i < 81; i++) if (cand[i] & bit && !color.has(i) && groups[0].some(a => sees(a, i)) && groups[1].some(b => sees(b, i))) removes.push([i, bit]);
+        if (removes.length) out.push(...elim('Coloring', removes, [...color.keys()], [...color.keys(), ...removes.map(r => r[0])], `Look at where the ${d} has only two spots in its rows, columns and boxes.`,
+          `${intro} ${cap(cellsText(removes.map(r => r[0])))} ${removes.length > 1 ? 'see' : 'sees'} a cell of each color, so whichever color is right, ${removes.length > 1 ? 'they' : 'it'} can't be ${d}.`));
+      }
+    }
+    return out;
+  }
+  // X-Chain: strong link, weak link, strong link … ending on a strong link. One of the two ends must be the number,
+  // so a cell that sees both ends can't be. Shortest chains first (breadth-first), 3 to 9 links.
+  function xChain(cand) {
+    const out = [], seenPair = new Set();
+    for (let d = 1; d <= 9; d++) {
+      const links = strongLinks(cand, d), bit = 1 << d;
+      const spots = [...Array(81).keys()].filter(i => cand[i] & bit);
+      for (const start of links.keys()) {
+        // state: [cell, path]; path length odd = we just used a strong link (the cell would be d if start isn't)
+        let frontier = [[start, [start]]];
+        for (let depth = 1; depth <= 9 && frontier.length; depth++) {
+          const next = [];
+          for (const [cell, path] of frontier) {
+            const strong = depth % 2 === 1;
+            const nbrs = strong ? [...(links.get(cell) || [])] : spots.filter(j => sees(cell, j));
+            for (const j of nbrs) {
+              if (path.includes(j)) continue;
+              const np = [...path, j];
+              if (strong && depth >= 3) {
+                const key = d + ':' + Math.min(start, j) + ':' + Math.max(start, j);
+                const removes = spots.filter(i => !np.includes(i) && sees(i, start) && sees(i, j)).map(i => [i, bit]);
+                if (removes.length && !seenPair.has(key)) {
+                  seenPair.add(key);
+                  out.push(...elim('Chains', removes, np, [...np, ...removes.map(r => r[0])], `Look at where the ${d} can go. A chain of "if not here, then there" links ends in two cells that see the same cell.`,
+                    `Follow a chain for the ${d}: ${np.map(cellName).join(' → ')}. Each odd link is a pair where one cell must be the ${d}, and each even link joins two cells that see each other, so they can't both be. Either way one end, ${cellName(start)} or ${cellName(j)}, is the ${d}. ${cap(cellsText(removes.map(r => r[0])))} ${removes.length > 1 ? 'see' : 'sees'} both ends, so ${removes.length > 1 ? 'they' : 'it'} can't be ${d}.`));
+                }
+              }
+              next.push([j, np]);
+            }
+          }
+          frontier = next.length > 4000 ? next.slice(0, 4000) : next;
+        }
+      }
+    }
+    return out;
+  }
   // Easiest first. FINDER_GRADE (below) gives each one's difficulty grade.
-  const FINDERS = [pointing, c => nakedSubsets(c, 2, 'Naked Pair'), c => hiddenSubsets(c, 2, 'Hidden Pair'), boxLine, c => nakedSubsets(c, 3, 'Naked Triple'), c => hiddenSubsets(c, 3, 'Hidden Triple'), xWing, swordfish, xyWing];
+  const FINDERS = [pointing, c => nakedSubsets(c, 2, 'Naked Pair'), c => hiddenSubsets(c, 2, 'Hidden Pair'), boxLine, c => nakedSubsets(c, 3, 'Naked Triple'), c => hiddenSubsets(c, 3, 'Hidden Triple'), xWing, swordfish, xyWing, coloring, xChain];
   const applyElim = (cand, e) => { const c = cand.slice(); for (const [i, m] of e.removes) c[i] &= ~m; return c; };
 
   // ---------- Grader ----------
   // Solves like a person (easiest technique first) and reports the hardest step needed:
   // 0 singles · 1 Pointing, Naked or Hidden Pair · 2 Box-Line Reduction, Naked or Hidden Triple · 3 X-Wing, Swordfish
-  // · 4 XY-Wing · 5 needs more than these (chains, coloring…).
-  const FINDER_GRADE = [1, 1, 1, 2, 2, 2, 3, 3, 4];
-  const GRADES = ['Singles only', 'A Pointing, Naked or Hidden Pair', 'Box-Line Reduction or a Naked or Hidden Triple', 'An X-Wing or Swordfish', 'An XY-Wing', 'A technique beyond XY-Wing'];
+  // · 4 XY-Wing, Coloring, Chains · 5 needs more than these.
+  const FINDER_GRADE = [1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4];
+  const GRADES = ['Singles only', 'A Pointing, Naked or Hidden Pair', 'Box-Line Reduction or a Naked or Hidden Triple', 'An X-Wing or Swordfish', 'An XY-Wing, coloring or a chain', 'A technique beyond chains and coloring'];
   function grade(puz) {
     const g = puz.slice(), cand = baseCands(g), used = new Set();
     let hardest = 0;
@@ -356,7 +468,7 @@ const Engine = (() => {
     for (let guard = 0; guard < 400; guard++) {
       if (g.every(v => v)) return { grade: hardest, used: [...used] };
       const s = findSingle(g, cand);
-      if (s) { place(s.i, s.d); continue; }
+      if (s) { used.add(s.tech); place(s.i, s.d); continue; }
       let moved = false;
       for (let f = 0; f < FINDERS.length && !moved; f++) {
         const list = FINDERS[f](cand);
@@ -369,37 +481,47 @@ const Engine = (() => {
     return { grade: 5, used: [...used] };
   }
 
-  function singleHint(g, s) {
+  // `base` = candidates from the placed numbers only. When the player's notes removed more, the text says so.
+  function singleHint(g, s, base) {
     if (s.tech === 'Hidden Single') {
-      const proof = new Set();
+      const proof = new Set(), byNotes = [];
       for (const i of s.cells) {
         if (i === s.i) continue;
         if (g[i]) { proof.add(i); continue; }
         const blocker = PEERS[i].find(p => g[p] === s.d);
-        if (blocker !== undefined) proof.add(blocker);
+        if (blocker !== undefined) proof.add(blocker); else if (base[i] & (1 << s.d)) byNotes.push(i);
       }
-      const where = unitName(s.type, s.unit);
+      const where = unitName(s.type, s.unit), notes = byNotes.length > 0;
       return {
         i: s.i, d: s.d, tech: 'Hidden Single', proof: [...proof], area: s.cells.slice(),
         nudge: `Look at ${where}. One number has only one place it can go.`,
         nudgeArea: s.cells.slice(),
-        technique: `There's a Hidden Single in ${where}. The ${s.d} can only go in one cell: the highlighted ${s.d}s already rule out every other empty cell.`,
-        steps: [`${cap(where)} still needs a ${s.d}.`, `Every other empty cell in ${where} shares a row, column or box with a ${s.d} (highlighted).`, `So the ${s.d} must go in ${cellName(s.i)}.`],
+        technique: `There's a Hidden Single in ${where}. The ${s.d} can only go in one cell: the highlighted ${s.d}s${notes ? ' and your notes' : ' already'} rule out every other empty cell.`,
+        steps: [`${cap(where)} still needs a ${s.d}.`,
+          ...(proof.size ? [notes ? `Other empty cells in ${where} share a row, column or box with a ${s.d} (highlighted).` : `Every other empty cell in ${where} shares a row, column or box with a ${s.d} (highlighted).`] : []),
+          ...(notes ? [`Your notes already rule out the ${s.d} in ${cellsText(byNotes)}.`] : []),
+          `So the ${s.d} must go in ${cellName(s.i)}.`],
         missing: null
       };
     }
     const seen = {}; const blockers = [];
     for (const p of PEERS[s.i]) if (g[p] && !seen[g[p]]) { seen[g[p]] = 1; blockers.push(p); }
-    const r = ROW(s.i), c = COL(s.i);
+    const r = ROW(s.i), c = COL(s.i), notes = bitCount(base[s.i]) > 1;
+    const seenDs = digitsOf(ALL & ~base[s.i]), noted = digitsOf(base[s.i] & ~(1 << s.d));
     return {
       i: s.i, d: s.d, tech: 'Naked Single', proof: blockers, area: [...new Set([...UNITS.row[r], ...UNITS.col[c], ...UNITS.box[BOX(s.i)]])],
       nudge: `Look at row ${r + 1}. One cell there has only one possible number.`,
       nudgeArea: UNITS.row[r],
-      technique: `There's a Naked Single at ${cellName(s.i)}. Its row, column and box already hold eight different digits, so only one number is left.`,
-      steps: [`${cap(cellName(s.i))} sees the digits ${digitsOf(ALL & ~(1 << s.d)).join(', ')} in its row, column and box.`, `That leaves only one candidate.`, `So the answer is ${s.d}.`],
-      missing: s.d
+      technique: notes
+        ? `There's a Naked Single at ${cellName(s.i)}. Its row, column and box rule out ${listAnd(seenDs)}, and your notes rule out ${listAnd(noted)}, so only one number is left.`
+        : `There's a Naked Single at ${cellName(s.i)}. Its row, column and box already hold eight different digits, so only one number is left.`,
+      steps: notes
+        ? [`${cap(cellName(s.i))} sees ${listAnd(seenDs)} in its row, column and box.`, `Your notes there rule out ${listAnd(noted)}.`, `That leaves only one candidate.`, `So the answer is ${s.d}.`]
+        : [`${cap(cellName(s.i))} sees the digits ${digitsOf(ALL & ~(1 << s.d)).join(', ')} in its row, column and box.`, `That leaves only one candidate.`, `So the answer is ${s.d}.`],
+      missing: notes ? null : s.d
     };
   }
+  const badNote = (g, notes, solution) => notes ? notes.findIndex((m, i) => m && !g[i] && !(m & (1 << solution[i]))) : -1;
   function techniqueHint(e, s, earlier) {
     const then = s.tech === 'Naked Single'
       ? `That leaves ${cellName(s.i)} with only one possible number.`
@@ -408,15 +530,19 @@ const Engine = (() => {
     return {
       i: s.i, d: s.d, tech: e.tech, proof: e.pattern.slice(), area: [...new Set([...e.area, ...(s.cells || [])])],
       nudge: e.nudge, nudgeArea: [...new Set(e.area)],
-      technique: `There's ${/^[AEIOX]/.test(e.tech) ? 'an' : 'a'} ${e.tech} here. ${e.text} ${then}`,
+      technique: `${{ Chains: "There's a chain here.", Coloring: 'Coloring works here.' }[e.tech] || `There's ${/^[AEIOX]/.test(e.tech) ? 'an' : 'a'} ${e.tech} here.`} ${e.text} ${then}`,
       steps: [...(before ? [before] : []), e.text, then, s.tech === 'Naked Single' ? `So the answer is ${s.d}.` : `So the ${s.d} goes in ${cellName(s.i)}.`],
       missing: null
     };
   }
-  function explain(g, solution) {
-    let cand = baseCands(g);
+  // `notes` (optional): the player's pencil marks per cell. Where a cell has notes, the hint works from them,
+  // so it matches what the player sees. Notes that leave out a cell's answer are ignored here; the game
+  // flags those first with a free Note check (badNote).
+  function explain(g, solution, notes) {
+    const base = baseCands(g);
+    let cand = base.map((m, i) => notes && notes[i] && !g[i] && notes[i] & (1 << solution[i]) ? m & notes[i] : m);
     const s0 = findSingle(g, cand);
-    if (s0 && solution[s0.i] === s0.d) return singleHint(g, s0);
+    if (s0 && solution[s0.i] === s0.d) return singleHint(g, s0, base);
     const earlier = [];
     for (let round = 0; round < 30; round++) {
       let moved = false;
@@ -449,5 +575,5 @@ const Engine = (() => {
     };
   }
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  return { ROW, COL, BOX, UNITS, PEERS, LEVELS, TECHNIQUES, TOD_SET, techOfDay, rng, hashStr, generate, generateGraded, countSolutions, solve, candidates, digitsOf, explain, findSingle, grade, GRADES };
+  return { ROW, COL, BOX, UNITS, PEERS, LEVELS, TECHNIQUES, TOD_SET, techOfDay, rng, hashStr, generate, generateGraded, fromBank, practiceSet, exampleFor, countSolutions, solve, candidates, digitsOf, explain, badNote, findSingle, grade, GRADES };
 })();

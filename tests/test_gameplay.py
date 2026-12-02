@@ -21,9 +21,13 @@ async def test_solve_pays_what_rules_say(b):
 async def test_daily_puzzle_and_streak(b):
     pg, errors = await page(b, 393, 852, "S=freshState(); S.onboarded=true; save()")
     await pg.evaluate(SOLVE, {'level': 2, 'seed': 0, 'daily': True})
-    r = await pg.evaluate("({done:!!S.dailyDone[dayKey()], streak:streak(), coins:S.coins, xp:S.xp})")
+    r = await pg.evaluate("({done:!!S.dailyDone[dayKey()], streak:streak(), coins:S.coins, xp:S.xp, lvl:G.level, want:dailyLevel(), base:LV[dailyLevel()].xp})")
     expect(r['done'] and r['streak'] == 1, f"daily not recorded {r}")
-    expect(r['xp'] >= 50 + 20 + 40, f"daily XP should include +50 daily and +20 first solve: {r}")
+    expect(r['lvl'] == r['want'], f"daily should use the weekday's difficulty {r}")
+    expect(r['xp'] >= 50 + 20 + r['base'], f"daily XP should include +50 daily, +20 first solve and the level's XP: {r}")
+    # every weekday maps to a real difficulty
+    days = await pg.evaluate("[...Array(7)].map((_,k)=>dailyLevel(dayKey(addDays(new Date(2026,11,6),k))))")
+    expect(days == await pg.evaluate("ECON.daily.byWeekday"), f"weekday table {days}")
     expect(not errors, errors)
 
 async def test_timer_runs_and_pause_freezes(b):
@@ -63,4 +67,38 @@ async def test_every_level_needs_its_technique(b):
         out['gen'+lv]=bad; out['slow'+lv]=slow; }
       return out})()""")
     expect(all(v == 0 for v in r.values()), f"graded puzzles (bank: wrong or not unique; gen: wrong grade, bad solution or not repeatable; slow: over 50 ms): {r}")
+    expect(not errors, errors)
+
+async def test_level_milestones_confirm_and_premium_freeze(b):
+    pg, errors = await page(b, 1440, 900, preview='phone')
+    # after Level 50: every 5 levels pay milestone coins and a frame, through the same Rules the game uses
+    r = await pg.evaluate("""(()=>{ const M=ECON.milestones, x=Rules.levelRewards(M.from-1, M.from+2*M.every);
+      S.owned.frames=[]; S.equip.frame=''; const c0=S.coins, g=grantLevels(M.from+M.every-1, M.from+M.every);
+      return {coins:x.coins, expect:ECON.levelUpCoins*(2*M.every+1)+2*M.coins, ms:x.milestones, frame:g.frames.map(f=>f.id), equipped:S.equip.frame, paid:S.coins-c0, one:ECON.levelUpCoins+M.coins}})()""")
+    expect(r['coins'] == r['expect'] and len(r['ms']) == 2 and r['frame'] == ['bronze'] and r['equipped'] == 'bronze' and r['paid'] == r['one'], f"milestones {r}")
+    # spends over the limit ask first; smaller ones are one tap
+    r = await pg.evaluate("""(()=>{ S.coins=5000; let n=0; spendCoins(ECON.confirmSpendOver, 'a test', ()=>n++); const small=n===1 && S.coins===5000-ECON.confirmSpendOver;
+      spendCoins(ECON.confirmSpendOver+1, 'a test', ()=>n++); const asked=document.getElementById('sheet').classList.contains('show') && n===1; document.getElementById('cf-ok').click();
+      return {small, asked, paid:n===2}})()""")
+    expect(all(r.values()), f"confirm rule {r}")
+    # Premium: one free freeze a week, only with room to hold it
+    r = await pg.evaluate("""(()=>{ closeSheet(true); S.premium=true; S.freezes=0; S.premFreezeWeek=''; const a=premiumWeeklyFreeze(), b=premiumWeeklyFreeze();
+      S.premFreezeWeek=''; S.freezes=ECON.freeze.max; const c=premiumWeeklyFreeze(); return {first:a, again:b, full:c}})()""")
+    expect(r == {'first': True, 'again': False, 'full': False}, f"premium freeze {r}")
+    expect(not errors, errors)
+
+async def test_new_player_summary_and_unlock_sheet(b):
+    pg, errors = await page(b, 393, 852, "S=freshState(); S.onboarded=true; S.xp=xpAt(3)-10; save()")
+    await pg.evaluate("newGame(2,{seed:77}); openGame(); G.started=true; G.time=400; G.values=G.solution.slice(); checkComplete()")
+    await pg.wait_for_timeout(900)
+    r = await pg.evaluate("({simple:!!document.querySelector('.win-simple'), hidden:document.getElementById('w-detail').hidden, needs:document.querySelector('.win-needs').innerText})")
+    expect(r['simple'] and r['hidden'] and 'needed' in r['needs'], f"first solves show a simple summary and the needed techniques {r}")
+    await pg.click('#w-how'); expect(not await pg.evaluate("document.getElementById('w-detail').hidden"), "How it's counted opens the details")
+    await pg.click('#w-home'); await pg.wait_for_timeout(900)
+    t = await pg.evaluate("document.getElementById('sheet').classList.contains('show') ? document.getElementById('sheet-title').textContent : ''")
+    expect(t == 'New at Level 3' and await pg.evaluate("S.pendingUnlock === null"), f"level-up unlock sheet on Home: {t!r}")
+    # experienced players get the full ledger straight away
+    await pg.evaluate("closeSheet(true); S.completed = ECON.intro.simpleWins + 3; save(); newGame(2,{seed:78}); openGame(); G.started=true; G.time=400; G.values=G.solution.slice(); checkComplete()")
+    await pg.wait_for_timeout(900)
+    expect(await pg.evaluate("!document.querySelector('.win-simple') && !document.getElementById('w-detail').hidden"), "full ledger after the first solves")
     expect(not errors, errors)

@@ -2,6 +2,23 @@
 
 Newest first. Every task adds an entry. The format is in AGENTS.md §16.
 
+## 2026-12-02 — Academy, notes-aware hints, chains and coloring, PRD items (branch game-improvements)
+- Hints follow the player's pencil notes. A free Note check comes first when notes leave out a cell's answer, with a Refill notes button.
+- Technique Academy (`screens/academy.js`): a lesson per technique (rule, how to spot it, a worked example on a mini board). Every hint technique has 5 practice puzzles from the bank that need it, and finishing them earns its badge (no coins or XP). Open it from the hint's Learn button, the Home Technique of the day card, or Profile.
+- Hints and grading add Coloring and Chains (X-Chain). Master now covers XY-Wing, coloring and chains, as the PRD says. Bank rebuilt.
+- Profile: the Technique score comes from Academy mastery plus solved puzzles that needed each technique; 30-day skill trend; avatar frames.
+- PRD items built: 3 free nudges per puzzle; Check my board (20 coins, once per 5 min, only when checking isn't Auto); +250 coins and an avatar frame every 5 levels after 50; duel rematch (fresh puzzle free, same puzzle 20 coins); every spend over 100 coins confirms (`spendCoins`); Premium gets 1 free streak freeze a week.
+- Daily difficulty by weekday (Easy Monday … Expert Sunday). New players see a simple reward summary for their first 5 solves, plus a one-time "New at Level N" sheet when something unlocks. The win sheet shows which techniques the puzzle needed.
+- Rules/numbers: new ECON keys academy, intro, skillTrendDays, confirmSpendOver, boardCheck, milestones, duel, hints.nudgePerPuzzle, freeze.premiumPerWeek, daily.byWeekday (replaces daily.level).
+- Tests: new test_academy.py; added notes, nudge limit and board check, milestones/confirm/Premium freeze, duel rematch, weekday daily tests.
+- Puzzle bank grown to 200 per level (`npm run puzzles`, about 7 min); the first 60 per level are unchanged.
+- The sample player's 30-day skill trend is derived from their current skills (steady small gains).
+- Tests: also new player summary and unlock sheet. Visual baseline updated after review for profile (Academy card, skill trend), hint1 ("Free nudge 1 of 3") and friends (rematch button), light and dark, iPhone and iPad.
+- `test_visual` also ignores up to `NOISE_PIXELS` (4) changed pixels per screen: one pixel on the dark iPad Daily screen flickered between two values from run to run.
+- Because the bank now holds 200 puzzles per level, a seed can pick a different puzzle than before, so the game, hint and pause screenshots show a new Medium puzzle.
+- Full suite: 41 of 41 pass. Seen once: the 2 desktop Inspector screenshots shifted by a fraction of a pixel in one full run and passed on the rerun (scaling flicker, not a content change).
+- Follow-ups: none planned; a real backend (CloudKit) belongs in the SwiftUI app.
+
 ## 2026-12-02 — Hints and grading: Hidden Pair, Hidden Triple, Swordfish, XY-Wing
 - Hints now explain 11 techniques. New: Hidden Pair, Hidden Triple, Swordfish and XY-Wing, each with its cells highlighted and a plain explanation.
 - Grades are now: 0 singles · 1 Pointing, Naked or Hidden Pair · 2 Box-Line Reduction or a Naked or Hidden Triple · 3 X-Wing or Swordfish · 4 XY-Wing · 5 beyond (chains, coloring).

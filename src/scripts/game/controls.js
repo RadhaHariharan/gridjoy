@@ -23,7 +23,6 @@ document.addEventListener('click', e => {
     'hint-next': hintNext, 'hint-close': closeHint,
     resume: () => setPaused(false), restart: () => restartGame(), newpick: pickDifficulty,
     'pz-home': () => { saveGame(); showTab('home'); },
-    academy: () => toast(`Technique Academy lessons arrive in P1. Hints already explain ${TECHS.filter(t => t.hint).length} techniques.`),
   };
   if (acts[a]) { e.preventDefault(); acts[a](); }
   else if (typeof ACTIONS !== 'undefined' && ACTIONS[a]) { e.preventDefault(); ACTIONS[a](t, e); }
@@ -35,10 +34,12 @@ $('#g-restart').onclick = () => { if (G && !G.finished) restartGame(); };
 function quickSettings() {
   const rows = [['area', 'Highlight areas'], ['same', 'Highlight identical numbers'], ['dup', 'Highlight duplicates'], ['autoRemove', 'Auto-remove notes'], ['hideUsed', 'Hide used numbers'], ['showTimer', 'Show timer'], ['showScore', 'Show score']];
   const paint = () => {
-    openSheet(`${sheetHead('Game settings')}<div class="list">${rows.map(([k, t]) => `<button class="li" role="switch" aria-checked="${!!S.settings[k]}" data-q="${k}"><div style="flex:1"><div class="t">${t}</div></div><span class="switch" aria-checked="${!!S.settings[k]}" aria-hidden="true"></span></button>`).join('')}</div>
+    const bc = S.settings.checking !== 'auto' && G && !G.finished, wait = bc ? boardCheckWait() : 0;
+    openSheet(`${sheetHead('Game settings')}${bc ? `<div class="list" style="margin-bottom:12px"><button class="li" id="q-check" ${wait ? 'aria-disabled="true"' : ''}><span style="color:var(--coin)">${ic('check')}</span><div style="flex:1"><div class="t">Check my board · ${ECON.boardCheck.cost} coins</div><div class="s">${wait ? `Available again in ${fmt(wait)}` : `Marks wrong numbers without showing answers. Once every ${ECON.boardCheck.everyMin} minutes.`}</div></div>${ic('chev', 'sm')}</button></div>` : ''}<div class="list">${rows.map(([k, t]) => `<button class="li" role="switch" aria-checked="${!!S.settings[k]}" data-q="${k}"><div style="flex:1"><div class="t">${t}</div></div><span class="switch" aria-checked="${!!S.settings[k]}" aria-hidden="true"></span></button>`).join('')}</div>
       <button class="btn ghost block" id="q-all" style="margin-top:14px">${ic('gear', 'sm')}All settings</button>`);
     $$('#sheet-body [data-q]').forEach(b => b.onclick = () => { const k = b.dataset.q; S.settings[k] = !S.settings[k]; save(); renderGame(); paint(); });
     $('#q-all').onclick = () => { closeSheet(true); saveGame(); showTab('settings'); };
+    const qc = $('#q-check'); if (qc) qc.onclick = () => { closeSheet(true); checkBoard(); };
   };
   paint();
 }

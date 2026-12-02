@@ -14,6 +14,7 @@ function showTab(id) {
   showScreen('main');
   render(id);
   const sc = $(`#tab-${id}`); if (sc) sc.scrollTop = 0;
+  if (id === 'home' && S.pendingUnlock && !$('#sheet').classList.contains('show')) setTimeout(unlockSheet, 350);
 }
 function render(id = curTab) {
   ensureToday(); ensureWeek();

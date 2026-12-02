@@ -1,12 +1,12 @@
 // Makes src/scripts/engine/puzzle-bank.js: pre-graded puzzles for every difficulty, found with Engine.generateGraded.
-// Usage: npm run puzzles [-- perLevel]   (default 60 per level; takes about a minute). Re-run after changing
+// Usage: npm run puzzles [-- perLevel]   (default 200 per level; takes about 7 minutes). Re-run after changing
 // the grader, the techniques or LEVELS[].grade / givens, then run npm test.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { root } from './build.mjs';
 
-const per = +process.argv[2] || 60;
+const per = +process.argv[2] || 200;
 const ctx = {};
 runInNewContext(readFileSync(join(root, 'src/scripts/engine/sudoku.js'), 'utf8') + '\nthis.Engine = Engine;', ctx);
 const E = ctx.Engine, bank = [];

@@ -15,6 +15,7 @@ STATES = [
   ('result', "showTab('home');S.leagueResult={wk:'2026-11-23',rank:2,n:30,pts:12000,from:3,to:4,outcome:'up',coins:300,bonus:500,seen:false};leagueResultSheet()"),
 ]
 NOISE = 8  # out of 255; the same machine can render a few edge pixels 1–2 shades apart between runs
+NOISE_PIXELS = 4  # a screen counts as changed only if more pixels than this move by more than NOISE (single pixels can flicker)
 DEVS = [('iph', 393, 852, True), ('ipadl', 1180, 820, False)]
 
 async def capture(b):
@@ -37,7 +38,7 @@ async def capture(b):
 def changed(d):
     from PIL import ImageChops
     r, g, bl = d.split(); m = ImageChops.lighter(ImageChops.lighter(r, g), bl)  # largest channel difference per pixel
-    return m.point(lambda v: 255 if v > NOISE else 0).getbbox() is not None
+    return sum(1 for v in m.point(lambda v: 255 if v > NOISE else 0).getdata() if v) > NOISE_PIXELS
 
 async def test_screens_match_baseline(b):
     from PIL import Image, ImageChops

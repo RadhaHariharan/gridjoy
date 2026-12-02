@@ -18,5 +18,5 @@ ACTIONS['level'] = () => {
 ACTIONS['pick-diff'] = t => { S.lastDiff = +t.dataset.i; save(); render('home'); };
 ACTIONS['start-new'] = () => pickDifficulty();
 ACTIONS['continue'] = () => resumeGame();
-ACTIONS['play-daily'] = () => startGameFlow(2, { daily: true, dayKey: dayKey() });
+ACTIONS['play-daily'] = () => startGameFlow(dailyLevel(), { daily: true, dayKey: dayKey() });
 ACTIONS['goto-friends'] = () => { leagueTab = 'friends'; showTab('leagues'); };

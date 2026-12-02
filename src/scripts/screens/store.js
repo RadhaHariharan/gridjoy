@@ -60,7 +60,7 @@ ACTIONS['buy'] = t => {
     closeSheet(true);
     if (sku.startsWith('coins-')) { const n = +sku.split('-')[1]; S.coins += n; toast(`+${nf(n)} coins added`); }
     else if (sku === 'noads') { S.noAds = true; toast('Ads removed (simulated)'); }
-    else { S.premium = true; S.noAds = true; toast('Welcome to Premium (simulated)'); }
+    else { S.premium = true; S.noAds = true; premiumWeeklyFreeze(); toast('Welcome to Premium (simulated)'); }
     save(); render('store'); sound('win');
   };
 };

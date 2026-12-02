@@ -24,10 +24,23 @@ function openHint() {
     $('#h-fix').onclick = () => { G.sel = wrong; G.hintView = null; erase(); closeHint(); };
     return;
   }
-  const H = Engine.explain(G.values, G.solution);
+  const bad = Engine.badNote(G.values, G.notes, G.solution);
+  if (bad >= 0) { // notes that leave out the answer would make any explanation wrong: flag them first (free)
+    G.sel = bad; G.hintView = { area: [bad], proof: [], target: bad, keep: true }; renderGame();
+    const r = Engine.ROW(bad) + 1, c = Engine.COL(bad) + 1;
+    showHintUI({
+      tone: 'warn', icon: 'pencil', title: 'Note check', sub: 'Always free',
+      body: `<h3 class="hp-h">These notes miss the answer</h3><p class="hp-p">Your notes in row ${r}, column ${c} leave out the number that goes there, so a hint built on them would mislead you. Re-check this cell, or refill its notes with every number that still fits.</p>`,
+      foot: `<button class="btn ghost" data-act="hint-close">I'll fix it</button><button class="btn primary" id="h-refill">${ic('pencil', 'sm')}Refill notes</button>`
+    });
+    $('#h-refill').onclick = () => { pushUndo(); G.notes[bad] = Engine.candidates(G.values, bad); saveGame(); closeHint(); };
+    return;
+  }
+  const H = Engine.explain(G.values, G.solution, G.notes);
   if (!H) return;
-  G.hint = { H, level: 1 }; G.hintsL1++;
-  G.hintView = { area: H.nudgeArea, proof: [], target: -1, keep: true };
+  const noNudge = G.hintsL1 >= ECON.hints.nudgePerPuzzle; // free nudges are limited per puzzle (PRD)
+  G.hint = { H, level: 1, noNudge }; if (!noNudge) G.hintsL1++;
+  G.hintView = noNudge ? null : { area: H.nudgeArea, proof: [], target: -1, keep: true };
   renderGame(); paintHint();
 }
 function paintHint() {
@@ -38,7 +51,9 @@ function paintHint() {
   const r = Engine.ROW(H.i) + 1, c = Engine.COL(H.i) + 1;
   let body = '', foot = '';
   if (level === 1) {
-    body = `<h3 class="hp-h">Where to look</h3><p class="hp-p">${H.nudge}</p>`;
+    body = G.hint.noNudge
+      ? `<h3 class="hp-h">Free nudges used</h3><p class="hp-p">You've used the ${ECON.hints.nudgePerPuzzle} free nudges for this puzzle. The Technique step shows where to look and why.</p>`
+      : `<h3 class="hp-h">Where to look</h3><p class="hp-p">${H.nudge}</p><p class="hp-count">Free nudge ${G.hintsL1} of ${ECON.hints.nudgePerPuzzle} this puzzle</p>`;
     foot = `<button class="btn ghost" data-act="hint-close">I'll look</button><button class="btn primary" data-act="hint-next">Technique${costTag(hintCost(2))}</button>`;
   } else if (level === 2) {
     const digits = H.missing ? `<div class="hp-digits" role="img" aria-label="This cell already sees every digit except ${H.missing}">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => d === H.missing ? `<i class="q">?</i>` : `<i>${d}</i>`).join('')}</div>` : '';
@@ -91,8 +106,19 @@ function hintNext() {
     if (next === 3) setTimeout(checkComplete, 50);
   };
   if (c.cost === 0) { if (c.prem) S.premHints.used++; else if (c.daily) S.freeHintUsed = true; else if (c.token) S.hintTokens--; go(); return; }
-  if (S.coins >= c.cost) { S.coins -= c.cost; G.paidHints++; toast(`−${c.cost} coins`); go(); return; }
+  if (S.coins >= c.cost) { const pay = () => { S.coins -= c.cost; G.paidHints++; toast(`−${c.cost} coins`); go(); }; if (c.cost > ECON.confirmSpendOver) confirmSheet({ title: `Spend ${c.cost} coins?`, body: `This hint costs ${c.cost} coins. You'll have ${nf(S.coins - c.cost)} left.`, ok: `Spend ${c.cost} coins`, icon: 'coin', onOk: pay }); else pay(); return; }
   insufficient(c.cost, next, go);
+}
+/* Check my board (PRD): flags wrong numbers without revealing answers. Costs coins, once per ECON.boardCheck.everyMin
+   minutes of play per puzzle. Only offered when wrong numbers aren't already flagged as you play (checking isn't Auto). */
+const boardCheckWait = () => G.boardCheckAt == null ? 0 : Math.max(0, G.boardCheckAt + ECON.boardCheck.everyMin * 60 - G.time);
+function checkBoard() {
+  const wait = boardCheckWait(); if (wait) { toast(`Board check available again in ${fmt(wait)}`); return; }
+  spendCoins(ECON.boardCheck.cost, 'checking your board', () => {
+    const wrong = G.values.map((v, i) => v && !G.given[i] && v !== G.solution[i] ? i : -1).filter(i => i >= 0);
+    G.boardCheckAt = G.time; G.errors = [...new Set([...G.errors, ...wrong])]; saveGame(); renderGame();
+    toast(wrong.length ? `${wrong.length} number${wrong.length > 1 ? "s don't" : " doesn't"} fit (marked in red)` : "Everything you've placed so far is correct");
+  });
 }
 function unitBonusesSilent(i, d) { const units = [['row', Engine.ROW(i)], ['col', Engine.COL(i)], ['box', Engine.BOX(i)]]; for (const [t, u] of units) { const k = t + u; if (!G.doneUnits.includes(k) && Engine.UNITS[t][u].every(c => G.values[c] === G.solution[c])) G.doneUnits.push(k); } }
 const AD_HINTS_PER_DAY = ECON.hints.adPerDay;
@@ -102,12 +128,12 @@ function insufficient(cost, level, go) {
   openSheet(`${sheetHead('Not enough coins', `This hint costs ${cost} coins and you have ${nf(S.coins)}. Pick another way, your puzzle stays open.`)}
   <div class="list">
     ${(() => { const left = adHintsLeft(); return `<button class="li" id="ins-ad" ${left ? '' : 'disabled aria-disabled="true"'}><span class="qi" style="color:var(--accent)">${ic('video')}</span><div style="flex:1"><div class="t">Watch a short ad for this hint</div><div class="s">${left ? `${left} of ${AD_HINTS_PER_DAY} ad hints left today` : 'No ad hints left today · back tomorrow'}</div></div>${left ? ic('chev', 'sm') : ''}</button>`; })()}
-    <button class="li" id="ins-nudge"><span style="color:var(--success)">${ic('bulb')}</span><div style="flex:1"><div class="t">Use the free nudge instead</div><div class="s">Level 1 is always free</div></div>${ic('chev', 'sm')}</button>
+    ${G.hint && G.hint.noNudge ? `<div class="li" aria-disabled="true" style="opacity:.55"><span style="color:var(--success)">${ic('bulb')}</span><div style="flex:1"><div class="t">Use the free nudge instead</div><div class="s">All ${ECON.hints.nudgePerPuzzle} free nudges used this puzzle</div></div></div>` : `<button class="li" id="ins-nudge"><span style="color:var(--success)">${ic('bulb')}</span><div style="flex:1"><div class="t">Use the free nudge instead</div><div class="s">Free, up to ${ECON.hints.nudgePerPuzzle} per puzzle</div></div>${ic('chev', 'sm')}</button>`}
     <button class="li" id="ins-coins"><span style="color:var(--coin)">${ic('coin')}</span><div style="flex:1"><div class="t">Get coins</div><div class="s">1,000 / 3,000 / 10,000 coin packs</div></div>${ic('chev', 'sm')}</button>
     <button class="li" id="ins-prem"><span style="color:var(--xp)">${ic('sparkle')}</span><div style="flex:1"><div class="t">Try GridJoy Premium</div><div class="s">${ECON.hints.premiumPerDay} free hints a day, no banners</div></div>${ic('chev', 'sm')}</button>
   </div>`, { onClose: () => { if (G) { G.hintView = null; G.hint = null; renderGame(); } } });
   $('#ins-ad').onclick = () => { if (!adHintsLeft()) return; closeSheet(true); showAd(`Level ${level} hint`, () => { adHintsLeft(); S.adHints.used++; save(); go(); }); };
-  $('#ins-nudge').onclick = () => { closeSheet(true); G.hint.level = 1; paintHint(); };
+  const nb = $('#ins-nudge'); if (nb) nb.onclick = () => { closeSheet(true); G.hint.level = 1; paintHint(); };
   $('#ins-coins').onclick = () => { closeSheet(true); saveGame(); showTab('store'); };
   $('#ins-prem').onclick = () => { closeSheet(true); saveGame(); showTab('store'); };
 }

@@ -1,0 +1,41 @@
+/* Technique Academy: lesson list, worked-example mini board, practice progress. */
+.ac-sec{margin:14px 2px 6px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.ac-sec:first-of-type{margin-top:4px}
+.ac-ic{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--xp-soft);color:var(--xp);flex:none}
+.ac-ic.on{background:var(--success-soft);color:var(--success)}
+.chip.ac-done{background:var(--success-soft);color:var(--success)}
+.ac-rule{margin:0 0 8px;font-size:16px;line-height:1.45;color:var(--ink)}
+.ac-ex{padding:14px;border-radius:var(--r-md);background:var(--surface-2);margin-bottom:12px}
+.ac-ex-text{margin-top:10px;min-height:44px}
+.ac-p{margin:0;font-size:14.5px;line-height:1.45;color:var(--ink)}
+.ac-why{margin:0;padding-left:20px;font-size:14px;line-height:1.45;color:var(--ink)}
+.ac-why li+li{margin-top:4px}
+.ac-prac{padding:14px;border-radius:var(--r-md);background:var(--surface-2)}
+.ac-dots{display:flex;gap:6px;margin-top:10px}
+.ac-dots i{flex:1;height:6px;border-radius:3px;background:var(--line-2)}
+.ac-dots i.on{background:var(--success)}
+/* mini board: 9×9, thick lines between boxes */
+.mb{display:grid;grid-template-columns:repeat(9,1fr);width:100%;max-width:340px;margin:0 auto;aspect-ratio:1;border:2px solid var(--board-thick);border-radius:8px;overflow:hidden;background:var(--board-thin);gap:1px}
+.mb-c{display:flex;align-items:center;justify-content:center;background:var(--board-bg);font-style:normal;font-family:var(--font-num);font-size:15px;color:var(--given);min-width:0;min-height:0}
+.mb-c.br{border-right:2px solid var(--board-thick)}
+.mb-c.bb{border-bottom:2px solid var(--board-thick)}
+.mb-c.area{background:var(--cell-area)}
+.mb-c.proof{background:var(--proof);font-weight:700}
+.mb-c.target{box-shadow:inset 0 0 0 2px var(--accent)}
+.mb-c.placed{color:var(--player);font-weight:700;box-shadow:inset 0 0 0 2px var(--accent)}
+.mb-n{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;padding:1px}
+.mb-n em{font-style:normal;font-size:9px;line-height:1;display:flex;align-items:center;justify-content:center;color:var(--note)}
+/* Academy card on Profile */
+.ac-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ac-badges button{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;background:var(--surface-2);color:var(--ink-3)}
+.ac-badges button.on{background:var(--success-soft);color:var(--success)}
+/* win sheet: simple reward summary for new players, and the techniques the puzzle needed */
+.win-simple{display:flex;justify-content:center;gap:28px;margin:4px 0 2px}
+.win-simple div{display:flex;flex-direction:column;align-items:center}
+.win-simple b{font-size:28px;font-weight:750;font-variant-numeric:tabular-nums}
+.win-simple span{font-size:13px;color:var(--ink-3)}
+.win-needs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;font-size:13px;color:var(--ink-3)}
+.win-needs .chip{min-height:32px}
+/* avatar frame swatch (Profile) */
+.fr-dot{width:12px;height:12px;border-radius:50%;flex:none}
+button.duel-card{width:100%;text-align:left;font:inherit;color:inherit}

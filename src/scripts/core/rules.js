@@ -1,6 +1,8 @@
 /* Reward formulas in one place: coins, points, XP, hint prices, league rewards and moves. The game and the Inspector both use these. */
 /* ---------------- rules (single source for rewards; used by the game and the Inspector) ---------------- */
 const Rules = {
+  // Coins for levels gained: every level pays levelUpCoins; after milestones.from, every `every` levels also pays milestones.coins.
+  levelRewards: (before, after) => { const M = ECON.milestones, ms = []; for (let L = before + 1; L <= after; L++) if (L > M.from && (L - M.from) % M.every === 0) ms.push(L); return { coins: ECON.levelUpCoins * Math.max(0, after - before) + M.coins * ms.length, milestones: ms }; },
   speed: pct => ECON.coins.speed.find(([upTo]) => pct <= upTo)[1],
   accuracy: (mistakes, capped) => { const A = ECON.coins.accuracy, a = mistakes === 0 ? A.none : mistakes <= A.fewMax ? A.few : A.many; return capped ? Math.min(a, 1) : a; },
   assists: (l2, l3, autoNotes) => { const A = ECON.coins.assists; return Math.max(A.floor, 1 - A.technique * l2 - A.answer * l3 - (autoNotes ? A.autoNotes : 0)); },

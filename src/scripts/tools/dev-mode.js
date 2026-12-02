@@ -53,25 +53,25 @@ function insDev() {
   const dailyDone = !!S.dailyDone[dayKey()];
   return `<p class="dv-intro">${ic('info', 'xs')}<span>Dev mode changes your real saved data in this browser. Use <b>Reset everything</b> to start over.</span></p>` +
   insCard('Simulate a win', `<p class="dv-sub">Plays a real puzzle to the end through the game's own scoring, then shows the win screen.</p><div class="in-form">
-      ${insLevels('dv', 'level', DV.daily ? 2 : DV.level, DV.daily)}
-      ${insRange('dv', 'min', DV.min, 'Solve time', .5, 60, .5, `${fmtMS(DV.min)} · ${Math.round(DV.min / LV[DV.daily ? 2 : DV.level].par * 100)}% of par`)}
+      ${insLevels('dv', 'level', DV.daily ? dailyLevel() : DV.level, DV.daily)}
+      ${insRange('dv', 'min', DV.min, 'Solve time', .5, 60, .5, `${fmtMS(DV.min)} · ${Math.round(DV.min / LV[DV.daily ? dailyLevel() : DV.level].par * 100)}% of par`)}
       <div class="in-grid3">${insStep('dv', 'mistakes', Math.min(DV.mistakes, lim), 'Mistakes', lim)}${insStep('dv', 'l2', DV.l2, 'Technique hints', 9)}${insStep('dv', 'l3', DV.l3, 'Answer hints', 9)}</div>
       <div class="in-field"><label>Combos</label><div class="in-seg two"><button role="radio" aria-checked="${DV.combo === 'natural'}" data-ic="dv.combo" data-sv="natural">Fast streak (×1.5 max)</button><button role="radio" aria-checked="${DV.combo === 'none'}" data-ic="dv.combo" data-sv="none">No combos</button></div></div>
       <div class="in-toggles">${insToggle('dv', 'daily', DV.daily, `Today's daily puzzle${dailyDone ? ' (already solved: replay earns 0)' : ''}`)}</div>
     </div><div class="dv-row">${devBtn('win', `${ic('play', 'xs')}Win ${DV.daily ? 'daily' : L.name} puzzle`, 'primary wide')}</div>` +
     (S.settings.checking !== 'off' ? insNote(`Mistakes are capped at ${lim} so the ${S.settings.limit}-mistake limit doesn't end the game.`) : ''), 'real') +
   insCard('Hint scenarios', devHints(), 'test') +
-  (inGame ? insCard('Current puzzle', `<div class="dv-row">${devBtn('g-solve', 'Solve now')}${devBtn('g-almost', 'Leave 1 cell')}${devBtn('g-mistake', 'Add a mistake')}${devBtn('g-time', '+1 minute')}</div>`, 'live') : '') +
+  (inGame ? insCard('Current puzzle', `<div class="dv-row">${devBtn('g-solve', 'Solve now')}${devBtn('g-almost', 'Leave 1 cell')}${devBtn('g-mistake', 'Add a mistake')}${devBtn('g-time', '+1 minute')}</div><div class="dv-kv"><span>Free nudges used</span><b>${G.hintsL1} of ${ECON.hints.nudgePerPuzzle}</b></div><div class="dv-kv"><span>Check my board</span><b>${boardCheckWait() ? 'in ' + fmt(boardCheckWait()) : 'ready'}${S.settings.checking === 'auto' ? ' (hidden while checking is Auto)' : ''}</b></div><div class="dv-row">${devBtn('g-nudges', 'Use all free nudges')}${devBtn('g-nudge0', 'Reset nudges', 'ghost')}${devBtn('g-check', 'Board check ready', 'ghost')}</div>`, 'live') : '') +
   insCard('Wallet', `<div class="dv-kv"><span>Coins</span><b>${nf(S.coins)}</b></div><div class="dv-row">${devBtn('coins:100', '+100')}${devBtn('coins:1000', '+1,000')}${devBtn('coins:10000', '+10,000')}${devBtn('coins:0', 'Set to 0', 'ghost')}</div>
     <div class="dv-kv"><span>Hint tokens</span><b>${S.hintTokens || 0}</b></div><div class="dv-row">${devBtn('tokens:1', '+1 hint')}${devBtn('tokens:5', '+5 hints')}${devBtn('freehint', "Reset today's free hint", 'ghost')}</div>
     <div class="dv-kv"><span>Premium</span><b>${S.premium ? `On · ${ECON.hints.premiumPerDay} free hints a day` : 'Off'}</b></div><div class="dv-row">${devBtn('premium', S.premium ? 'Turn Premium off' : 'Turn Premium on', 'ghost')}</div>` +
     insNote('Hint tokens are used after the learner, Premium and daily free hints, before coins.')) +
-  insCard('Level & XP', `<div class="dv-kv"><span>Now</span><b>Level ${li.level} · ${nf(S.xp)} XP</b></div><div class="dv-row">${devBtn('xp:100', '+100 XP')}${devBtn('xp:1000', '+1,000 XP')}</div>
-    <div class="in-form" style="margin:10px 0 0">${insRange('dv', 'setLevel', DV.setLevel, 'Go to level', 1, 60, 1, `Level ${DV.setLevel} · ${titleFor(DV.setLevel)}`)}</div><div class="dv-row">${devBtn('setlevel', `Go to Level ${DV.setLevel}`, 'primary')}</div>` +
+  insCard('Level & XP', `<div class="dv-kv"><span>Now</span><b>Level ${li.level} · ${nf(S.xp)} XP</b></div><div class="dv-row">${devBtn('xp:100', '+100 XP')}${devBtn('xp:1000', '+1,000 XP')}${devBtn('xp:10000', '+10,000 XP')}</div>
+    <div class="in-form" style="margin:10px 0 0">${insRange('dv', 'setLevel', DV.setLevel, 'Go to level', 1, 100, 1, `Level ${DV.setLevel} · ${titleFor(DV.setLevel)}`)}</div><div class="dv-row">${devBtn('setlevel', `Go to Level ${DV.setLevel}`, 'primary')}</div>` +
     insNote('Going to a level sets XP to the start of it. Level-up coins are not paid, because no level was earned.')) +
-  insCard('Streak & daily', `<div class="dv-kv"><span>Now</span><b>${streak()}-day streak · best ${Math.max(S.bestStreak, streak())} · ${S.freezes}/2 freezes</b></div>
+  insCard('Streak & daily', `<div class="dv-kv"><span>Now</span><b>${streak()}-day streak · best ${Math.max(S.bestStreak, streak())} · ${S.freezes}/${ECON.freeze.max} freezes</b></div>
     <div class="in-form" style="margin:8px 0 0">${insRange('dv', 'streak', DV.streak, 'Streak length (days before today)', 0, 60, 1, DV.streak + ' days')}</div>
-    <div class="dv-row">${devBtn('streak', `Set ${DV.streak}-day streak`, 'primary')}${devBtn('freeze', '+1 freeze')}${devBtn('clear-daily', 'Clear daily history', 'ghost')}</div>` +
+    <div class="dv-row">${devBtn('streak', `Set ${DV.streak}-day streak`, 'primary')}${devBtn('freeze', '+1 freeze')}${devBtn('premfreeze', 'Premium weekly freeze')}${devBtn('clear-daily', 'Clear daily history', 'ghost')}</div>` +
     insNote("Rewrites solved dailies for the days before today. Solve today's daily with Simulate a win.")) +
   insCard('Personal bests', `<p class="dv-sub">Type a time as m:ss. Leave blank to keep the current value.</p><table class="in-table dv-best"><thead><tr><th>Level</th><th>Now</th><th>Set best</th></tr></thead><tbody>${LV.map((l, i) => { const s = S.stats[l.id]; return `<tr><td><span class="dv-dot" style="background:${DIFF_COLORS[i]}"></span>${l.name}</td><td>${s && s.best ? fmtShort(s.best) : '–'}</td><td><input class="dv-in" inputmode="numeric" placeholder="${s && s.best ? fmtShort(s.best) : 'e.g. ' + Math.round(l.par * .8) + ':00'}" data-best="${i}" value="${DV.best[i]}" aria-label="New best for ${l.name}"></td></tr>`; }).join('')}</tbody></table>
     <div class="dv-row">${devBtn('bests', 'Save bests', 'primary')}${devBtn('clear-bests', 'Clear all bests', 'ghost')}</div>`) +
@@ -82,11 +82,14 @@ function insDev() {
     <div class="dv-row">${devBtn('rank', `Jump to #${DV.rank}`, 'primary')}${devBtn('shield', S.shield === S.weekKey ? 'Remove shield' : 'Activate shield', 'ghost')}</div>
     <div class="dv-row">${devBtn('endweek', `${ic('refresh', 'xs')}End this week now`, 'primary wide')}</div>`; })() +
     insNote('End this week settles your current rank for real: the week reward is paid, you move league (with the first-time bonus if it applies), and the results screen opens. A new group then starts at 0 points.')) +
+  (() => { const av = TECHS.filter(t => t.hint), m = masteredTechs().length; return insCard('Technique Academy', `<div class="dv-kv"><span>Mastered</span><b>${m} of ${av.length}</b></div>
+    <div class="dv-row">${devBtn('academy:none', 'None')}${devBtn('academy:one', 'One left to master')}${devBtn('academy:half', 'Half mastered')}${devBtn('academy:all', 'All mastered')}</div>` +
+    insNote(`"One left to master" sets every technique to ${ECON.academy.practice - 1} of ${ECON.academy.practice} practice puzzles, so finishing any practice puzzle earns a badge.`)); })() +
   insCard('Presets', `<div class="dv-row">${devBtn('preset:sample', 'Sample player')}${devBtn('preset:veteran', 'Veteran · Level 30')}${devBtn('preset:new', 'Brand-new player')}</div>
     <div class="dv-row">${devBtn('reset', 'Reset everything', 'danger')}</div>`);
 }
 async function devWin() {
-  const lvl = DV.daily ? 2 : DV.level, lim = S.settings.checking === 'off' ? 9 : S.settings.limit - 1;
+  const lvl = DV.daily ? dailyLevel() : DV.level, lim = S.settings.checking === 'off' ? 9 : S.settings.limit - 1;
   const mistakes = Math.min(DV.mistakes, lim), snd = S.settings.sound, hap = S.settings.haptics;
   S.settings.sound = false; S.settings.haptics = 'off'; closeSheet(true);
   newGame(lvl, DV.daily ? { daily: true, dayKey: dayKey() } : {}); openGame(); G.devFreeze = true; G.started = true;
@@ -107,6 +110,12 @@ function devStreak(n) {
 }
 const devHintBase = () => { S.devLearner = false; S.premium = false; S.freeHintUsed = true; S.hintDay = dayKey(); S.hintTokens = 0; adHintsLeft(); S.adHints.used = 0; };
 const DEV_ACTIONS = {
+  academy: v => {
+    const av = TECHS.filter(t => t.hint), keys = t => Engine.practiceSet(t.name, ECON.academy.practice).map(p => `${p.level}:${p.idx}`);
+    S.academy = {};
+    av.forEach((t, k) => { const all = keys(t), n = v === 'all' ? all.length : v === 'one' ? all.length - 1 : v === 'half' && k < Math.ceil(av.length / 2) ? all.length : 0; if (n) S.academy[t.id] = { done: all.slice(0, n) }; });
+    devRefresh({ none: 'Academy progress cleared', one: 'Every technique is one practice puzzle from its badge', half: 'Half the techniques mastered', all: 'Every technique mastered' }[v]);
+  },
   hs: v => { devHintBase();
     if (v === 'coins') S.coins = Math.max(S.coins, 1000);
     if (v === 'broke') S.coins = 0;
@@ -128,11 +137,15 @@ const DEV_ACTIONS = {
   'g-almost': () => { const e = []; for (let i = 0; i < 81; i++) if (!G.values[i]) e.push(i); e.slice(0, -1).forEach(i => place(i, G.solution[i])); devRefresh('All but one cell filled'); },
   'g-mistake': () => { const i = G.values.findIndex(v => !v); if (i >= 0) place(i, (G.solution[i] % 9) + 1); renderInspector(true); },
   'g-time': () => { G.time += 60; devRefresh('+1 minute on the clock'); },
+  'g-nudges': () => { G.hintsL1 = ECON.hints.nudgePerPuzzle; devRefresh('All free nudges used: the next hint opens at the Technique step'); },
+  'g-nudge0': () => { G.hintsL1 = 0; devRefresh('Free nudges reset'); },
+  'g-check': () => { G.boardCheckAt = null; devRefresh('Check my board is ready'); },
+  premfreeze: () => { S.premFreezeWeek = ''; devRefresh(premiumWeeklyFreeze() ? 'Premium weekly freeze added' : S.premium ? `No room: you hold ${S.freezes} of ${ECON.freeze.max}` : 'Turn Premium on first'); },
   coins: v => { S.coins = v === '0' ? 0 : S.coins + +v; devRefresh(v === '0' ? 'Coins set to 0' : `+${nf(+v)} coins`); },
   tokens: v => { S.hintTokens = (S.hintTokens || 0) + +v; devRefresh(`+${v} hint token${v === '1' ? '' : 's'}`); },
   freehint: () => { S.freeHintUsed = false; S.hintDay = dayKey(); devRefresh("Today's free hint is available again"); },
   premium: () => { S.premium = !S.premium; S.noAds = S.premium || S.noAds; devRefresh(S.premium ? 'Premium on' : 'Premium off'); },
-  xp: v => { const b = levelInfo().level; S.xp += +v; const a = levelInfo().level; if (a > b) S.coins += ECON.levelUpCoins * (a - b); devRefresh(`+${nf(+v)} XP${a > b ? ` · Level ${a} (+${ECON.levelUpCoins * (a - b)} coins)` : ''}`); },
+  xp: v => { const b = levelInfo().level; S.xp += +v; const a = levelInfo().level; const g = a > b ? grantLevels(b, a) : null; devRefresh(`+${nf(+v)} XP${g ? ` · Level ${a} (+${nf(g.coins)} coins${g.frames.length ? `, ${g.frames.map(f => f.n).join(', ')} frame` : ''})` : ''}`); },
   setlevel: () => { S.xp = xpAt(DV.setLevel); devRefresh(`Now Level ${DV.setLevel}`); },
   streak: () => { devStreak(DV.streak); devRefresh(`${streak()}-day streak set`); },
   freeze: () => { if (S.freezes >= ECON.freeze.max) { toast(`You can hold at most ${ECON.freeze.max} freezes`); return; } S.freezes++; devRefresh('+1 streak freeze'); },

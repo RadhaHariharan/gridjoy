@@ -79,3 +79,48 @@ async def test_hints_explain_every_technique(b):
       return {wrong, unexplained, missing: TECHS.filter(t=>t.hint&&!seen[t.name]).map(t=>t.name)}})()""")
     expect(r['wrong'] == 0 and r['unexplained'] == 0 and not r['missing'], f"hint sweep {r}")
     expect(not errors, errors)
+
+async def test_hints_follow_player_notes(b):
+    pg, errors = await page(b, 1440, 900, preview='phone')
+    # notes that leave out a cell's answer get a free Note check first; Refill fixes them
+    await pg.evaluate("S.devLearner=true; newGame(2,{seed:4242}); openGame(); G.started=true; window.__i=G.values.findIndex((v,i)=>!v && Engine.digitsOf(Engine.candidates(G.values,i)).length>2); G.notes[__i]=Engine.candidates(G.values,__i)&~(1<<G.solution[__i]); openHint()")
+    await pg.wait_for_timeout(250)
+    expect('Note check' in await pg.inner_text('#hint-panel'), "wrong notes should open the Note check")
+    await pg.click('#h-refill'); await pg.wait_for_timeout(200)
+    ok = await pg.evaluate("(G.notes[__i] & (1<<G.solution[__i])) !== 0 && !G.hint")
+    expect(ok, "Refill notes should put the answer back and close the panel")
+    # correct notes that rule a number out are credited in the explanation
+    r = await pg.evaluate("""(()=>{ const g=G.values, sol=G.solution, n=new Array(81).fill(0);
+      const plain=Engine.explain(g,sol); if (plain.tech!=='Hidden Single') return 'skip';
+      const u=plain.area.filter(i=>!g[i] && i!==plain.i && !Engine.PEERS[i].some(p=>g[p]===plain.d));
+      // a different digit's hidden single made visible only by notes
+      for (let d=1; d<=9; d++) for (const t of ['box','row','col']) for (const cells of Engine.UNITS[t]) {
+        const open=cells.filter(i=>!g[i] && Engine.candidates(g,i)&(1<<d)); if (open.length!==2) continue;
+        const keep=open.find(i=>sol[i]===d), drop=open.find(i=>sol[i]!==d); if (keep===undefined||drop===undefined) continue;
+        n[drop]=Engine.candidates(g,drop)&~(1<<d); const H=Engine.explain(g,sol,n);
+        if (/your notes/.test(H.technique)) return {ok:H.d===sol[H.i], text:H.technique};
+        n[drop]=0; }
+      return 'none'})()""")
+    expect(r != 'none' and (r == 'skip' or r['ok']), f"notes credited in hint: {r}")
+    expect(not errors, errors)
+
+async def test_nudge_limit_and_board_check(b):
+    pg, errors = await page(b, 1440, 900, preview='phone')
+    # free nudges: the first N hints start with a nudge, the next one opens on the Technique step's offer
+    await pg.evaluate(f"closeSheet(true); {BASE} S.devLearner=true; save(); newGame(2,{{seed:4242}}); openGame(); G.started=true")
+    n = await pg.evaluate("ECON.hints.nudgePerPuzzle")
+    for k in range(n):
+        await pg.evaluate("openHint()"); await pg.wait_for_timeout(120)
+        expect('Where to look' in await pg.inner_text('#hint-panel'), f"nudge {k+1} should be free")
+        await pg.evaluate("closeHint()")
+    await pg.evaluate("openHint()"); await pg.wait_for_timeout(150)
+    expect('Free nudges used' in await pg.inner_text('#hint-panel') and await pg.evaluate("G.hintsL1") == n, "after the limit the nudge is not given")
+    await pg.evaluate("closeHint()")
+    # Check my board: only when checking isn't Auto; costs coins; flags wrong numbers; then waits
+    await pg.evaluate("S.settings.checking='off'; S.coins=100; save(); const i=G.values.findIndex(v=>!v); window.__w=i; G.values[i]=G.solution[i]%9+1; renderGame(); quickSettings()")
+    await pg.wait_for_timeout(200); await pg.click('#q-check'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("({coins:S.coins, flagged:G.errors.includes(__w), wait:boardCheckWait()})")
+    expect(r['coins'] == 100 - await pg.evaluate("ECON.boardCheck.cost") and r['flagged'] and r['wait'] > 0, f"board check {r}")
+    await pg.evaluate("S.settings.checking='auto'; quickSettings()"); await pg.wait_for_timeout(150)
+    expect(await pg.evaluate("!document.getElementById('q-check')"), "no board check while checking is Auto")
+    expect(not errors, errors)

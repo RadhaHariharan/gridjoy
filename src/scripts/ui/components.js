@@ -2,7 +2,7 @@
 const ACTIONS = {};
 const avatarColor = s => ['#2F5BEA', '#0E7C70', '#B45A00', '#6A3FD1', '#C0392B', '#1F6E8C', '#8E3B8E', '#16705A', '#A67C00', '#4A5262'][Engine.hashStr(s) % 10];
 const initials = n => n.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-const avatar = (n, size) => `<span class="avatar" style="background:${avatarColor(n)};${size ? `width:${size}px;height:${size}px;font-size:${Math.round(size * .36)}px` : ''}" aria-hidden="true">${esc(initials(n))}</span>`;
+const avatar = (n, size, frame) => `<span class="avatar" style="background:${avatarColor(n)};${size ? `width:${size}px;height:${size}px;font-size:${Math.round(size * .36)}px;` : ''}${frame ? `box-shadow:0 0 0 3px var(--surface),0 0 0 6px ${frame};` : ''}" aria-hidden="true">${esc(initials(n))}</span>`;
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
 const ring = (pct, size = 46) => { const r = size / 2 - 4, C = 2 * Math.PI * r; return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="5"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`; };
 

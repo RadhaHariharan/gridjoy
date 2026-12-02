@@ -19,6 +19,14 @@ function confirmSheet({ title, body, ok, cancel = 'Cancel', danger, onOk, icon }
   <div class="stack gap8"><button class="btn ${danger ? 'dark' : 'primary'} block" id="cf-ok">${ok}</button><button class="btn ghost block" data-act="close-sheet">${cancel}</button></div>`, { dialog: true });
   $('#cf-ok').onclick = () => { closeSheet(true); onOk(); };
 }
+// Every coin spend goes through here: spends over ECON.confirmSpendOver ask first (PRD), smaller ones are one tap.
+function spendCoins(cost, what, onOk) {
+  if (S.coins < cost) { toast(`Not enough coins: ${what} costs ${nf(cost)}`); return false; }
+  const pay = () => { S.coins -= cost; save(); onOk(); };
+  if (cost > ECON.confirmSpendOver) confirmSheet({ title: `Spend ${nf(cost)} coins?`, body: `${what.charAt(0).toUpperCase() + what.slice(1)} costs ${nf(cost)} coins. You'll have ${nf(S.coins - cost)} left.`, ok: `Spend ${nf(cost)} coins`, icon: 'coin', onOk: pay });
+  else pay();
+  return true;
+}
 function optionsSheet(title, opts, cur, onPick, note) {
   openSheet(`${sheetHead(title)}${note ? `<p class="muted" style="margin:-6px 0 12px;font-size:13.5px">${note}</p>` : ''}<div class="list">${opts.map(o => `<button class="li" data-opt="${esc(o.v)}" role="radio" aria-checked="${String(o.v) === String(cur)}"><div style="flex:1"><div class="t">${o.l}</div>${o.s ? `<div class="s">${o.s}</div>` : ''}</div>${String(o.v) === String(cur) ? `<span style="color:var(--accent)">${ic('check', 'sm')}</span>` : ''}</button>`).join('')}</div>`);
   $$('#sheet-body [data-opt]').forEach(b => b.onclick = () => { const o = opts.find(x => String(x.v) === b.dataset.opt); closeSheet(true); onPick(o.v); });

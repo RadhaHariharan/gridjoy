@@ -3,17 +3,17 @@ let G = null;
 function newGame(levelIdx, opts = {}) {
   const daily = !!opts.daily;
   const seed = opts.seed ?? (daily ? Engine.hashStr('gridjoy-daily-' + opts.dayKey) : (Math.random() * 2 ** 31) | 0);
-  const lvl = daily ? 2 : levelIdx;
-  const p = Engine.generate(lvl, seed);
+  const lvl = daily ? dailyLevel(opts.dayKey || dayKey()) : levelIdx;
+  const p = opts.bank ? Engine.fromBank(opts.bank.level, opts.bank.idx, seed) : Engine.generate(lvl, seed);
   G = {
-    level: lvl, seed, daily, dayKey: opts.dayKey || null, practice: !!opts.practice, duelId: opts.duelId || null,
+    level: lvl, seed, daily, dayKey: opts.dayKey || null, practice: !!opts.practice, duelId: opts.duelId || null, academy: opts.academy || null, bankIdx: p.bankIdx ?? null,
     puzzle: p.puzzle, solution: p.solution, values: p.puzzle.slice(), notes: new Array(81).fill(0),
     given: p.puzzle.map(v => !!v), mistakes: 0, hintsL1: 0, hintsL2: 0, hintsL3: 0, paidHints: 0, time: 0, started: false,
     paused: false, sel: -1, undo: [], redo: [], score: 0, combo: 0, lastCorrect: 0, errors: [], notesMode: false, lock: 0,
     autoNotesUsed: false, relax: false, secondChance: false, finished: false, scored: [], doneUnits: [], doneNums: [], hintCells: [], moves: 0
   };
   if (S.settings.autoNotes) { fillAllNotes(); G.autoNotesUsed = true; }
-  S.lastDiff = daily ? S.lastDiff : lvl;
+  S.lastDiff = daily || opts.academy ? S.lastDiff : lvl;
   saveGame(); openGame();
 }
 function startGameFlow(levelIdx, opts = {}) {

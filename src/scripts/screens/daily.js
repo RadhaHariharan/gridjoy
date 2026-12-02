@@ -7,7 +7,7 @@ function renderDaily() {
   const now = new Date(), base = new Date(now.getFullYear(), now.getMonth() + calOffset, 1);
   const y = base.getFullYear(), m = base.getMonth(), days = new Date(y, m + 1, 0).getDate(), lead = (base.getDay() + 6) % 7;
   const today = dayKey(), stk = streak(), best = Math.max(S.bestStreak, stk), todayDone = S.dailyDone[today];
-  const L = Engine.LEVELS[ECON.daily.level], target = ECON.trophy.monthlyTarget, isCur = calOffset === 0;
+  const L = Engine.LEVELS[dailyLevel()], target = ECON.trophy.monthlyTarget, isCur = calOffset === 0;
   /* today */
   const meta = `<span>${ic('clock', 'xs')}~${L.par} min</span><span class="c-coin">${ic('coin', 'xs')}+${ECON.daily.coins}</span><span class="c-xp">${ic('star', 'xs')}+${ECON.daily.xp} XP</span>`;
   const todayCard = `<section class="dl-card dl-today" aria-label="Today's challenge">
@@ -81,12 +81,12 @@ ACTIONS['cal-prev'] = () => { calOffset--; render('daily'); };
 ACTIONS['cal-next'] = () => { if (calOffset < 0) { calOffset++; render('daily'); } };
 ACTIONS['cal-day'] = t => {
   const key = t.dataset.key, today = dayKey();
-  if (key === today) { if (!S.dailyDone[key]) startGameFlow(2, { daily: true, dayKey: key }); else toast('Already solved today. Come back tomorrow!'); return; }
+  if (key === today) { if (!S.dailyDone[key]) startGameFlow(dailyLevel(key), { daily: true, dayKey: key }); else toast('Already solved today. Come back tomorrow!'); return; }
   const done = S.dailyDone[key];
   confirmSheet({ title: new Date(key + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }), body: done ? `You solved this daily in ${fmtShort(done.t)} with ${done.m} mistake${done.m === 1 ? '' : 's'}. Replay it as practice: no coins, XP or score.` : `You missed this daily. Play it as practice: it won't earn coins or extend your streak. Holding a streak freeze (${ECON.freeze.cost} coins) saves your streak automatically when you miss a day.`, ok: done ? 'Replay as practice' : 'Play as practice', onOk: () => startGameFlow(2, { daily: true, dayKey: key, practice: true }) });
 };
 ACTIONS['buy-freeze'] = () => {
   if (S.freezes >= ECON.freeze.max) { toast(`You can hold at most ${ECON.freeze.max} streak freezes`); return; }
   if (S.coins < ECON.freeze.cost) { toast(`Not enough coins: a streak freeze costs ${ECON.freeze.cost}`); return; }
-  confirmSheet({ title: 'Buy a streak freeze?', body: `If you miss a day, a freeze keeps your streak alive automatically. Costs ${ECON.freeze.cost} coins. You can hold ${ECON.freeze.max}.`, ok: `Buy for ${ECON.freeze.cost} coins`, onOk: () => { S.coins -= ECON.freeze.cost; S.freezes++; save(); render(curTab); toast('Streak freeze added'); } });
+  confirmSheet({ title: 'Buy a streak freeze?', body: `If you miss a day, a freeze keeps your streak alive automatically. Costs ${ECON.freeze.cost} coins. You can hold ${ECON.freeze.max}.${S.premium ? ` Premium adds ${ECON.freeze.premiumPerWeek} free each week.` : ''}`, ok: `Buy for ${ECON.freeze.cost} coins`, onOk: () => { S.coins -= ECON.freeze.cost; S.freezes++; save(); render(curTab); toast('Streak freeze added'); } });
 };

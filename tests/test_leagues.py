@@ -53,3 +53,18 @@ async def test_floating_rank_row(b):
             s = await pg.evaluate(STATE)
             expect(s['shown'] == s['below'], f"{dev} scroll {y}: floating row shown={s['shown']} but your row below={s['below']}")
         await pg.context.close()
+
+async def test_duel_rematch(b):
+    pg, errors = await page(b, 1440, 900, preview='phone')
+    await pg.evaluate("ensureDuels(); S.coins=500; save(); leagueTab='friends'; showTab('leagues')"); await pg.wait_for_timeout(250)
+    d = await pg.evaluate("S.duels.find(x=>x.status==='won'||x.status==='lost')")
+    await pg.click(f'[data-act="rematch"][data-id="{d["id"]}"]'); await pg.wait_for_timeout(200)
+    n0 = await pg.evaluate("S.duels.length")
+    await pg.click('#rm-fresh'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("({n:S.duels.length, coins:S.coins, seed:S.duels[S.duels.length-1].seed})")
+    expect(r['n'] == n0 + 1 and r['coins'] == 500 and r['seed'] != d['seed'], f"fresh rematch is free {r}")
+    await pg.click(f'[data-act="rematch"][data-id="{d["id"]}"]'); await pg.wait_for_timeout(200)
+    await pg.click('#rm-same'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("({coins:S.coins, seed:S.duels[S.duels.length-1].seed})")
+    expect(r['coins'] == 500 - await pg.evaluate("ECON.duel.rematchSameSeed") and r['seed'] == d['seed'], f"same-puzzle rematch {r}")
+    expect(not errors, errors)

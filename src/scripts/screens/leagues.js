@@ -159,7 +159,7 @@ function friendsBody() {
     let right = '', sub = '';
     if (d.status === 'incoming') { sub = `${L.name} · beat ${fmtShort(d.oppTime)}${d.oppPen ? ` (+${d.oppPen} penalty)` : ''}`; right = `<button class="lg-mini primary" data-act="play-duel" data-id="${d.id}">Play</button>`; }
     else if (d.status === 'sent') { sub = `${L.name} · your turn first`; right = `<button class="lg-mini" data-act="play-duel" data-id="${d.id}">Play</button>`; }
-    else { sub = `${L.name} · ${fmtShort(d.myTime)} vs ${fmtShort(d.oppTime)}`; right = `<span class="lg-res ${d.status}">${d.status === 'won' ? 'Won' : 'Lost'}</span>`; }
+    else { sub = `${L.name} · ${fmtShort(d.myTime)} vs ${fmtShort(d.oppTime)}`; right = `<span class="lg-res ${d.status}">${d.status === 'won' ? 'Won' : 'Lost'}</span><button class="lg-mini" data-act="rematch" data-id="${d.id}" aria-label="Rematch ${esc(d.opp)}">${ic('refresh', 'xs')}</button>`; }
     return `<li class="lg-duel">${avatar(d.opp, 34)}<div class="lr-nm"><b>${esc(d.opp)}</b><span>${sub}</span></div>${right}</li>`;
   };
   const open = S.duels.filter(d => d.status === 'incoming' || d.status === 'sent'), done = S.duels.filter(d => d.status === 'won' || d.status === 'lost').slice(-5).reverse();
@@ -194,6 +194,24 @@ ACTIONS['new-duel'] = () => {
     };
   };
   paint();
+};
+// Rematch (PRD): a fresh puzzle is free; replaying the same puzzle costs ECON.duel.rematchSameSeed coins.
+function sendRematch(d, sameSeed) {
+  const L = LV[d.level];
+  S.duels.push({ id: 'd' + Date.now(), opp: d.opp, level: d.level, seed: sameSeed ? d.seed : (Math.random() * 2 ** 31) | 0, oppTime: Math.round(L.par * 60 * (0.65 + Math.random() * .6)), oppPen: Math.random() < .5 ? 0 : 1, status: 'sent', ts: Date.now(), rematch: true, same: !!sameSeed });
+  save(); render('leagues'); toast(`Rematch ready: play your turn against ${d.opp.split(' ')[0]}`);
+}
+ACTIONS['rematch'] = t => {
+  const d = S.duels.find(x => x.id === t.dataset.id); if (!d) return;
+  const cost = ECON.duel.rematchSameSeed;
+  openSheet(`${sheetHead(`Rematch ${esc(d.opp.split(' ')[0])}`, `${LV[d.level].name} · you ${d.status} ${fmtShort(d.myTime)} vs ${fmtShort(d.oppTime)}`)}
+    <div class="list">
+      <button class="li" id="rm-fresh"><span style="color:var(--accent)">${ic('sword')}</span><div style="flex:1"><div class="t">New puzzle · free</div><div class="s">Same difficulty, a puzzle neither of you has seen</div></div>${ic('chev', 'sm')}</button>
+      <button class="li" id="rm-same" ${S.coins < cost ? 'aria-disabled="true"' : ''}><span style="color:var(--coin)">${ic('refresh')}</span><div style="flex:1"><div class="t">Same puzzle · ${cost} coins</div><div class="s">${S.coins < cost ? `You have ${nf(S.coins)} coins` : 'Replay the exact puzzle for revenge'}</div></div>${ic('chev', 'sm')}</button>
+    </div>
+    <p class="muted" style="font-size:12.5px;text-align:center;margin:10px 0 0">Prototype: the opponent is a sample player and no invite is sent.</p>`);
+  $('#rm-fresh').onclick = () => { closeSheet(true); sendRematch(d, false); };
+  $('#rm-same').onclick = () => { closeSheet(true); spendCoins(cost, 'a same-puzzle rematch', () => sendRematch(d, true)); };
 };
 ACTIONS['invite'] = async () => { const txt = 'Play Sudoku with me on GridJoy: https://gridjoy.app/invite (prototype link)'; try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); toast('Invite link copied'); } } catch (e) { toast('Invite link: gridjoy.app/invite'); } };
 function globalBody() {

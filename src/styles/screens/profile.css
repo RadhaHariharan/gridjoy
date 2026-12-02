@@ -2,6 +2,10 @@
 .prof-head{display:flex;align-items:center;gap:16px}
 .prof-head .avatar{width:68px;height:68px;font-size:24px}
 .skill{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:10px;font-size:13.5px}
+.skill.trend{grid-template-columns:96px 1fr 30px 36px}
+.sk-d{font-style:normal;font-size:12px;font-weight:650;text-align:right;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.sk-d.up{color:var(--success)}
+.sk-d.down{color:var(--error)}
 .badges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 @container app (min-width: 700px){ .badges{grid-template-columns:repeat(6,1fr)} }
 .badge-it{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:11.5px;font-weight:600;color:var(--ink-2)}

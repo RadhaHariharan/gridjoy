@@ -51,6 +51,8 @@ ACTIONS['reset'] = () => confirmSheet({ title: 'Reset statistics?', body: 'This 
 function loadDemo() {
   const st = S.settings; S = freshState(); S.settings = st; S.onboarded = true; S.demo = true;
   S.xp = 4260; S.coins = 248; S.completed = 186; S.perfects = 41; S.fastest = 12; S.hintsUsedTotal = 23; S.mistTotal = 140; S.bestStreak = 23; S.freezes = 1; S.name = 'Radha'; S.tier = 3; S.bestTier = 3; S.leagueResult = null;
+  S.techSeen = { 'Hidden Single': 186, 'Naked Single': 120, 'Pointing Pair': 64, 'Naked Pair': 41, 'Hidden Pair': 22, 'Box-Line Reduction': 18, 'Naked Triple': 9, 'Hidden Triple': 3, 'X-Wing': 6, 'Swordfish': 1 };
+  S.academy = {}; for (const [id, n] of [['hidden-single', 5], ['naked-single', 5], ['pointing-pair', 5], ['naked-pair', 3]]) { const t = TECHS.find(x => x.id === id); S.academy[id] = { done: Engine.practiceSet(t.name, ECON.academy.practice).slice(0, n).map(p => `${p.level}:${p.idx}`) }; }
   { const wk = k => dayKey(addDays(mondayOf(new Date()), -7 * k)); S.tierHistory = [{ wk: wk(1), rank: 9, n: 30, pts: 9120, from: 3, to: 3, outcome: 'stay', coins: 150 }, { wk: wk(2), rank: 3, n: 30, pts: 12480, from: 2, to: 3, outcome: 'up', coins: 200, bonus: 300 }, { wk: wk(3), rank: 14, n: 30, pts: 7340, from: 2, to: 2, outcome: 'stay', coins: 40 }, { wk: wk(4), rank: 2, n: 30, pts: 13950, from: 1, to: 2, outcome: 'up', coins: 150, bonus: 200 }]; }
   const mk = (p, w, b, avg, pf) => ({ played: p, won: w, best: b, total: avg * w, perfect: pf });
   S.stats = { beginner: mk(12, 12, 212, 290, 9), easy: mk(38, 38, 255, 360, 20), medium: mk(72, 70, 531, 690, 9), hard: mk(41, 38, 912, 1180, 3), expert: mk(19, 15, 1420, 1800, 0), master: mk(4, 2, 2390, 2900, 0) };
@@ -58,5 +60,6 @@ function loadDemo() {
   for (let k = 1; k <= 7; k++) S.dailyDone[dayKey(addDays(new Date(), -k))] = { t: 540 + ((r() * 300) | 0), m: (r() * 2) | 0, h: 0 };
   for (let k = 9; k <= 40; k++) if (r() > .25) S.dailyDone[dayKey(addDays(new Date(), -k))] = { t: 560 + ((r() * 320) | 0), m: (r() * 3) | 0, h: 0 };
   S.weekKey = dayKey(mondayOf(new Date())); S.leagueBase = 6200; S.weekScore = 0; S.lastDiff = 2;
+  { const now = skills().map(x => x[1]), past = (k, d) => now.map((v, i) => Math.max(0, v - d[i] * k)); S.skillLog = { [dayKey(addDays(new Date(), -28))]: past(1, [4, 2, 6, 5]), [dayKey(addDays(new Date(), -12))]: past(.5, [4, 2, 6, 5]) }; } // sample 30-day trend: steady gains
   save();
 }

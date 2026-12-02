@@ -59,7 +59,7 @@ function insLive() {
 }
 
 function insCoins() {
-  const c = IC.c, lvl = c.daily ? 2 : c.level, L = LV[lvl];
+  const c = IC.c, lvl = c.daily ? dailyLevel() : c.level, L = LV[lvl];
   const r = Rules.coins({ level: lvl, t: c.min * 60, mistakes: c.mistakes, l2: c.l2, l3: c.l3, autoNotes: c.auto, capped: c.capped, solvesAtLevelToday: c.today, daily: c.daily, streak: c.streak });
   return insCard('Formula', insFormula([
     `<b>coins</b> = base × speed × accuracy × assists`,
@@ -73,7 +73,7 @@ function insCoins() {
       <div class="in-grid3">${insStep('c', 'mistakes', c.mistakes, 'Mistakes', 9)}${insStep('c', 'l2', c.l2, 'Technique hints', 9)}${insStep('c', 'l3', c.l3, 'Answer hints', 9)}</div>
       ${insRange('c', 'streak', c.streak, 'Streak after this solve', 0, 30, 1, c.streak + ' days')}
       ${lvl <= 1 ? insRange('c', 'today', c.today, `Earlier ${L.name} solves today`, 0, 15, 1, c.today) : ''}
-      <div class="in-toggles">${insToggle('c', 'daily', c.daily, 'Daily puzzle (always Medium)')}${insToggle('c', 'auto', c.auto, 'Used auto-notes')}${insToggle('c', 'capped', c.capped, 'Restarted or Relax mode')}</div>
+      <div class="in-toggles">${insToggle('c', 'daily', c.daily, `Today's daily puzzle (${LV[dailyLevel()].name})`)}${insToggle('c', 'auto', c.auto, 'Used auto-notes')}${insToggle('c', 'capped', c.capped, 'Restarted or Relax mode')}</div>
     </div>` + insResult(r.lines, r.coins, ' coins', 'You earn'), 'try it') +
     insCard('Reference', insTable(['Difficulty', 'Base', 'Par'], LV.map(l => [l.name, l.base, l.par + ' min'])) +
       insTable(['Speed (time ÷ par)', 'Multiplier'], E.coins.speed.map(([upTo, m]) => [upTo === Infinity ? 'Over par' : `${Math.round(upTo * 100)}% or less`, xm(m)])) +
@@ -103,8 +103,8 @@ function insScore() {
 function insXP() {
   const x = IC.x, li = levelInfo(x.xp);
   const rows = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30, 50].map(L => [L, nf(xpAt(L)), L > 1 ? '+' + nf(xpAt(L) - xpAt(L - 1)) : '–', titleFor(L)]);
-  const unlocks = [[E.league.unlockLevel, 'Leagues'], ...MINI.map(g => [g.lvl, g.name + ' (mini-game)']), [50, 'Gold board theme']].sort((a, b) => a[0] - b[0]);
-  const curve = insCard('Level curve', insTable(['Level', 'Total XP', 'Step', 'Title'], rows) + insNote(`Every level gained also pays +${E.levelUpCoins} coins.`));
+  const unlocks = [[E.league.unlockLevel, 'Leagues'], ...MINI.map(g => [g.lvl, g.name + ' (mini-game)']), [50, 'Gold board theme'], ...FRAMES.map(f => [f.lvl, `${f.n} avatar frame + ${E.milestones.coins} coins`])].sort((a, b) => a[0] - b[0]);
+  const curve = insCard('Level curve', insTable(['Level', 'Total XP', 'Step', 'Title'], rows) + insNote(`Every level gained also pays +${E.levelUpCoins} coins. After Level ${E.milestones.from}, every ${E.milestones.every} levels also pay +${E.milestones.coins} coins and an avatar frame.`));
   return insCard('Formula', insFormula([`<b>XP for level L</b> = 100 × (L − 1)`, `                + 25 × (L − 1) × (L − 2)`])) +
     insCard('XP per puzzle', insTable(['Source', 'XP'], [...LV.map(l => [l.name + ' solve', `+${l.xp} (×${E.perfectXpMult} if perfect = +${Math.round(l.xp * E.perfectXpMult)})`]), ['First solve of the day', '+' + E.firstSolveXp], ['Daily puzzle', '+' + E.daily.xp], ['Duel won / lost', '+30 / +10'], ['Practice or replay', '0']])) +
     insCard('Calculator', `<div class="in-form" data-calc="x">${insRange('x', 'xp', x.xp, 'Total XP', 0, 30000, 10, nf(x.xp))}</div>` +
@@ -117,13 +117,14 @@ function insHints() {
   const calc = insCard('Calculator', `<div class="in-form" data-calc="h">${insLevels('h', 'level', h.level)}${insStep('h', 'paid', h.paid, 'Paid hints already used this puzzle', 9)}</div>` +
       insResult([['Technique hint', p2 + ' coins'], ['Answer hint', p3 + ' coins'], ['Rule applied', [h.level <= E.hints.easyMaxLevel ? 'half price' : '', h.paid >= E.hints.surgeAfter ? `×${E.hints.surgeMult} after ${E.hints.surgeAfter} paid` : ''].filter(Boolean).join(' · ') || 'standard']], `${p2} / ${p3}`, ' coins', 'Prices') +
       insNote('Before paying: the learner, daily and Premium free hints are used first.'), 'try it');
-  return insCard('The hint ladder', insTable(['Step', 'Shows', 'Price'], [['1 · Nudge', 'Where to look', 'Always free'], ['2 · Technique', 'The technique and highlighted proof', `${E.hints.technique} coins`], ['3 · Answer', 'Places the number and explains why', `${E.hints.answer} coins`]]) +
-    insTable(['Price rule', 'Effect'], [[LV.slice(0, E.hints.easyMaxLevel + 1).map(l => l.name).join(' or '), `half price (${Rules.hintPrice(0, 2, 0)} / ${Rules.hintPrice(0, 3, 0)})`], [`After ${E.hints.surgeAfter} paid hints in a puzzle`, `× ${E.hints.surgeMult}`], [`First ${E.hints.learnerPuzzles} puzzles you ever finish`, 'free'], ['One hint each day', 'free'], ['Premium', `${E.hints.premiumPerDay} free a day`], ['Mistake check (wrong number on the board)', 'always free']]) +
+  return insCard('The hint ladder', insTable(['Step', 'Shows', 'Price'], [['1 · Nudge', 'Where to look', `Free, up to ${E.hints.nudgePerPuzzle} per puzzle`], ['2 · Technique', 'The technique and highlighted proof', `${E.hints.technique} coins`], ['3 · Answer', 'Places the number and explains why', `${E.hints.answer} coins`]]) +
+    insTable(['Price rule', 'Effect'], [[LV.slice(0, E.hints.easyMaxLevel + 1).map(l => l.name).join(' or '), `half price (${Rules.hintPrice(0, 2, 0)} / ${Rules.hintPrice(0, 3, 0)})`], [`After ${E.hints.surgeAfter} paid hints in a puzzle`, `× ${E.hints.surgeMult}`], [`First ${E.hints.learnerPuzzles} puzzles you ever finish`, 'free'], ['One hint each day', 'free'], ['Premium', `${E.hints.premiumPerDay} free a day`], ['Mistake check (wrong number on the board)', 'always free'], ['Note check (notes that leave out the answer)', 'always free']]) +
     insNote('Not enough coins? Watch a short ad for that hint, use the free nudge, or buy coins.')) + calc +
     insCard('Effect on rewards', insTable(['Hint', 'Coins', 'Points', 'Perfect'], [['Nudge', 'no change', 'no change', 'kept'], ['Technique', `assists −${E.coins.assists.technique}`, 'no change', 'lost'], ['Answer', `assists −${E.coins.assists.answer}`, 'that cell scores 0', 'lost']]));
 }
 function insDaily() {
-  return insCard('Daily challenge', insTable(['Rule', 'Value'], [['Puzzle', 'Same for everyone, always Medium'], ['Extra reward', `+${E.daily.coins} coins and +${E.daily.xp} XP`], ['Resets', 'Local midnight'], ['Missed days', 'Playable as practice: no coins, XP or streak'], ['Global ranking', 'By solve time']])) +
+  return insCard('Daily challenge', insTable(['Rule', 'Value'], [['Puzzle', `Same for everyone; difficulty by weekday (today ${LV[dailyLevel()].name})`], ['Extra reward', `+${E.daily.coins} coins and +${E.daily.xp} XP`], ['Resets', 'Local midnight'], ['Missed days', 'Playable as practice: no coins, XP or streak'], ['Global ranking', 'By solve time']])) +
+    insCard('Daily difficulty by weekday', insTable(['Day', 'Difficulty', 'Base coins'], [1, 2, 3, 4, 5, 6, 0].map(d => [['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d], LV[E.daily.byWeekday[d]].name, LV[E.daily.byWeekday[d]].base])) + insNote('A gentle start to the week and a harder weekend. Rewards follow the difficulty, plus the daily bonus.')) +
     insCard('Streak', insTable(['Rule', 'Value'], [['Streak', 'Days in a row with the daily solved'], ['Streak bonus', `×${E.streak.bonusMult} coins on every puzzle once the streak is ${E.streak.bonusFrom}+`], ['Streak freeze', `${E.freeze.cost} coins, hold up to ${E.freeze.max}`], ['How a freeze works', 'Used automatically when you open the app after missing up to 2 days'], ['Best streak', 'Kept on your profile']])) +
     insCard('Monthly trophy', insTable(['Rule', 'Value'], [['Goal', `Solve ${E.trophy.monthlyTarget} dailies in a calendar month`], ['Shown', 'Daily tab calendar and trophy cabinet']]));
 }
@@ -153,9 +154,9 @@ function insLeagues() {
 }
 
 function insStore() {
-  return insCard('Ways to earn coins', insTable(['Source', 'Coins'], [['Solving a puzzle', 'See the Coins tab'], ['Daily puzzle', '+' + E.daily.coins], ['Level up', `+${E.levelUpCoins} per level`], ['League week (by rank and league)', `+${nf(Rules.leagueReward(E.league.baseRanks[1] + 1, E.league.group, 0))} to +${nf(Rules.leagueReward(1, E.league.group, TIERS.length - 1))} (see Leagues)`], ['First time reaching a league', `+${nf(TIERS[1].bonus)} to +${nf(TIERS[TIERS.length - 1].bonus)}`], ['Daily reward (7-day cycle)', LOGIN.map(v => '+' + v).join(', ')], ['Watch an ad in the Store', `+${E.adCoins.amount}, up to ${E.adCoins.perDay} a day`], ['Double a win (ad)', '× 2 that puzzle\'s coins'], ['Invite a friend', `+${E.inviteCoins} each (shown, not active in the prototype)`]])) +
-    insCard('Ways to spend coins', insTable(['Item', 'Coins'], [['Technique / answer hint', `${E.hints.technique} / ${E.hints.answer} (see Hints)`], ['Second chance after the mistake limit', `${E.secondChance}, or watch an ad`], ['Streak freeze', String(E.freeze.cost)], ['League shield', String(E.shield.cost)], ['Unlock a mini-game early', nf(E.miniGames.unlockEarly)], ...THEMES.filter(t => t.id !== 'classic').map(t => [t.n + ' board theme', t.lvl ? 'Unlocks at Level ' + t.lvl : nf(t.price)]), ...FONTS.filter(f => f.price).map(f => [f.n + ' number font', nf(f.price)])])) +
-    insCard('Purchases', insTable(['Item', 'Price'], Object.values(SKUS).map(([a, b]) => [a, b])) + insNote('Prototype: purchases are simulated. In the app, Apple shows your local price.', 'warn'));
+  return insCard('Ways to earn coins', insTable(['Source', 'Coins'], [['Solving a puzzle', 'See the Coins tab'], ['Daily puzzle', '+' + E.daily.coins], ['Level up', `+${E.levelUpCoins} per level`], [`Every ${E.milestones.every} levels after ${E.milestones.from}`, `+${E.milestones.coins} and an avatar frame`], ['League week (by rank and league)', `+${nf(Rules.leagueReward(E.league.baseRanks[1] + 1, E.league.group, 0))} to +${nf(Rules.leagueReward(1, E.league.group, TIERS.length - 1))} (see Leagues)`], ['First time reaching a league', `+${nf(TIERS[1].bonus)} to +${nf(TIERS[TIERS.length - 1].bonus)}`], ['Daily reward (7-day cycle)', LOGIN.map(v => '+' + v).join(', ')], ['Watch an ad in the Store', `+${E.adCoins.amount}, up to ${E.adCoins.perDay} a day`], ['Double a win (ad)', '× 2 that puzzle\'s coins'], ['Invite a friend', `+${E.inviteCoins} each (shown, not active in the prototype)`]])) +
+    insCard('Ways to spend coins', insTable(['Item', 'Coins'], [['Technique / answer hint', `${E.hints.technique} / ${E.hints.answer} (see Hints)`], ['Second chance after the mistake limit', `${E.secondChance}, or watch an ad`], ['Check my board (when checking isn\'t Auto)', `${E.boardCheck.cost}, once per ${E.boardCheck.everyMin} min`], ['Duel rematch on the same puzzle', `${E.duel.rematchSameSeed} (a new puzzle is free)`], ['Streak freeze', String(E.freeze.cost)], ['League shield', String(E.shield.cost)], ['Unlock a mini-game early', nf(E.miniGames.unlockEarly)], ...THEMES.filter(t => t.id !== 'classic').map(t => [t.n + ' board theme', t.lvl ? 'Unlocks at Level ' + t.lvl : nf(t.price)]), ...FONTS.filter(f => f.price).map(f => [f.n + ' number font', nf(f.price)])])) +
+    insCard('Purchases', insTable(['Item', 'Price'], Object.values(SKUS).map(([a, b]) => [a, b])) + insNote(`Any spend over ${E.confirmSpendOver} coins asks to confirm first; smaller ones are one tap.`) + insNote('Prototype: purchases are simulated. In the app, Apple shows your local price.', 'warn'));
 }
 
 /* ---------- Technique of the day mode ---------- */

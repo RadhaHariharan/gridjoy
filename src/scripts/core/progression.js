@@ -13,9 +13,17 @@ function streak() {
   while (S.dailyDone[dayKey(d)] || S.frozen[dayKey(d)]) { n++; d = addDays(d, -1); }
   return n;
 }
+// The daily puzzle's difficulty for a day (same for everyone): set by weekday in ECON.daily.byWeekday.
+const dailyLevel = (key = dayKey()) => ECON.daily.byWeekday[new Date(key + 'T12:00').getDay()];
 function ensureWeek() {
   const wk = dayKey(mondayOf(new Date())) + (S.weekBump ? '+' + S.weekBump : '');
   if (S.weekKey !== wk) { if (S.weekKey && typeof settleWeek === 'function') settleWeek(S.weekKey); S.weekKey = wk; S.weekScore = 0; S.leagueBase = S.demo ? 6200 : 0; save(); }
+}
+// Premium: ECON.freeze.premiumPerWeek free streak freeze each week (PRD), added when the player has room for it.
+function premiumWeeklyFreeze() {
+  const wk = dayKey(mondayOf(new Date()));
+  if (!S.premium || S.premFreezeWeek === wk || S.freezes >= ECON.freeze.max) return false;
+  S.freezes = Math.min(ECON.freeze.max, S.freezes + ECON.freeze.premiumPerWeek); S.premFreezeWeek = wk; save(); return true;
 }
 function applyFreezes() {
   // Once a day: if the days just before today were missed right after a streak, spend held freezes on them.
@@ -43,4 +51,32 @@ const MINI = [
   { id: 'tap', name: 'Tap in Order', lvl: 35, color: '#4A5262', desc: 'Tap 1 to 25 on a shuffled grid as fast as you can.', hook: 'Double coins' },
   { id: 'sum', name: 'Hidden Sum', lvl: 40, color: '#1F6E8C', desc: 'Find groups of adjacent cells that add up to a target.', hook: 'Reveal one group' }
 ];
-const UNLOCKS = [[3, 'Friend duels · Sudoku Rush'], [ECON.league.unlockLevel, 'Weekly leagues · free board theme'], [6, 'Number Merge'], [8, 'Block Sudoku'], [10, 'Number Match · avatar frame · "Thinker"'], [15, 'Nonogram · second free theme'], [20, 'Coin Drop Merge · "Strategist"'], [25, 'Kakuro · premium font'], [30, 'Number Path · "Master Mind"'], [35, 'Tap in Order'], [40, 'Hidden Sum'], [50, 'Gold board theme · "Grandmaster"']].sort((a, b) => a[0] - b[0]); // sorted, so moving an unlock level in config keeps the road in order
+// Avatar frames earned every ECON.milestones.every levels after ECON.milestones.from (PRD: a cosmetic and coins).
+const FRAMES = [['bronze', 'Bronze', '#B87333'], ['silver', 'Silver', '#9AA4AF'], ['gold', 'Gold', '#D4A017'], ['platinum', 'Platinum', '#7FA7B8'], ['emerald', 'Emerald', '#18A058'], ['ruby', 'Ruby', '#C0392B'], ['sapphire', 'Sapphire', '#2F5BEA'], ['amethyst', 'Amethyst', '#8E44AD'], ['obsidian', 'Obsidian', '#3A3F48'], ['aurora', 'Aurora', '#0EA5A0']].map(([id, n, c], k) => ({ id, n, c, lvl: ECON.milestones.from + ECON.milestones.every * (k + 1) }));
+const frameAt = L => FRAMES.find(f => f.lvl === L);
+// Pays every level gained (and milestone frames). Used by finishing a puzzle and by Dev mode.
+function grantLevels(before, after) {
+  const r = Rules.levelRewards(before, after), frames = [];
+  S.coins += r.coins;
+  for (const L of r.milestones) { const f = frameAt(L); if (f && !S.owned.frames.includes(f.id)) { S.owned.frames.push(f.id); frames.push(f); if (!S.equip.frame) S.equip.frame = f.id; } }
+  return { coins: r.coins, frames };
+}
+// One-time sheet when a level-up unlocks something (shown on Home; S.pendingUnlock is set by finishGame).
+function unlockInfo(t) {
+  if (/league/i.test(t)) return ['Each week you join a group of players in your League. Every solve earns League points, and the top of the group moves up a League on Monday.', 'leagues'];
+  if (/duel/i.test(t)) return ['Challenge a friend to the same puzzle. The fastest time wins, with a time penalty for each mistake or hint.', 'leagues'];
+  if (typeof MINI !== 'undefined' && MINI.some(g => t.includes(g.name))) return ['A new mini-game is ready in the Games tab.', 'games'];
+  if (/frame/i.test(t)) return ['A new avatar frame. Pick it on your Profile.', 'profile'];
+  if (/theme|font/i.test(t)) return ['A new look for your board. Find it in the Store.', 'store'];
+  return ['', 'home'];
+}
+function unlockSheet() {
+  const p = S.pendingUnlock; if (!p) return; S.pendingUnlock = null; save();
+  const items = UNLOCKS.filter(u => u[0] > p.from && u[0] <= p.to); if (!items.length) return;
+  const go = unlockInfo(items[0][1])[1];
+  openSheet(`${sheetHead(`New at Level ${p.to}`, items.length > 1 ? 'You unlocked a few things.' : 'You unlocked something new.')}
+    <div class="list">${items.map(u => `<div class="li"><span class="lvl-badge" style="width:36px;height:36px;font-size:13px">${u[0]}</span><div style="flex:1"><div class="t">${u[1]}</div><div class="s">${unlockInfo(u[1])[0]}</div></div></div>`).join('')}</div>
+    <div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost" style="flex:1" data-act="close-sheet">Later</button><button class="btn primary" style="flex:1" id="ul-go">Show me</button></div>`);
+  $('#ul-go').onclick = () => { closeSheet(true); if (go === 'leagues' && /duel/i.test(items[0][1])) leagueTab = 'friends'; showTab(go); };
+}
+const UNLOCKS = [[3, 'Friend duels · Sudoku Rush'], [ECON.league.unlockLevel, 'Weekly leagues · free board theme'], [6, 'Number Merge'], [8, 'Block Sudoku'], [10, 'Number Match · avatar frame · "Thinker"'], [15, 'Nonogram · second free theme'], [20, 'Coin Drop Merge · "Strategist"'], [25, 'Kakuro · premium font'], [30, 'Number Path · "Master Mind"'], [35, 'Tap in Order'], [40, 'Hidden Sum'], [50, 'Gold board theme · "Grandmaster"'], ...FRAMES.map(f => [f.lvl, `${f.n} avatar frame · +${ECON.milestones.coins} coins`])].sort((a, b) => a[0] - b[0]); // sorted, so moving an unlock level in config keeps the road in order
