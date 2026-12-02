@@ -5,9 +5,27 @@ const Rules = {
   // Number Merge: coins and XP for clearing a level (0-based). Full rewards the first time; a replay pays a share of the coins and flat XP.
   mergeRewards: (level, replay) => { const M = ECON.merge, coins = M.coins[level], xp = Math.min(M.xp.max, M.xp.base + M.xp.per * level); return replay ? { coins: Math.max(1, Math.round(coins * M.replay.coinShare)), xp: Math.min(xp, M.replay.xp) } : { coins, xp }; },
   // Number Merge Endless (no target): coins by score (capped), XP by the biggest tile, within the PRD's 10–30.
-  mergeEndlessRewards: (score, top) => { const E = ECON.merge.endless; return { coins: Math.min(E.coinCap, Math.floor(score / E.coinsPer)), xp: Math.min(E.xp.max, E.xp.base + E.xp.perDoubling * Math.max(0, Math.log2(top / E.xp.from) + 1)) }; },
+  // Block Sudoku: level clear rewards (full the first time, less on replays), Endless by score, League points by score.
+  blockRewards: (level, replay) => { const M = ECON.block, coins = M.coins[level], xp = Math.min(M.xp.max, M.xp.base + M.xp.per * level); return replay ? { coins: Math.max(1, Math.round(coins * M.replay.coinShare)), xp: Math.min(xp, M.replay.xp) } : { coins, xp }; },
+  blockEndlessRewards: score => { const E = ECON.block.endless; if (score < E.minScore) return { coins: 0, xp: 0 }; return { coins: Math.min(E.coinCap, Math.floor(score / E.coinsPer)), xp: Math.min(E.xp.max, E.xp.base + E.xp.per * Math.floor(score / E.xp.every)) }; },
+  blockLeague: score => Math.min(ECON.block.league.cap, Math.floor(score / ECON.block.league.per)),
+  // Number Match: level clear rewards (full the first time, less on replays), Endless by score, and League points.
+  matchRewards: (level, replay) => { const M = ECON.match, coins = M.coins[level], xp = Math.min(M.xp.max, M.xp.base + M.xp.per * level); return replay ? { coins: Math.max(1, Math.round(coins * M.replay.coinShare)), xp: Math.min(xp, M.replay.xp) } : { coins, xp }; },
+  matchEndlessRewards: score => { const E = ECON.match.endless; if (score < E.minScore) return { coins: 0, xp: 0 }; return { coins: Math.min(E.coinCap, Math.floor(score / E.coinsPer)), xp: Math.min(E.xp.max, E.xp.base + E.xp.per * Math.floor(score / E.xp.every)) }; },
+  matchLeague: (level, score) => { const L = ECON.match.league; return level < 0 ? Math.min(L.endlessCap, Math.floor(score / L.endlessPer)) : L.base + L.per * level; },
+  // Number Merge League points: a level clear (0-based level), or an Endless game by score.
+  mergeLeague: (level, score) => { const L = ECON.merge.league; return level < 0 ? Math.min(L.endlessCap, Math.floor(score / L.endlessPer)) : L.base + L.per * level; },
+  mergeEndlessRewards: (score, top) => { const E = ECON.merge.endless; if (score < E.minScore) return { coins: 0, xp: 0 }; return { coins: Math.min(E.coinCap, Math.floor(score / E.coinsPer)), xp: Math.min(E.xp.max, E.xp.base + E.xp.perDoubling * Math.max(0, Math.log2(top / E.xp.from) + 1)) }; },
+  // Kit mini-games (nono, coin, kakuro, path, tap, sum): the same formulas, numbers from ECON[id].
+  miniRewards: (id, level, replay) => { const M = ECON[id], coins = M.coins[level], xp = Math.min(M.xp.max, M.xp.base + M.xp.per * level); return replay ? { coins: Math.max(1, Math.round(coins * M.replay.coinShare)), xp: Math.min(xp, M.replay.xp) } : { coins, xp }; },
+  miniEndlessRewards: (id, score) => { const E = ECON[id].endless; if (score < E.minScore) return { coins: 0, xp: 0 }; return { coins: Math.min(E.coinCap, Math.floor(score / E.coinsPer)), xp: Math.min(E.xp.max, E.xp.base + E.xp.per * Math.floor(score / E.xp.every)) }; },
+  miniLeague: (id, level, score) => { const L = ECON[id].league; return level < 0 ? Math.min(L.endlessCap, Math.floor(score / L.endlessPer)) : L.base + L.per * level; },
+  // points for one solved puzzle: cells × perCell + solve − mistakes × mistake, never below 0
+  miniPuzzlePoints: (id, cells, mistakes) => { const P = ECON[id].points; return Math.max(0, cells * P.perCell + P.solve - mistakes * P.mistake); },
+  // Tap in Order Endless: one round's points by its time
+  tapRoundPoints: seconds => { const E = ECON.tap.endless; return Math.max(E.min, Math.round(E.round - E.perSecond * seconds)); },
   // Sudoku Rush: points per solved puzzle by size; coins per puzzle (capped); XP base + per puzzle, within the PRD's 10–30.
-  rushRewards: ({ solved4 = 0, solved6 = 0 }) => { const R = ECON.rush; return { points: solved4 * R.points[4] + solved6 * R.points[6], coins: Math.min(R.coinCap, solved4 * R.coins[4] + solved6 * R.coins[6]), xp: Math.min(R.xp.max, R.xp.base + R.xp.per * (solved4 + solved6)), league: Math.min(R.league.perRun, solved4 * R.league[4] + solved6 * R.league[6]) }; },
+  rushRewards: ({ solved4 = 0, solved6 = 0 }) => { const R = ECON.rush; return { points: solved4 * R.points[4] + solved6 * R.points[6], coins: Math.min(R.coinCap, solved4 * R.coins[4] + solved6 * R.coins[6]), xp: solved4 + solved6 ? Math.min(R.xp.max, R.xp.base + R.xp.per * (solved4 + solved6)) : 0, league: Math.min(R.league.perRun, solved4 * R.league[4] + solved6 * R.league[6]) }; },
   // Coins for levels gained: every level pays levelUpCoins; after milestones.from, every `every` levels also pays milestones.coins.
   levelRewards: (before, after) => { const M = ECON.milestones, ms = []; for (let L = before + 1; L <= after; L++) if (L > M.from && (L - M.from) % M.every === 0) ms.push(L); return { coins: ECON.levelUpCoins * Math.max(0, after - before) + M.coins * ms.length, milestones: ms }; },
   speed: pct => ECON.coins.speed.find(([upTo]) => pct <= upTo)[1],

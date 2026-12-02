@@ -1,0 +1,28 @@
+/* Number Match: hero art, level chip, the 9-column board (selection, cleared cells, hints, pairs), tools. */
+#match{--match:#C0392B}
+.mt-hero-art{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;width:200px;padding:10px;margin-bottom:16px;border-radius:24px;background:var(--match);box-shadow:0 12px 30px color-mix(in srgb, var(--match) 35%, transparent)}
+.mt-hero-art i{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;background:#fff;color:var(--match);font:800 11px var(--font-num);font-style:normal}
+.mt-hero-art i.gone{background:rgba(255,255,255,.22)}
+.mt-chip{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:38px;padding:0 6px;border-radius:10px;font:800 13px var(--font-num);background:color-mix(in srgb, var(--match) 14%, transparent);color:var(--match);flex:none}
+.mt-badge.on>span{background:var(--match)}
+.mt-win{background:var(--match)}
+/* board: scrolls inside its own area so the header and tools stay put */
+.mt-play .mg-hud{grid-template-columns:1fr 1fr 1fr}
+.mt-board-wrap{flex:0 1 auto;min-height:0;width:min(100%, 460px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;border-radius:16px;background:var(--surface);box-shadow:var(--shadow-sm);padding:8px}
+.mt-board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(3px, 1vw, 4px)}
+.mt-c{aspect-ratio:1;min-width:0;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-size:clamp(17px, 5.2vw, 24px);font-weight:650;color:var(--ink);background:var(--surface-2);transition:background .12s,color .12s,transform .12s}
+.mt-c.gone{background:transparent;box-shadow:inset 0 0 0 1px var(--line);pointer-events:none}
+.mt-c.sel{background:var(--accent);color:var(--accent-ink);transform:scale(1.04)}
+.mt-c.hint{background:var(--proof);color:var(--ink);animation:mt-hint 1s ease-in-out 2}
+.mt-c.pop{animation:mt-pop .18s var(--ease) forwards}
+.mt-c.way{box-shadow:inset 0 0 0 2px var(--error);color:var(--error);animation:mt-hint .6s ease-in-out 2}
+.mt-c.no{animation:rs-shake .3s;background:var(--error-soft);color:var(--error)}
+.mt-tools{display:grid;grid-template-columns:1.6fr 1fr 52px;gap:8px;width:min(100%, 460px);margin-top:12px;flex:none}
+.mt-tools.endless{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.mt-tools.endless .mt-end{grid-column:1/-1}
+.mt-tools .btn{min-width:0}
+.mt-tools .btn{min-height:48px;gap:6px;padding:0 10px}
+.mt-tools .btn.pulse{animation:mt-pulse .9s ease-in-out 2;box-shadow:0 0 0 2px var(--accent)}
+@keyframes mt-pop{to{transform:scale(.6);opacity:0}}
+@keyframes mt-hint{50%{transform:scale(1.08)}}
+@keyframes mt-pulse{50%{transform:scale(1.04)}}

@@ -1,11 +1,11 @@
 /* Sudoku Rush: lobby (hero, stats, badges, scoring) and the timed run (HUD, board, number pad, countdown). */
 #rush{--rush:#0E7C70;--rush-soft:color-mix(in srgb, var(--rush) 14%, var(--surface))}
-#rush .scroll{flex:1;overflow-y:auto;min-height:0}
+/* lobbies scroll inside .scroll (shell.css) under the shared sticky .appbar */
 .rs-bar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:calc(var(--safe-top,0px) + 6px) 12px 6px;flex:none}
 .rs-bar b{text-align:center;font-family:var(--font-display);font-size:17px;font-weight:700}
 .rs-lobby{display:flex;flex-direction:column;gap:14px;padding:0 16px calc(var(--safe-bottom,0px) + 24px);max-width:560px;margin:0 auto;width:100%}
 .rs-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 8px 4px}
-.rs-hero-art{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:112px;height:112px;padding:10px;border-radius:28px;background:var(--rush);box-shadow:0 12px 30px color-mix(in srgb, var(--rush) 35%, transparent)}
+.rs-hero-art{margin-bottom:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:112px;height:112px;padding:10px;border-radius:28px;background:var(--rush);box-shadow:0 12px 30px color-mix(in srgb, var(--rush) 35%, transparent)}
 .rs-hero-art i{border-radius:6px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font:700 15px var(--font-num);font-style:normal;color:var(--rush)}
 .rs-hero-art i:not(:empty){background:#fff}
 .rs-hero h1{margin:16px 0 6px;font-family:var(--font-display);font-size:28px;letter-spacing:-.02em}

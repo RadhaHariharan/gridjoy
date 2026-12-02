@@ -178,7 +178,7 @@ ACTIONS['play-duel'] = t => { const d = S.duels.find(x => x.id === t.dataset.id)
 ACTIONS['new-duel'] = () => {
   let who = FRIENDS[0], lv = 2;
   const paint = () => {
-    openSheet(`${sheetHead('Challenge a friend', 'You both get the same puzzle. Fastest time wins, with +30 s for each mistake or hint.')}
+    openSheet(`${sheetHead('Challenge a friend', `You both get the same puzzle. Fastest time wins, with +${ECON.duel.penaltySeconds} s for each mistake or hint.`)}
     <div class="sec-title" style="margin-top:0">Friend</div>
     <div class="list">${FRIENDS.map(n => `<button class="li" data-who="${esc(n)}" role="radio" aria-checked="${n === who}">${avatar(n, 34)}<div style="flex:1"><div class="t">${esc(n)}</div><div class="s">Game Center friend (sample)</div></div>${n === who ? `<span style="color:var(--accent)">${ic('check', 'sm')}</span>` : ''}</button>`).join('')}</div>
     <div class="sec-title">Difficulty</div>

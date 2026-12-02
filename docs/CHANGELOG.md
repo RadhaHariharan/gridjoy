@@ -2,6 +2,129 @@
 
 Newest first. Every task adds an entry. The format is in AGENTS.md §16.
 
+## 2026-12-02 — Six more mini-games, a rewards calculator, and their guide, Inspector and Dev mode
+- **New mini-games**, each with how to play (3 slides), a practice board the first time, a lobby (Continue, 6 levels + Endless, stats card, 3 badges, scoring and help), the PRD hook, and rewards, replays, Endless and League points like the other mini-games:
+  - **Nonogram** (Level 15): fill cells from row and column clues; tap or drag; ✕ mode; a wrong cell costs a life (3) and is corrected; finished lines cross out the rest. Hook: Reveal a line (when out of lives it also gives a life back). Every picture can be solved by line logic alone.
+  - **Coin Drop Merge** (Level 20): tap a column to drop the next coin; equal coins that touch merge and double, in chains. Levels ask for a coin from 32 to 1,024. Hook: Remove the top coin (also offered when the jar is full).
+  - **Kakuro** (Level 25): fill runs with 1–9 to their clue sums. A number already in the run is refused for free; another wrong number costs a life. Hook: Hint a run. Every board has exactly one answer (a few cells are shown where needed).
+  - **Number Path** (Level 30): drag one line 1, 2, 3… through every cell, onto each shown number. Steps that can't fit a shown number are refused with the reason; drag back or tap the line to undo. Hook: Show the next 3 steps (undoing any wrong part first). Every puzzle has exactly one answer.
+  - **Tap in Order** (Level 35): tap 1…n² against par time; a wrong tap adds 1 s. Endless: 5×5 rounds within 25 s. Hook: Double coins (an ad after a win).
+  - **Hidden Sum** (Level 40): split the grid into groups of touching cells that add up to the target. Going over the target is refused for free; a group that leaves the rest impossible costs a life. Hook: Reveal one group.
+- They share one kit (`screens/minikit.js`), so endings, rewards, saving, Continue, hooks and rescues behave the same in all six. Only one play screen exists at a time (ids stay unique).
+- **Rewards calculator** (Settings → About GridJoy, and a topic in How GridJoy works): pick Sudoku (difficulty, time, mistakes, hints, auto-notes, restart, daily, streak, first of the day), Sudoku Rush, or any mini-game (first clear, replay, Endless score) and see coins, XP, League points and your level change, computed with `Rules`. It explains Perfect, the time bonus and the daily mini-game League limit.
+- **Guide**: each new game's rules, rewards, Endless, League points and hook; XP and League topics list them. **Inspector**: Earn & spend rows for each game. **Dev mode**: a card per game (unlock, first time, clear all levels, reset, win now, lose now with the rescue offer). **League**: the mini-game rows list all ten games.
+- Files: new engine/{tap,coin,nono,path,kakuro,sum}.js, screens/{minikit,tap,coin,nono,path,kakuro,sum}.js, styles/screens/{minikit,tap,coin,nono,path,kakuro,sum}.css; changed core/config.js, rules.js, state.js, progression.js; screens/games.js, guide.js, settings.js, profile.js (18 badges); tools/inspector.js, dev-mode.js; markup/app.html; manifest.json; styles/screens/guide.css; AGENTS.md.
+- Rules/numbers: `ECON.{nono,coin,kakuro,path,tap,sum}`; `Rules.miniRewards`, `miniEndlessRewards`, `miniLeague`, `miniPuzzlePoints`, `tapRoundPoints`.
+- Tests: new test_kit (engines, unlocks and first visit, tutorials played by hand, mistakes and free refusals, level and replay rewards, hooks for coins and ads and their limit, loss, rescue and no pay, leave and Continue, Endless, layout on iPhone SE and iPad, guide, calculator and Dev mode); test_mini_scenarios now covers the six games' Endless End game, minimum score and League budget.
+- Not committed: left for the user to review and commit.
+
+## 2026-12-02 — Mini-games: Endless can be ended, best scores stay true, no free rewards
+- **Best score looked updated mid-game.** The Endless HUD (Merge, Match, Block) and Merge's level HUD showed `max(saved best, this score)`, so after leaving and coming back your current score appeared as your best. Nothing was saved early (saved bests only change when a game ends), but it looked that way. The Best tile now shows the saved best, and the Score label reads "New best" (green outline) while this game beats it.
+- **How Endless ends.** Endless used to end only when you were completely stuck. Now Merge, Match and Block Endless have an **End game** button in place of Restart. It asks first and shows exactly what ending pays (coins, XP, League points within today's budget), or says it earns nothing yet. "Keep playing" returns to the game. The lobby's Endless rows say "Play until you're stuck or tap End game".
+- **No rewards for doing nothing.** An Endless game now pays from a minimum score (`endless.minScore`: Merge 1,000, Block 200, Match 100), so starting and ending at once can't farm 10 XP. A Sudoku Rush run with nothing solved now pays no XP (it paid 10). The results sheet says "from N points" instead of "+0".
+- Guide (XP, mini-games, Fair play) and Inspector explain the minimum score and that leaving a game changes nothing until it ends.
+- Match Endless on iPhone SE: End game sits on its own row under Add numbers and Hint, so no button text is clipped.
+- AGENTS.md §15: new Definition of Done item for mini-games (every ending tested against `Rules`; saved stats change only when a game ends; no reward for doing nothing).
+- Files: core/config.js, rules.js; ui/sheets.js (`endEndlessSheet`, `endlessRewardLine`); screens/merge.js, match.js, block.js, guide.js; tools/inspector.js; styles/screens/merge.css, match.css; tests/test_mini_scenarios.py (new), test_match.py; AGENTS.md.
+- Rules/numbers: `ECON.{merge,block,match}.endless.minScore`; the `*EndlessRewards` rules return 0 below it; `Rules.rushRewards` gives 0 XP with nothing solved.
+- Tests: new test_mini_scenarios (4 tests across all three games), and match layout now also checks Endless on iPhone SE.
+- Not committed: left for the user to review and commit.
+
+## 2026-12-02 — Number Match: say what blocks a pair; app no longer shifts up
+- Tapping two numbers that add up (or are equal) but have numbers between them used to say only "Only cleared cells can be between a pair". Now it names the numbers in the way, for example "4 and 6 are in the way. Clear them first.", and outlines them in red for a moment (`Match.blockers`: the shortest list along their shared line or in reading order). The rule itself is unchanged.
+- How to play (slide 2) and the guide explain reading order more clearly: the end of one row runs on to the start of the next.
+- Fixed app-wide: #app was 43px taller than the screen, because the closed sheet sits just below it. `overflow:hidden` still let the browser scroll it when a tapped or focused element was brought into view, so the whole app, header included, could shift up. #app now uses `overflow:clip`.
+- Files: src/scripts/engine/match.js, screens/match.js, screens/guide.js; src/styles/screens/match.css, styles/base.css; tests/test_match.py.
+- Tests: match rules checks `blockers` on the reported board; a blocked pair shows the message and highlight, and after 4 + 6 the 2 and 8 pair.
+- Not committed: left for the user to review and commit.
+
+## 2026-12-02 — Block Sudoku: cleared cells stayed invisible
+- After a row, column or box cleared, its cells kept the fade-out animation's end state (shrunk and transparent), so empty cells looked like gaps in the board. Pieces still fit there, so the game rightly did not end, but players couldn't see where. `bkPaint` now resets the animation, and cleared cells show as normal empty cells.
+- Files: src/scripts/screens/block.js; tests/test_block.py.
+- Tests: block · rescue, League and saving now checks that no cell stays hidden after a clear.
+- Not committed: left for the user to review and commit.
+
+## 2026-12-02 — Block Sudoku, Number Match and shared mini-game League points
+- **Block Sudoku** (PRD mini-game 8, unlocks at Level 8): drag a piece onto a 9×9 board (with a drop preview), or tap a piece and then a cell. Full rows, columns and 3×3 boxes clear: 1 point a cell, 18 a clear, +10 for each extra clear in one move. There are 6 levels with score targets (150 to 1,800) and then Endless. When no piece fits, the PRD's "Rotate or swap a piece" hook offers rotation (turn pieces with ↻) or 3 new pieces that fit, for an ad or 40 coins, up to 3 a game. After clearing a level you can go to the next one or keep playing for a higher score.
+- **Number Match** (PRD mini-game 3, unlocks at Level 10): tap two numbers that are equal or add up to 10, with only cleared cells between them. You can add numbers, use 3 free hints a game, and buy an "Extra row" (ad or 40 coins, up to 3 a game) when you are out of pairs and adds. There are 6 levels, each verified clearable by a simple player, and then Endless, which refills cleared boards.
+- Both games have:
+  - how to play (3 slides);
+  - a practice board the first time you open them;
+  - a stats card and 3 badges each (Block: First clear, Combo builder, No rescue; Match: First pairs, Row sweeper, No extras);
+  - XP of 10–30, replays at 25% of the coins and 10 XP;
+  - Continue for a saved board, and a label on the Games card.
+- **League points from mini-games** now share one budget: each result is capped by its own game, and all mini-games together add at most 1,500 a day (`ECON.miniLeague`, `awardMiniLeague`). The table:
+  - Rush: 30 per 4×4 and 80 per 6×6, up to 500 a run (the old "first 3 runs a day" rule is replaced by the shared cap).
+  - Merge: 50–250 for a level cleared; Endless 1 per 40 points, up to 300.
+  - Block: 1 per 5 points when a game ends, up to 400.
+  - Match: 60–235 for a level cleared; Endless 1 per 5 points, up to 300.
+  - The results sheet shows the points given and, when the day's budget runs out, says so.
+- How GridJoy works:
+  - Mini-games topic: Block and Match sections (rules, rewards, League points, rescue), plus League points for Merge.
+  - XP table: Block and Match rows added.
+  - League topic: the shared table.
+  - Fair play: mini-game replays, uncleared or restarted boards, and the daily League cap.
+- PRD: the Score section's "League points from Sudoku Rush" paragraph is now "League points from mini-games", with the table and the 1,500-a-day shared cap. The Leagues summary line was updated to match.
+- Inspector: earn and spend rows for Block and Match; a "Mini-game points" card. Dev mode: Block Sudoku and Number Match cards (unlock, first time, clear all levels, reset, stuck now, one move from target), and a mini-game League budget card.
+- Fixed: the Number Match board scrolled sideways by 3px on iPhone SE. Cells now shrink to fit.
+- Files:
+  - new: src/scripts/engine/block.js, engine/match.js, screens/block.js, screens/match.js; src/styles/screens/block.css, screens/match.css; tests/test_block.py, tests/test_match.py;
+  - changed: core/config.js, rules.js, state.js, progression.js; screens/games.js, profile.js, guide.js, rush.js, merge.js; tools/inspector.js, dev-mode.js; markup/app.html; manifest.json; tests/test_rush.py, test_guide.py, test_visual.py; AGENTS.md; the PRD.
+- Rules/numbers: `ECON.block`, `ECON.match`, `ECON.miniLeague`, `ECON.merge.league`; `Rules.blockRewards`, `blockEndlessRewards`, `blockLeague`, `matchRewards`, `matchEndlessRewards`, `matchLeague`, `mergeLeague`. Rush's `runsPerDay` is removed.
+- Tests: new test_block (5) and test_match (5); Rush League test rewritten for the shared budget; guide test checks Block and Match numbers follow config; visual screens 76 → 84 (Match and Block boards).
+- Not committed: left for the user to review and commit.
+
+## 2026-12-02 — Guide: Rewards by difficulty
+- The Coins topic in How GridJoy works now opens with **Rewards by difficulty**, so players can compare levels in one place:
+  - Difficulty | base coins | XP | League points multiplier, for all six levels.
+  - A note on Perfect (×1.25 XP, e.g. Master +125; ×1.2 League points), and that Killer pays the same as Classic.
+  - Difficulty | par time | hint prices (Technique / Answer, with the Beginner/Easy half price).
+- All values come from `LV`, `ECON` and `Rules.hintPrice`. The old "Base / Par time" table in that topic is replaced, since it repeated the new one.
+- Files: src/scripts/screens/guide.js.
+- Rules/numbers: none.
+- Tests: guide tests pass (clean text, fits iPhone SE and iPad, follows changed config values).
+- Not committed: left for the user to review and commit.
+
+## 2026-12-02 — Mini-game headers stay fixed
+- The Sudoku Rush and Number Merge lobbies scrolled their title bar away with the content. They now use the shared app bar every tab uses: sticky at the top, frosted, with the hairline once you scroll. The bar shows a back button, the game name, "Mini-game · unlocks at Level N" and How to play. The hero card no longer repeats the name.
+- Checked every scrolling screen on iPhone SE and iPad: all 7 tabs, Settings and both lobbies keep their header fixed. The Rush and Merge play screens don't scroll, and all sheets already pin their header.
+- AGENTS.md §5.4: new rule that every tab and full-screen page starts its scroll area with the shared `appbar()`.
+- Files: src/scripts/screens/rush.js, screens/merge.js, styles/screens/rush.css, styles/screens/merge.css; tests/test_layout.py; AGENTS.md §5.4.
+- Tests: layout · app bar stays put when scrolling now also checks both lobbies on iPhone SE and iPhone 15. Visual baseline updated for the Rush lobby (rush screens).
+- Not committed: left for the user to review and commit.
+
+## 2026-12-02 — Guide: What lowers your rewards
+- New guide topic, right after Coins, built from `ECON` and `Rules`:
+  - **Perfect solves**, defined exactly as in the code (`Rules.isPerfect`): no mistakes, no Technique or Answer hints (free ones count too), no restart, not Relax. Perfect gives ×1.25 XP and ×1.2 League points. Nudges and the checks keep it.
+  - **The same Medium puzzle played 6 ways** (clean, 1 mistake, 1 hint, both, 3 mistakes + an Answer hint, auto-notes), with the coins and XP `Rules` gives each.
+  - **What each one changes**, for coins and for XP and League points: mistakes, Technique and Answer hints, auto-notes, slow solves, restart, Relax mode, the daily cap on easy puzzles, and what changes nothing (nudge and checks). Shown as a list so it reads well on iPhone SE.
+- Fixed wording: the XP table, the League topic and the Inspector (Live note, Score table) said Perfect means "no paid hints". In the code a free Technique or Answer hint also ends it; the text now says "no Technique or Answer hints".
+- Files: src/scripts/screens/guide.js, src/styles/screens/guide.css, tools/inspector.js.
+- Rules/numbers: none.
+- Tests: guide topics list includes the new topic (clean text, fits, navigation).
+- PRD: n/a.
+- Not committed: left for the user to review and commit.
+
+## 2026-12-02 — Settings: How GridJoy works (player guide)
+- New in Settings → About GridJoy: **How GridJoy works**, a player guide with 7 topics:
+  - Coins: earning, the multipliers, an example, spending.
+  - XP and levels: sources, the level curve, unlocks.
+  - League points: groups, promotion, score events, Rush points.
+  - Hints: the three steps, prices, free sources, effect on rewards.
+  - Daily challenge and streaks: weekday difficulty, freezes, trophy.
+  - Killer Sudoku and mini-games: what each pays.
+  - Fair play: what earns nothing, and why.
+  
+  Each topic is a sheet with a pinned header, short text, small tables and a tip, with Next and back to all topics. The section also links to the Technique Academy.
+- Every number is generated from `ECON`, `LV`, `TIERS`, `LOGIN`, `UNLOCKS`, `MINI` and `Rules`, so the guide always matches the game.
+- Duel XP (+30 / +10) and the duel time penalty (30 s per mistake or hint) were typed in the code. They are now `ECON.duel.xpWin`, `xpLoss` and `penaltySeconds`, used by the game, the challenge sheet, the Inspector and the guide.
+- Instructions: AGENTS.md has a new non-negotiable rule **R13** ("the player guide must match the game"), a change-impact row for any game mechanic, a Definition of Done item and a docs-to-update row; CLAUDE.md has a matching reminder. Whenever a mechanic is added, changed or removed, the matching guide topic is updated in the same change.
+- Files: src/scripts/screens/guide.js (new), src/styles/screens/guide.css (new), screens/settings.js, core/config.js (`ECON.duel`; two misplaced comments tidied), game/outcome.js, screens/leagues.js, tools/inspector.js, manifest, .gitignore; AGENTS.md §2, §5.2, §6, §9, §14.2, §15, §16; CLAUDE.md.
+- Rules/numbers: `ECON.duel` gains xpWin 30, xpLoss 10, penaltySeconds 30 (same values as before).
+- Tests: new test_guide.py (opens from Settings, all topics clean and fitting on iPhone SE and iPad, pinned header, navigation; config-follow: changed config values appear in the guide). No visual change: the About GridJoy section is below the area the Settings screenshots capture. 60 of 60 pass.
+- PRD: n/a.
+- Not committed: left for the user to review and commit.
+
 ## 2026-12-02 — Number Merge (mini-game 2)
 - New mini-game, Number Merge (PRD mini-game 2, unlocks at Level 6 or early for 1,000 coins).
   - Swipe (or use the arrow keys) to slide every tile; two equal tiles merge into their sum.

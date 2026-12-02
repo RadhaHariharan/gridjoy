@@ -18,6 +18,17 @@ async def test_app_bar_stays_put_when_scrolling(b):
         await show(pg, tab); name = tab.split(':')[0]
         top = await pg.evaluate(f"(()=>{{const s=document.getElementById('tab-{name}');s.scrollTop=99999;return Math.round(s.querySelector('.appbar').getBoundingClientRect().top-s.getBoundingClientRect().top)}})()")
         expect(top == 0, f"{tab}: app bar moved {top}px when scrolled")
+    # full-screen pages outside the tabs: the mini-game lobbies use the same sticky app bar
+    for w, h in ((375, 667), (393, 852)):
+        pg2, errors = await page(b, w, h, "loadDemo(); S.rush={...S.rush,intro:true,tutorial:true}; S.merge={...S.merge,intro:true,tutorial:true}; S.unlockedEarly.rush=true; S.unlockedEarly.merge=true; save()")
+        for name, js in (('Rush lobby', 'openRush()'), ('Merge lobby', 'openMerge()')):
+            await pg2.evaluate(js); await pg2.wait_for_timeout(200)
+            r = await pg2.evaluate("""(async()=>{ const s=document.querySelector('#app > .screen.active .scroll'), hd=s && s.querySelector('.appbar'); if(!hd) return {header:false};
+              s.scrollTop=0; await new Promise(r=>setTimeout(r,50)); const t0=hd.getBoundingClientRect().top; s.scrollTop=99999; await new Promise(r=>setTimeout(r,100));
+              return {header:true, scrolls:s.scrollTop>0, moved:Math.round(t0-hd.getBoundingClientRect().top)} })()""")
+            expect(r.get('header') and r['scrolls'] and r['moved'] == 0, f"{w}x{h} {name}: header must stay fixed {r}")
+        expect(not errors, errors)
+        await pg2.context.close()
 
 async def test_new_player_screens(b):
     pg, errors = await page(b, 375, 667, "S=freshState(); S.onboarded=true; save()")

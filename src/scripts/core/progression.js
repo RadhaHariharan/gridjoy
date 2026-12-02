@@ -19,6 +19,28 @@ function ensureWeek() {
   const wk = dayKey(mondayOf(new Date())) + (S.weekBump ? '+' + S.weekBump : '');
   if (S.weekKey !== wk) { if (S.weekKey && typeof settleWeek === 'function') settleWeek(S.weekKey); S.weekKey = wk; S.weekScore = 0; S.leagueBase = S.demo ? 6200 : 0; save(); }
 }
+// Mini-games share one daily League budget (ECON.miniLeague.dailyCap). Each result's points are first capped by its own
+// game (Rules.*); this adds what still fits today to the week's points. Returns { given, asked, left } for the results sheet.
+function awardMiniLeague(points) {
+  ensureWeek(); const today = dayKey(), cap = ECON.miniLeague.dailyCap;
+  if (!S.miniLeague || S.miniLeague.day !== today) S.miniLeague = { day: today, used: 0 };
+  const given = Math.max(0, Math.min(points, cap - S.miniLeague.used));
+  S.miniLeague.used += given; S.weekScore += given;
+  return { given, asked: points, left: cap - S.miniLeague.used };
+}
+const miniLeagueLeft = () => ECON.miniLeague.dailyCap - (S.miniLeague && S.miniLeague.day === dayKey() ? S.miniLeague.used : 0);
+// the results-sheet line for it
+const miniLeagueLine = a => `<div class="l"><span>League points${a.asked > a.given ? ` · today's mini-game limit (${nf(ECON.miniLeague.dailyCap)}) reached` : ` · ${nf(a.left)} more from mini-games today`}</span><span class="num">+${nf(a.given)}</span></div>`;
+// League points per mini-game, for the Inspector and the guide (each capped per result, then the shared daily budget)
+function miniLeagueRows() {
+  const E = ECON, rows = [['Sudoku Rush', `${E.rush.league[4]} per 4×4, ${E.rush.league[6]} per 6×6 · up to ${nf(E.rush.league.perRun)} a run`],
+    ['Number Merge', `${Rules.mergeLeague(0)}–${Rules.mergeLeague(E.merge.targets.length - 1)} a level cleared · Endless up to ${nf(E.merge.league.endlessCap)}`]];
+  if (E.block) rows.push(['Block Sudoku', `1 per ${E.block.league.per} points · up to ${nf(E.block.league.cap)} a game`]);
+  if (E.match) rows.push(['Number Match', `${Rules.matchLeague(0)}–${Rules.matchLeague(E.match.levels.length - 1)} a level cleared · Endless up to ${nf(E.match.league.endlessCap)}`]);
+  for (const id of ['nono', 'coin', 'kakuro', 'path', 'tap', 'sum']) if (E[id]) rows.push([MINI.find(g => g.id === id).name, `${Rules.miniLeague(id, 0)}–${Rules.miniLeague(id, E[id].levels.length - 1)} a level cleared · Endless 1 per ${E[id].league.endlessPer} points, up to ${nf(E[id].league.endlessCap)}`]);
+  rows.push(['All mini-games together', `at most ${nf(E.miniLeague.dailyCap)} a day`]);
+  return rows;
+}
 // Premium: ECON.freeze.premiumPerWeek free streak freeze each week (PRD), added when the player has room for it.
 function premiumWeeklyFreeze() {
   const wk = dayKey(mondayOf(new Date()));

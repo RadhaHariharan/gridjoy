@@ -33,6 +33,11 @@ function renderSettings() {
       ${tg('icloud', 'iCloud sync', 'Prototype saves on this device only')}${ac('gc', 'Game Center', 'Not connected')}${ac('premium', 'GridJoy Premium', S.premium ? 'Active' : 'View plans')}${ac('restore', 'Restore purchases')}
       ${ac('demo', 'Load sample profile', '', 'Fills Level 12, stats and a 7-day streak to explore')}${ac('onboard', 'Show welcome again')}${ac('reset', 'Reset statistics', '', "Can't be undone", true)}
     </div>
+    <div class="sec-title">About GridJoy</div><div class="list">
+      <button class="li" data-act="guide-open"><span class="gd-ic">${ic('info', 'sm')}</span><div style="flex:1"><div class="t">How GridJoy works</div><div class="s">Coins, XP, League points, hints, streaks and mini-games</div></div><span class="v">${ic('chev', 'xs')}</span></button>
+      <button class="li" data-act="calc-open"><span class="gd-ic">${ic('target', 'sm')}</span><div style="flex:1"><div class="t">Rewards calculator</div><div class="s">See the coins, XP and League points for any result</div></div><span class="v">${ic('chev', 'xs')}</span></button>
+      <button class="li" data-act="academy-open"><span class="gd-ic">${ic('book', 'sm')}</span><div style="flex:1"><div class="t">Technique Academy</div><div class="s">Lessons and practice for every solving technique</div></div><span class="v">${ic('chev', 'xs')}</span></button>
+    </div>
     <p class="muted" style="text-align:center;font-size:12.5px;margin:22px 0 0">GridJoy interactive prototype · progress is stored in this browser</p>
   </div>`;
 }

@@ -1,0 +1,17 @@
+/* Hidden Sum: hero art, the board (numbers, picked cells, found groups in their own colour joined into one shape), a refused group. */
+.sm-art{display:grid;grid-template-columns:repeat(3,34px);gap:3px}
+.sm-art i{aspect-ratio:1;border-radius:7px;display:grid;place-items:center;font:800 15px var(--font-num);font-style:normal;color:#fff;background:hsl(var(--h) 60% 75% / .35)}
+.sm-board{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));gap:4px;width:min(100%, 420px, calc(100dvh - 340px));min-width:min(100%, 250px);aspect-ratio:1;padding:6px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow-sm);touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
+.sm-c{position:relative;display:grid;place-items:center;border-radius:10px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);font:750 clamp(16px, 5vw, 24px) var(--font-num);color:var(--ink);cursor:pointer}
+.sm-c.sel{background:color-mix(in srgb, var(--mk) 22%, var(--surface));box-shadow:inset 0 0 0 2.5px var(--mk)}
+.sm-c.in{background:hsl(var(--h) 70% 50% / .22);box-shadow:none;color:var(--ink-2);cursor:default}
+/* a found group reads as one shape: cells of the same group bridge the gap between them */
+.sm-c.in.jr::after,.sm-c.in.jb::before{content:'';position:absolute;background:hsl(var(--h) 70% 50% / .22)}
+.sm-c.in.jr::after{top:0;bottom:0;right:-4px;width:4px}
+.sm-c.in.jb::before{left:0;right:0;bottom:-4px;height:4px}
+.sm-c.in.jr{border-top-right-radius:0;border-bottom-right-radius:0}
+.sm-c.in.jl{border-top-left-radius:0;border-bottom-left-radius:0}
+.sm-c.in.jb{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.sm-c.in.jt{border-top-left-radius:0;border-top-right-radius:0}
+.sm-c.no{animation:rs-shake .3s;box-shadow:inset 0 0 0 2px var(--error)}
+.sm-c:focus-visible{outline:2px solid var(--accent);outline-offset:1px}

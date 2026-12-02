@@ -1,0 +1,34 @@
+/* Block Sudoku: hero art, level chip, the 9×9 board (box shading, placed cells, drop preview, clear flash), the tray of 3 pieces, the dragged piece. */
+#block{--block:#6A3FD1}
+.bk-hero-art{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;width:168px;padding:10px;margin-bottom:16px;border-radius:24px;background:var(--block);box-shadow:0 12px 30px color-mix(in srgb, var(--block) 35%, transparent)}
+.bk-hero-art i{aspect-ratio:1;border-radius:3px;background:rgba(255,255,255,.16)}
+.bk-hero-art i.alt{background:rgba(255,255,255,.26)}
+.bk-hero-art i.on{background:#fff}
+.bk-chip{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:38px;padding:0 6px;border-radius:10px;font:800 13px var(--font-num);background:color-mix(in srgb, var(--block) 14%, transparent);color:var(--block);flex:none}
+.bk-badge.on>span{background:var(--block)}
+.bk-win{background:var(--block)}
+/* board */
+.bk-play .mg-hud{grid-template-columns:1fr 1fr 1fr}
+.bk-board{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;width:min(100%, 420px, calc(100dvh - 380px));min-width:min(100%, 280px);aspect-ratio:1;padding:6px;border-radius:16px;background:color-mix(in srgb, var(--ink) 14%, var(--surface-3));flex:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.bk-c{border-radius:4px;background:var(--surface);transition:background .1s;min-width:0;padding:0}
+.bk-c.alt{background:color-mix(in srgb, var(--block) 7%, var(--surface))}
+.bk-c.on{box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.bk-c.pv-ok{box-shadow:inset 0 0 0 40px color-mix(in srgb, var(--block) 45%, transparent)}
+.bk-c.pv-bad{box-shadow:inset 0 0 0 40px color-mix(in srgb, var(--error) 35%, transparent)}
+.bk-c.clear{animation:bk-clear .26s var(--ease) forwards}
+@keyframes bk-clear{40%{transform:scale(1.08);filter:brightness(1.4)}to{transform:scale(.4);opacity:0}}
+/* tray */
+.bk-tray{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%, 420px);margin-top:14px;flex:none}
+.bk-slot{position:relative;height:104px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);cursor:grab;touch-action:none;transition:opacity .12s,box-shadow .12s}
+.bk-slot.empty{background:transparent;cursor:default}
+.bk-slot.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+.bk-slot.nofit{opacity:.4}
+.bk-slot.lift{opacity:.25}
+.bk-piece{--s:15px;display:grid;grid-template-columns:repeat(var(--w),var(--s));grid-template-rows:repeat(var(--h),var(--s));gap:2px;pointer-events:none}
+.bk-piece i{border-radius:3px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.bk-rot{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;font-size:17px;font-weight:800;background:var(--accent);color:var(--accent-ink)}
+.bk-float{position:fixed;left:0;top:0;z-index:60;pointer-events:none;will-change:transform}
+.bk-float .bk-piece{--s:calc(var(--cell) - 2px);gap:2px;opacity:.92;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.bk-tools{display:flex;justify-content:center;width:min(100%, 420px);margin-top:10px;flex:none}
+.bk-tools .btn{min-height:44px;gap:6px}
+@media (min-width:768px){.bk-slot{height:120px}.bk-piece{--s:18px}}

@@ -82,12 +82,24 @@ function insDev() {
     <div class="dv-row">${devBtn('rank', `Jump to #${DV.rank}`, 'primary')}${devBtn('shield', S.shield === S.weekKey ? 'Remove shield' : 'Activate shield', 'ghost')}</div>
     <div class="dv-row">${devBtn('endweek', `${ic('refresh', 'xs')}End this week now`, 'primary wide')}</div>`; })() +
     insNote('End this week settles your current rank for real: the week reward is paid, you move league (with the first-time bonus if it applies), and the results screen opens. A new group then starts at 0 points.')) +
-  insCard('Sudoku Rush', `<div class="dv-kv"><span>Now</span><b>${rushOpen() ? 'unlocked' : 'locked'} · ${S.rush.runs} runs · best ${S.rush.best} · League runs today ${S.rush.leagueDay && S.rush.leagueDay.day === dayKey() ? S.rush.leagueDay.runs : 0}/${ECON.rush.league.runsPerDay}</b></div>
+  insCard('Sudoku Rush', `<div class="dv-kv"><span>Now</span><b>${rushOpen() ? 'unlocked' : 'locked'} · ${S.rush.runs} runs · best ${S.rush.best}</b></div>
     <div class="dv-row">${devBtn('rush:unlock', 'Unlock')}${devBtn('rush:first', 'First time (how to play + tutorial)')}${devBtn('rush:reset', 'Reset stats', 'ghost')}${RUSH && RUSH.phase === 'play' ? devBtn('rush:end', '5 s left', 'primary') : ''}</div>` +
     insNote(`A run is ${ECON.rush.seconds} s; a wrong number costs ${ECON.rush.wrongPenalty} s; the +${ECON.rush.boostSeconds} s boost is offered once when time runs out.`)) +
   insCard('Number Merge', `<div class="dv-kv"><span>Now</span><b>${mergeOpen() ? 'unlocked' : 'locked'} · ${S.merge.unlocked} of ${ECON.merge.targets.length} levels · best tile ${S.merge.bestTile || '–'}</b></div>
     <div class="dv-row">${devBtn('merge:unlock', 'Unlock')}${devBtn('merge:first', 'First time (how to play + tutorial)')}${devBtn('merge:levels', 'Clear all levels')}${devBtn('merge:reset', 'Reset', 'ghost')}${MG && !MG.tutorial && !MG.over ? devBtn('merge:stuck', 'Out of moves now', 'primary') + devBtn('merge:near', 'One merge from target', 'primary') : ''}</div>` +
     insNote(`Out of moves: undo the last ${ECON.merge.undo.moves} moves for an ad or ${ECON.miniGames.boostCoins} coins, up to ${ECON.merge.undo.perGame} times a game.`)) +
+  insCard('Number Match', `<div class="dv-kv"><span>Now</span><b>${matchOpen() ? 'unlocked' : 'locked'} · ${S.match.unlocked} of ${ECON.match.levels.length} levels · best ${nf(S.match.bestScore)}</b></div>
+    <div class="dv-row">${devBtn('match:unlock', 'Unlock')}${devBtn('match:first', 'First time (how to play + tutorial)')}${devBtn('match:levels', 'Clear all levels')}${devBtn('match:reset', 'Reset', 'ghost')}${MT && !MT.tutorial && !MT.over ? devBtn('match:stuck', 'Out of pairs and adds', 'primary') + devBtn('match:near', 'One pair from clear', 'primary') : ''}</div>` +
+    insNote(`Out of adds and pairs: an Extra row for an ad or ${ECON.miniGames.boostCoins} coins, up to ${ECON.match.extra.perGame} a game.`)) +
+  insCard('Block Sudoku', `<div class="dv-kv"><span>Now</span><b>${blockOpen() ? 'unlocked' : 'locked'} · ${S.block.unlocked} of ${ECON.block.targets.length} levels · best ${nf(S.block.bestScore)}</b></div>
+    <div class="dv-row">${devBtn('block:unlock', 'Unlock')}${devBtn('block:first', 'First time (how to play + tutorial)')}${devBtn('block:levels', 'Clear all levels')}${devBtn('block:reset', 'Reset', 'ghost')}${BK && !BK.tutorial && !BK.over ? devBtn('block:stuck', 'No piece fits', 'primary') + devBtn('block:near', 'One piece from target', 'primary') : ''}</div>` +
+    insNote(`No piece fits: rotate the pieces or swap for 3 new ones, for an ad or ${ECON.miniGames.boostCoins} coins, up to ${ECON.block.rescue.perGame} a game.`)) +
+  MK_IDS.map(id => { const M = S[id], E2 = ECON[id], D = MK_GAMES[id], live = MK && MK.id === id && !MK.tutorial && !MK.over, k = (a, l, c) => devBtn(`kit:${id}.${a}`, l, c);
+    return insCard(MINI.find(g => g.id === id).name, `<div class="dv-kv"><span>Now</span><b>${mkUnlocked(id) ? 'unlocked' : 'locked'} · ${Math.min(M.unlocked, E2.levels.length)} of ${E2.levels.length} levels · ${M.games} games · Endless best ${nf(M.endlessBest)}</b></div>
+    <div class="dv-row">${k('unlock', 'Unlock')}${k('first', 'First time (how to play + tutorial)')}${k('levels', 'Clear all levels')}${k('reset', 'Reset', 'ghost')}${live ? k('win', MK.level === MK_ENDLESS ? `Finish this ${D.unit}` : 'Win this level', 'primary') + (D.lose ? k('lose', D.hookOnLoss ? 'Lose now (rescue offer)' : 'Lose now', 'primary') : '') : ''}</div>` +
+    insNote(`${D.hookName}: an ad or ${ECON.miniGames.boostCoins} coins, up to ${E2.hook.perGame} a game. ${E2.lives ? `${E2.lives} lives a game.` : 'No lives.'} Start a game to see Win and Lose.`)); }).join('') +
+  insCard('Mini-game League points', `<div class="dv-kv"><span>Today</span><b>${nf(ECON.miniLeague.dailyCap - miniLeagueLeft())} of ${nf(ECON.miniLeague.dailyCap)} used</b></div><div class="dv-row">${devBtn('minileague:reset', 'Reset today')}${devBtn('minileague:almost', 'Leave 100')}</div>` +
+    insNote('All mini-games share this daily League budget; each result is capped by its own game first.')) +
   insCard('Fresh puzzles', `<div class="dv-kv"><span>Ready now</span><b>${LV.map((l, i) => `${l.name.slice(0, 3)} ${(S.pool[i] || []).length}`).join(' · ')}</b></div>
     <div class="dv-kv"><span>Background worker</span><b>${poolBusy ? 'making a puzzle…' : 'idle'}</b></div>
     <div class="dv-row">${devBtn('pool:empty', 'Empty (shows the loader next game)')}${devBtn('pool:fill', 'Fill now')}${devBtn('pool:loader', 'Preview the loader', 'ghost')}</div>` +
@@ -120,6 +132,48 @@ function devStreak(n) {
 }
 const devHintBase = () => { S.devLearner = false; S.premium = false; S.freeHintUsed = true; S.hintDay = dayKey(); S.hintTokens = 0; adHintsLeft(); S.adHints.used = 0; };
 const DEV_ACTIONS = {
+  block: v => {
+    if (v === 'unlock') S.unlockedEarly.block = true;
+    if (v === 'first') S.block = { ...S.block, intro: false, tutorial: false };
+    if (v === 'levels') S.block = { ...S.block, intro: true, tutorial: true, unlocked: ECON.block.targets.length };
+    if (v === 'reset') S.block = { intro: S.block.intro, tutorial: S.block.tutorial, games: 0, cleared: 0, unlocked: 0, bestScore: 0, comboBest: 0, clean: false, game: null, endlessBest: 0, endlessGames: 0 };
+    if ((v === 'stuck' || v === 'near') && BK && !BK.over) {
+      if (v === 'stuck') { // a checkerboard of holes: only single cells would fit, and the tray has none
+        BK.b = BK.b.map((_, i) => (Math.floor(i / 9) + i % 9) % 2 ? 3 : 0); BK.b[0] = 3;
+        BK.tray = [{ cells: [[0, 0], [0, 1]], colour: 1 }, { cells: [[0, 0], [1, 0]], colour: 2 }, { cells: [[0, 0], [0, 1], [1, 0], [1, 1]], colour: 4 }];
+      } else { // one bar from the target: a row with a 3-cell gap and a 3-cell bar in the tray
+        BK.b = new Array(81).fill(0); for (let c = 0; c < 9; c++) if (c < 3 || c > 5) BK.b[72 + c] = 2;
+        BK.tray = [{ cells: [[0, 0], [0, 1], [0, 2]], colour: 1 }, null, null];
+        if (BK.level >= 0) BK.score = Math.max(BK.score, ECON.block.targets[BK.level] - 20);
+      }
+      BK.sel = -1; renderBlockPlay(); bkSave();
+      devRefresh(v === 'near' ? 'Place the bar in the bottom gap to reach the target' : 'No piece fits: the rescue offer opens'); if (v === 'stuck') setTimeout(bkStuck, 300); return;
+    }
+    devRefresh({ unlock: 'Block Sudoku unlocked', first: 'Next visit shows how to play and the tutorial', levels: 'All Block levels cleared', reset: 'Block progress reset' }[v]);
+  },
+  match: v => {
+    if (v === 'unlock') S.unlockedEarly.match = true;
+    if (v === 'first') S.match = { ...S.match, intro: false, tutorial: false };
+    if (v === 'levels') S.match = { ...S.match, intro: true, tutorial: true, unlocked: ECON.match.levels.length };
+    if (v === 'reset') S.match = { intro: S.match.intro, tutorial: S.match.tutorial, games: 0, cleared: 0, unlocked: 0, bestScore: 0, rowsBest: 0, clean: false, game: null, endlessBest: 0, endlessGames: 0 };
+    if ((v === 'stuck' || v === 'near') && MT && !MT.over) {
+      MT.b = v === 'near' ? [3, 7, 0, 0, 0, 0, 0, 0, 0] : [1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 4, 3, 4, 3, 4, 3, 4, 3]; // nothing equal or adding to 10 is connected
+      MT.adds = v === 'stuck' ? 0 : MT.adds; MT.sel = -1; renderMatchPlay(); mtSave();
+      devRefresh(v === 'near' ? 'Tap 3 then 7 to clear the board' : 'Out of pairs and adds: tap a number to see the Extra row offer'); if (v === 'stuck') setTimeout(mtStuck, 300); return;
+    }
+    devRefresh({ unlock: 'Number Match unlocked', first: 'Next visit shows how to play and the tutorial', levels: 'All Match levels cleared', reset: 'Match progress reset' }[v]);
+  },
+  kit: v => { // kit mini-games: kit:<id>.<action>
+    const [id, a] = v.split('.'), D = MK_GAMES[id], f = freshState()[id];
+    if (a === 'unlock') S.unlockedEarly[id] = true;
+    if (a === 'first') S[id] = { ...S[id], intro: false, tutorial: false };
+    if (a === 'levels') S[id] = { ...S[id], intro: true, tutorial: true, unlocked: ECON[id].levels.length };
+    if (a === 'reset') { S[id] = { ...f, intro: S[id].intro, tutorial: S[id].tutorial }; if (MK && MK.id === id) { mkStopClock(); MK = null; } }
+    if ((a === 'win' || a === 'lose') && MK && MK.id === id && !MK.over) { (a === 'win' ? D.solve : D.lose)(MK); save(); renderInspector(true); return; }
+    if ($('#' + id).classList.contains('active') && !MK) mkLobby(id);
+    devRefresh({ unlock: `${MINI.find(g => g.id === id).name} unlocked`, first: 'Next visit shows how to play and the tutorial', levels: 'All levels cleared: Endless is open', reset: 'Progress reset' }[a]);
+  },
+  minileague: v => { S.miniLeague = { day: dayKey(), used: v === 'almost' ? ECON.miniLeague.dailyCap - 100 : 0 }; devRefresh(v === 'almost' ? '100 mini-game League points left today' : 'Mini-game League points reset for today'); },
   merge: v => {
     if (v === 'unlock') S.unlockedEarly.merge = true;
     if (v === 'first') S.merge = { ...S.merge, intro: false, tutorial: false };
@@ -137,7 +191,7 @@ const DEV_ACTIONS = {
   rush: v => {
     if (v === 'unlock') S.unlockedEarly.rush = true;
     if (v === 'first') S.rush = { ...S.rush, intro: false, tutorial: false };
-    if (v === 'reset') S.rush = { intro: S.rush.intro, tutorial: S.rush.tutorial, runs: 0, best: 0, puzzles: 0, bestPuzzles: 0, flawless: false, leagueDay: null };
+    if (v === 'reset') S.rush = { intro: S.rush.intro, tutorial: S.rush.tutorial, runs: 0, best: 0, puzzles: 0, bestPuzzles: 0, flawless: false };
     if (v === 'end' && RUSH && RUSH.phase === 'play') { RUSH.left = 5000; rushHud(); }
     devRefresh({ unlock: 'Sudoku Rush unlocked', first: 'Next Rush shows how to play and the tutorial', reset: 'Rush stats reset', end: '5 seconds left in this run' }[v]);
   },

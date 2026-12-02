@@ -64,7 +64,7 @@ function finishGame() {
   let duelRes = null;
   if (G.duelId) {
     const du = S.duels.find(d => d.id === G.duelId);
-    if (du) { const mine = t + 30 * (G.mistakes + G.hintsL2 + G.hintsL3), theirs = du.oppTime + 30 * du.oppPen; du.myTime = t; du.myPen = G.mistakes + G.hintsL2 + G.hintsL3; du.status = mine <= theirs ? 'won' : 'lost'; duelRes = du; S.xp += du.status === 'won' ? 30 : 10; }
+    if (du) { const P = ECON.duel.penaltySeconds, mine = t + P * (G.mistakes + G.hintsL2 + G.hintsL3), theirs = du.oppTime + P * du.oppPen; du.myTime = t; du.myPen = G.mistakes + G.hintsL2 + G.hintsL3; du.status = mine <= theirs ? 'won' : 'lost'; duelRes = du; S.xp += du.status === 'won' ? ECON.duel.xpWin : ECON.duel.xpLoss; }
   }
   const result = { L, t, coins, lines, xp, xpLines, score, perfect, pb, lvlCoins, before, after, replay, daily: G.daily, mistakes: G.mistakes, hints: G.hintsL2 + G.hintsL3, duelRes, best: s.best, level: G.level, variant: G.variant, academy, newFrames, needed, simple: S.completed <= ECON.intro.simpleWins };
   if (after > before && UNLOCKS.some(u => u[0] > before && u[0] <= after)) S.pendingUnlock = { from: before, to: after };

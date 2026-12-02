@@ -9,7 +9,7 @@ a{color:var(--accent)}
 svg.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 svg.i.sm{width:18px;height:18px}
 svg.i.xs{width:15px;height:15px}
-#app{--safe-top:max(env(safe-area-inset-top), var(--sim-top, 0px));--safe-bottom:max(env(safe-area-inset-bottom), var(--sim-bottom, 0px));position:absolute;inset:0;container-type:size;container-name:app;background:var(--bg);color:var(--ink);overflow:hidden}
+#app{--safe-top:max(env(safe-area-inset-top), var(--sim-top, 0px));--safe-bottom:max(env(safe-area-inset-bottom), var(--sim-bottom, 0px));position:absolute;inset:0;container-type:size;container-name:app;background:var(--bg);color:var(--ink);overflow:hidden;overflow:clip} /* clip: hidden still lets focus or scrollIntoView shift the whole app (the closed sheet sits below it) */
 @keyframes fadeIn{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
 .h-page{font-family:var(--font-display);font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:0}
 .h-sec{font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:-.01em;margin:0}

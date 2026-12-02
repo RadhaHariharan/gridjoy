@@ -1,9 +1,8 @@
 /* Number Merge: lobby (hero, levels, continue) and the board (cells, sliding tiles, merge and spawn animations, tools). */
 #merge{--merge:#B45A00}
-#merge .scroll{flex:1;overflow-y:auto;min-height:0}
 .mg-chip{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 6px;border-radius:10px;font:800 15px/1 var(--font-num);flex:none}
 .mg-chip.empty{background:rgba(255,255,255,.18)}
-.mg-hero-art{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:124px;height:124px;padding:8px;border-radius:28px;background:var(--merge);box-shadow:0 12px 30px color-mix(in srgb, var(--merge) 35%, transparent)}
+.mg-hero-art{margin-bottom:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:124px;height:124px;padding:8px;border-radius:28px;background:var(--merge);box-shadow:0 12px 30px color-mix(in srgb, var(--merge) 35%, transparent)}
 .mg-hero-art .mg-chip{min-width:0;width:100%;height:100%;border-radius:6px;font-size:10px;padding:0}
 .mg-continue{display:flex;align-items:center;gap:12px;width:100%;max-width:400px;padding:12px 14px;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);text-align:left}
 .mg-continue>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -36,6 +35,9 @@
 .mg-board.bump{animation:rs-shake .25s}
 .mg-tools{display:grid;grid-template-columns:2fr 1fr;gap:8px;width:min(100%, 420px);margin-top:14px}
 .mg-tools .btn{min-height:48px;gap:6px}
+.mg-hud .rs-sc.nb{box-shadow:inset 0 0 0 1.5px var(--success)}
+.mg-hud .rs-sc.nb>span{font-size:0}
+.mg-hud .rs-sc.nb>span::after{content:'New best';font-size:11.5px;color:var(--success);font-weight:700} /* the Score label reads "New best" while this game beats the saved best */
 .mg-left{margin-left:4px;font-size:11.5px;font-weight:600;color:var(--ink-3)}
 .mg-help{margin:10px 0 0;font-size:12.5px;color:var(--ink-3)}
 .mg-win-tile .mg-chip{width:64px;height:64px;font-size:20px;border-radius:16px}

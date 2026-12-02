@@ -11,11 +11,10 @@ const rushSay = t => { const l = $('#rs-live'); if (l) l.textContent = t; };
 function renderRushLobby() {
   const R = S.rush, avg = R.runs ? (R.puzzles / R.runs).toFixed(1) : '–', E = ECON.rush;
   const badges = BADGES.filter(b => b.id.startsWith('rush'));
-  $('#rush').innerHTML = `<div class="scroll"><div class="rs-lobby">
-    <header class="rs-bar"><button class="icon-btn" data-act="rush-back" aria-label="Back to Games">${ic('back')}</button><b>Sudoku Rush</b><button class="icon-btn" data-act="rush-how" aria-label="How to play">${ic('info')}</button></header>
+  // the shared app bar: sticky at the top of the scroll, like every tab (navigation.js adds the hairline on scroll)
+  $('#rush').innerHTML = `<div class="scroll">${appbar({ title: 'Sudoku Rush', sub: `Mini-game · unlocks at Level ${MINI.find(x => x.id === 'rush').lvl}`, left: `<button class="icon-btn ab-back" data-act="rush-back" aria-label="Back to Games">${ic('back')}</button>`, right: `<button class="icon-btn filled" data-act="rush-how" aria-label="How to play">${ic('info')}</button>` })}<div class="rs-lobby">
     <section class="rs-hero">
       <div class="rs-hero-art" aria-hidden="true">${[1, 0, 3, 0, 0, 4, 0, 2, 2, 0, 4, 0, 0, 1, 0, 3].map(v => `<i>${v || ''}</i>`).join('')}</div>
-      <h1>Sudoku Rush</h1>
       <p>Solve as many small Sudokus as you can in ${E.seconds % 60 ? `${E.seconds} seconds` : `${E.seconds / 60} minutes`}. 4×4 first, then 6×6.</p>
       <button class="btn primary big rs-play" data-act="rush-start">${ic('bolt', 'sm')}Start a run</button>
     </section>
@@ -26,7 +25,7 @@ function renderRushLobby() {
       <div class="rs-badges">${badges.map(b => { const ok = b.ok(); return `<button class="rs-badge ${ok ? 'on' : ''}" data-act="badge" data-id="${b.id}" aria-label="${b.n}, ${ok ? 'earned' : 'not earned yet'}"><span>${ic(ok ? b.i : 'lock', 'sm')}</span><b>${b.n}</b><em>${b.d}</em></button>`; }).join('')}</div>
     </section>
     <section class="card pad20 rs-rules"><h2 class="h-sec" style="margin-bottom:8px">Scoring</h2>
-      <div class="rs-rule"><span>4×4 solved</span><b>+${E.points[4]} pts</b></div><div class="rs-rule"><span>6×6 solved</span><b>+${E.points[6]} pts</b></div><div class="rs-rule"><span>Wrong number</span><b>−${E.wrongPenalty} s</b></div><div class="rs-rule"><span>Rewards</span><b>coins and ${E.xp.base}–${E.xp.max} XP</b></div><div class="rs-rule"><span>League points</span><b>${E.league[4]} per 4×4, ${E.league[6]} per 6×6 · up to ${E.league.perRun} a run, ${E.league.runsPerDay} runs a day</b></div>
+      <div class="rs-rule"><span>4×4 solved</span><b>+${E.points[4]} pts</b></div><div class="rs-rule"><span>6×6 solved</span><b>+${E.points[6]} pts</b></div><div class="rs-rule"><span>Wrong number</span><b>−${E.wrongPenalty} s</b></div><div class="rs-rule"><span>Rewards</span><b>coins and ${E.xp.base}–${E.xp.max} XP</b></div><div class="rs-rule"><span>League points</span><b>${E.league[4]} per 4×4, ${E.league[6]} per 6×6 · up to ${E.league.perRun} a run</b></div>
     </section>
   </div></div>`;
 }
@@ -172,11 +171,7 @@ function rushFinish() {
   st.runs++; st.puzzles += solved; st.best = Math.max(st.best, rw.points); st.bestPuzzles = Math.max(st.bestPuzzles, solved);
   if (solved >= 5 && !R.mistakes) st.flawless = true;
   S.coins += rw.coins; S.xp += rw.xp;
-  // League points: capped per run, and only the first ECON.rush.league.runsPerDay runs each day count
-  ensureWeek(); const today = dayKey();
-  if (!st.leagueDay || st.leagueDay.day !== today) st.leagueDay = { day: today, runs: 0 };
-  const leagueCounts = st.leagueDay.runs < ECON.rush.league.runsPerDay && rw.league > 0, leaguePts = leagueCounts ? rw.league : 0;
-  if (leagueCounts) { st.leagueDay.runs++; S.weekScore += leaguePts; }
+  const lg = awardMiniLeague(rw.league); // capped per run, then the daily budget shared by all mini-games
   const after = levelInfo().level; let lvl = null;
   if (after > before) { lvl = grantLevels(before, after); if (UNLOCKS.some(u => u[0] > before && u[0] <= after)) S.pendingUnlock = { from: before, to: after }; }
   save();
@@ -187,7 +182,7 @@ function rushFinish() {
     <div class="ledger"><div class="l" style="color:var(--ink);font-weight:700"><span>Rewards</span><span><span style="color:var(--coin)">+${rw.coins} coins</span> · <span style="color:var(--xp)">+${rw.xp} XP</span></span></div>
       <div class="l"><span>Coins: ${ECON.rush.coins[4]} per 4×4, ${ECON.rush.coins[6]} per 6×6 (up to ${ECON.rush.coinCap})</span><span class="num">+${rw.coins}</span></div>
       <div class="l"><span>XP: ${ECON.rush.xp.base} + ${ECON.rush.xp.per} per puzzle (up to ${ECON.rush.xp.max})</span><span class="num">+${rw.xp}</span></div>
-      <div class="l"><span>${leagueCounts ? `League points (run ${st.leagueDay.runs} of ${ECON.rush.league.runsPerDay} today, up to ${ECON.rush.league.perRun})` : rw.league ? `League points: today's ${ECON.rush.league.runsPerDay} counted runs are used` : 'League points'}</span><span class="num">+${nf(leaguePts)}</span></div>
+      ${miniLeagueLine(lg)}
       ${lvl ? `<div class="l"><span>Level ${after} reached</span><span class="num">+${nf(lvl.coins)} coins</span></div>` : ''}</div>
     ${earned.length ? `<div class="rs-earned">${earned.map(b => `<span>${ic(b.i, 'xs')}${b.n}</span>`).join('')}</div>` : ''}
     <div class="row" style="gap:8px;margin-top:16px"><button class="btn ghost" style="flex:1" id="rr-lobby">Done</button><button class="btn primary" style="flex:2" id="rr-again">${ic('bolt', 'sm')}Play again</button></div>`, { onClose: () => renderRushLobby() });

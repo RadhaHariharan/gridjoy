@@ -1,4 +1,4 @@
-"""Visual regression: 76 screens compared pixel by pixel with tests/visual/baseline.
+"""Visual regression: 84 screens compared pixel by pixel with tests/visual/baseline.
 Run `python3 tests/run.py --update-baseline` after an intended design change to accept the new look."""
 import os
 from helpers import *
@@ -15,6 +15,8 @@ STATES = [
   ('killer', "newGame(2,{seed:4242,variant:'killer'});openGame()"),
   ('rush', "S.rush.intro=true;S.rush.tutorial=true;S.unlockedEarly.rush=true;openRush()"),
   ('merge', "S.merge.intro=true;S.merge.tutorial=true;S.unlockedEarly.merge=true;openMerge();startMerge(1,{seed:5})"),
+  ('match', "S.match.intro=true;S.match.tutorial=true;S.unlockedEarly.match=true;openMatch();startMatch(1,{seed:5})"),
+  ('block', "S.block.intro=true;S.block.tutorial=true;S.unlockedEarly.block=true;openBlock();startBlock(1,{seed:5})"),
   ('result', "showTab('home');S.leagueResult={wk:'2026-11-23',rank:2,n:30,pts:12000,from:3,to:4,outcome:'up',coins:300,bonus:500,seen:false};leagueResultSheet()"),
 ]
 NOISE = 8  # out of 255; the same machine can render a few edge pixels 1–2 shades apart between runs

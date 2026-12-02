@@ -26,6 +26,15 @@ function confirmSheet({ title, body, ok, cancel = 'Cancel', danger, onOk, icon }
   <div class="stack gap8"><button class="btn ${danger ? 'dark' : 'primary'} block" id="cf-ok">${ok}</button><button class="btn ghost block" data-act="close-sheet">${cancel}</button></div>`, { dialog: true });
   $('#cf-ok').onclick = () => { closeSheet(true); onOk(); };
 }
+// Mini-game Endless: ending a game by choice. Shows what the score pays now, then ends it (onOk).
+function endEndlessSheet(score, rw, league, minScore, onOk) {
+  const lg = Math.min(league, Math.max(0, miniLeagueLeft()));
+  confirmSheet({ title: 'End this Endless game?', icon: 'check', ok: 'End game', cancel: 'Keep playing', onOk,
+    body: score < minScore ? `Your score is ${nf(score)}. Endless pays from ${nf(minScore)} points, so ending now earns nothing.`
+      : `Your score is ${nf(score)}. You get +${rw.coins} coin${rw.coins === 1 ? '' : 's'}, +${rw.xp} XP${lg ? ` and +${nf(lg)} League points` : ''}.` });
+}
+// The rewards line of an Endless results sheet; explains a score below the minimum instead of showing +0.
+const endlessRewardLine = (rw, minScore) => `<div class="l" style="color:var(--ink);font-weight:700"><span>Rewards</span><span>${rw.coins || rw.xp ? `<span style="color:var(--coin)">+${rw.coins} coin${rw.coins === 1 ? '' : 's'}</span> · <span style="color:var(--xp)">+${rw.xp} XP</span>` : `from ${nf(minScore)} points`}</span></div>`;
 // Every coin spend goes through here: spends over ECON.confirmSpendOver ask first (PRD), smaller ones are one tap.
 function spendCoins(cost, what, onOk) {
   if (S.coins < cost) { toast(`Not enough coins: ${what} costs ${nf(cost)}`); return false; }

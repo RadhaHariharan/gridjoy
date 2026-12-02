@@ -16,11 +16,10 @@ const mgSave = () => { S.merge.game = MG && !MG.tutorial && !MG.over ? { st: MG.
 /* ---------- lobby ---------- */
 function renderMergeLobby() {
   const M = S.merge, E = ECON.merge, g = M.game, badges = BADGES.filter(b => b.id.startsWith('merge'));
-  $('#merge').innerHTML = `<div class="scroll"><div class="rs-lobby mg-lobby">
-    <header class="rs-bar"><button class="icon-btn" data-act="merge-back" aria-label="Back to Games">${ic('back')}</button><b>Number Merge</b><button class="icon-btn" data-act="merge-how" aria-label="How to play">${ic('info')}</button></header>
+  // the shared app bar: sticky at the top of the scroll, like every tab (navigation.js adds the hairline on scroll)
+  $('#merge').innerHTML = `<div class="scroll">${appbar({ title: 'Number Merge', sub: `Mini-game · unlocks at Level ${MINI.find(x => x.id === 'merge').lvl}`, left: `<button class="icon-btn ab-back" data-act="merge-back" aria-label="Back to Games">${ic('back')}</button>`, right: `<button class="icon-btn filled" data-act="merge-how" aria-label="How to play">${ic('info')}</button>` })}<div class="rs-lobby mg-lobby">
     <section class="rs-hero">
       <div class="mg-hero-art" aria-hidden="true">${[2, 4, 8, 16, 32, 64, 128, 0, 4, 0, 2, 256, 0, 2, 0, 8].map(v => v ? mgTile(v) : '<span class="mg-chip empty"></span>').join('')}</div>
-      <h1>Number Merge</h1>
       <p>Slide the tiles. Two equal numbers merge into their sum. Reach the target tile to clear a level.</p>
       ${g ? `<div class="mg-continue"><div><span class="ac-eyebrow">In progress</span><b>${g.level === MG_ENDLESS ? 'Endless · no target' : `Level ${g.level + 1} · reach ${E.targets[g.level]}`}</b><span>Score ${nf(g.st.score)} · best tile ${Merge.maxTile(g.st)}</span></div><button class="btn primary sm" data-act="merge-continue">Continue</button></div>` : ''}
     </section>
@@ -29,7 +28,7 @@ function renderMergeLobby() {
         return `<button class="mg-level ${done ? 'done' : open ? 'next' : 'locked'}" ${open ? `data-act="merge-level" data-l="${k}"` : 'aria-disabled="true"'} aria-label="Level ${k + 1}: reach ${t}, ${done ? 'cleared' : open ? 'ready' : 'locked'}">
           ${mgTile(t)}<span class="mg-level-txt"><b>Level ${k + 1}</b><span>Reach ${t} · ${done ? 'replay ' : ''}+${rw.coins} coin${rw.coins === 1 ? '' : 's'}, +${rw.xp} XP</span></span>${done ? `<span class="ac-pill done">${ic('check', 'xs')}Cleared</span>` : open ? `<span class="ac-pill lvl" style="--lvl:var(--accent)">Play</span>` : ic('lock', 'sm')}</button>`; }).join('')}
         <button class="mg-level endless ${mergeAllCleared() ? 'next' : 'locked'}" ${mergeAllCleared() ? 'data-act="merge-endless"' : 'aria-disabled="true"'} aria-label="Endless: ${mergeAllCleared() ? 'no target, beat your best' : 'clear all levels to unlock'}">
-          <span class="mg-chip mg-inf" aria-hidden="true">∞</span><span class="mg-level-txt"><b>Endless</b><span>${mergeAllCleared() ? `No target. Beat your best${M.endlessBest ? ` (${nf(M.endlessBest)})` : ''}` : `Clear all ${E.targets.length} levels to unlock`}</span></span>${mergeAllCleared() ? `<span class="ac-pill lvl" style="--lvl:var(--accent)">Play</span>` : ic('lock', 'sm')}</button></div>
+          <span class="mg-chip mg-inf" aria-hidden="true">∞</span><span class="mg-level-txt"><b>Endless</b><span>${mergeAllCleared() ? `No target. Play until you're stuck or tap End game${M.endlessBest ? ` · best ${nf(M.endlessBest)}` : ''}` : `Clear all ${E.targets.length} levels to unlock`}</span></span>${mergeAllCleared() ? `<span class="ac-pill lvl" style="--lvl:var(--accent)">Play</span>` : ic('lock', 'sm')}</button></div>
       <p class="mg-note">Full coins and XP the first time you clear a level; replays pay ${Math.round(E.replay.coinShare * 100)}% of the coins and ${E.replay.xp} XP.</p>
     </section>
     <section class="card pad20"><div class="between"><h2 class="h-sec">Your stats</h2><span class="muted" style="font-size:12.5px">${M.games} game${M.games === 1 ? '' : 's'}</span></div>
@@ -79,15 +78,15 @@ function renderMergePlay() {
   $('#merge').innerHTML = `<div class="rs-play-wrap mg-play">
     <header class="rs-bar"><button class="icon-btn" data-act="merge-leave" aria-label="${MG.tutorial ? 'Leave practice' : 'Save and go back'}">${ic('back')}</button><b>${MG.tutorial ? 'Practice board' : mgLevelName(MG.level)}</b><button class="icon-btn" data-act="merge-how" aria-label="How to play">${ic('info')}</button></header>
     ${MG.tutorial ? `<div class="rs-coach">${ic('bulb', 'sm')}<span>Swipe left to push the two 4s together, then keep merging until you make a ${E.tutorialTarget}. No score on this one.</span></div>`
-      : `<div class="rs-hud mg-hud"><div class="rs-sc"><span>Score</span><b id="mg-score" class="num">${nf(MG.st.score)}</b></div>${MG.level === MG_ENDLESS ? `<div class="rs-sc"><span>Best tile</span><b id="mg-top" class="num">${Merge.maxTile(MG.st)}</b></div><div class="rs-sc"><span>Your best</span><b class="num">${nf(Math.max(S.merge.endlessBest, MG.st.score))}</b></div>` : `<div class="rs-sc"><span>Best</span><b class="num">${nf(Math.max(S.merge.bestScore, MG.st.score))}</b></div><div class="rs-sc mg-goal"><span>Target</span>${mgTile(mgTarget(), MG.cleared ? 'won' : '')}</div>`}</div>`}
+      : `<div class="rs-hud mg-hud"><div class="rs-sc"><span>Score</span><b id="mg-score" class="num">${nf(MG.st.score)}</b></div>${MG.level === MG_ENDLESS ? `<div class="rs-sc"><span>Best tile</span><b id="mg-top" class="num">${Merge.maxTile(MG.st)}</b></div><div class="rs-sc"><span>Best</span><b class="num">${nf(S.merge.endlessBest)}</b></div>` : `<div class="rs-sc"><span>Best</span><b class="num">${nf(S.merge.bestScore)}</b></div><div class="rs-sc mg-goal"><span>Target</span>${mgTile(mgTarget(), MG.cleared ? 'won' : '')}</div>`}</div>`}
     <div class="mg-board" id="mg-board" style="--n:${n}" role="application" aria-label="Number Merge board. Swipe or use the arrow keys.">
       ${[...Array(n * n)].map(() => '<i class="mg-cell"></i>').join('')}<div class="mg-tiles" id="mg-tiles"></div>
     </div>
-    ${MG.tutorial ? '' : `<div class="mg-tools"><button class="btn ghost" data-act="merge-undo" ${!MG.history.length || undoLeft <= 0 ? 'disabled' : ''}>${ic('undo', 'sm')}Undo ${E.undo.moves} moves<span class="mg-left">${undoLeft} left</span></button><button class="btn ghost" data-act="merge-restart">${ic('refresh', 'sm')}Restart</button></div>`}
+    ${MG.tutorial ? '' : `<div class="mg-tools"><button class="btn ghost" data-act="merge-undo" ${!MG.history.length || undoLeft <= 0 ? 'disabled' : ''}>${ic('undo', 'sm')}Undo ${E.undo.moves} moves<span class="mg-left">${undoLeft} left</span></button>${MG.level === MG_ENDLESS ? `<button class="btn ghost" data-act="merge-end">${ic('check', 'sm')}End game</button>` : `<button class="btn ghost" data-act="merge-restart">${ic('refresh', 'sm')}Restart</button>`}</div>`}
     <p class="mg-help">Swipe on the board, or use the arrow keys</p>
     <p class="sr-only" id="mg-live" aria-live="polite"></p>
   </div>`;
-  mgPaintTiles(true);
+  mgPaintTiles(true); mgNewBest();
   mgSwipe($('#mg-board'));
 }
 function mgTileEl(t, cls) {
@@ -121,7 +120,7 @@ function mgMove(dir) {
     if (MG !== game) return; // the board was closed or replaced during the slide
     res.merges.forEach(m => { m.from.forEach(id => { const el = box.querySelector(`[data-id="${id}"]`); if (el) el.remove(); }); box.appendChild(mgTileEl(m, 'merged')); });
     if (res.spawned) box.appendChild(mgTileEl(res.spawned, 'new'));
-    const sc = $('#mg-score'); if (sc) sc.textContent = nf(MG.st.score);
+    const sc = $('#mg-score'); if (sc) { sc.textContent = nf(MG.st.score); mgNewBest(); }
     const tp = $('#mg-top'); if (tp) tp.textContent = Merge.maxTile(MG.st);
     if (res.gained && !MG.tutorial) mgFloat(`+${res.gained}`);
     mgLabel(); MG.busy = false; mgSave();
@@ -131,6 +130,8 @@ function mgMove(dir) {
     if (!Merge.canMove(MG.st)) setTimeout(mergeStuck, 300);
   }, 120);
 }
+// mark "New best" on the score while this game beats the saved best (the saved best only changes when a game ends)
+function mgNewBest() { const s = $('#mg-score'); if (s && MG) s.parentElement.classList.toggle('nb', MG.st.score > (MG.level === MG_ENDLESS ? S.merge.endlessBest : S.merge.bestScore)); }
 function mgFloat(t) {
   const s = $('#mg-score'); if (!s) return;
   const f = document.createElement('span'); f.className = 'rs-float good mg-float'; f.textContent = t;
@@ -169,13 +170,13 @@ function mergeCleared() {
   const M = S.merge, lv = MG.level, replay = lv < M.unlocked, rw = Rules.mergeRewards(lv, replay), before = levelInfo().level, prev = new Set(BADGES.filter(b => b.ok()).map(b => b.id));
   M.cleared++; M.unlocked = Math.max(M.unlocked, lv + 1); M.bestTile = Math.max(M.bestTile, Merge.maxTile(MG.st));
   if (lv >= 2 && !MG.usedUndo) M.clean = true;
-  S.coins += rw.coins; S.xp += rw.xp;
+  S.coins += rw.coins; S.xp += rw.xp; const lg = awardMiniLeague(Rules.mergeLeague(lv));
   const after = levelInfo().level; let lvl = null;
   if (after > before) { lvl = grantLevels(before, after); if (UNLOCKS.some(u => u[0] > before && u[0] <= after)) S.pendingUnlock = { from: before, to: after }; }
   mgSave(); sound('win');
   const earned = BADGES.filter(b => b.ok() && !prev.has(b.id)), hasNext = lv + 1 < ECON.merge.targets.length;
   openSheet(`<header class="sh-head win-hero"><button class="icon-btn sh-close win-x" data-act="close-sheet" aria-label="Close">${ic('close', 'sm')}</button><div class="mg-win-tile">${mgTile(mgTarget())}</div><h2 id="sheet-title" style="font-size:26px">Level ${lv + 1} cleared</h2><div class="muted" style="font-size:14px">You reached ${mgTarget()} · score ${nf(MG.st.score)}</div></header>
-    <div class="ledger"><div class="l" style="color:var(--ink);font-weight:700"><span>${replay ? 'Replay rewards' : 'First clear rewards'}</span><span><span style="color:var(--coin)">+${rw.coins} coin${rw.coins === 1 ? '' : 's'}</span> · <span style="color:var(--xp)">+${rw.xp} XP</span></span></div>${replay ? `<div class="l"><span>Replays pay ${Math.round(ECON.merge.replay.coinShare * 100)}% of the coins (first clear: ${Rules.mergeRewards(lv).coins})</span><span></span></div>` : ''}${lvl ? `<div class="l"><span>Level ${after} reached</span><span class="num">+${nf(lvl.coins)} coins</span></div>` : ''}</div>
+    <div class="ledger"><div class="l" style="color:var(--ink);font-weight:700"><span>${replay ? 'Replay rewards' : 'First clear rewards'}</span><span><span style="color:var(--coin)">+${rw.coins} coin${rw.coins === 1 ? '' : 's'}</span> · <span style="color:var(--xp)">+${rw.xp} XP</span></span></div>${miniLeagueLine(lg)}${replay ? `<div class="l"><span>Replays pay ${Math.round(ECON.merge.replay.coinShare * 100)}% of the coins (first clear: ${Rules.mergeRewards(lv).coins})</span><span></span></div>` : ''}${lvl ? `<div class="l"><span>Level ${after} reached</span><span class="num">+${nf(lvl.coins)} coins</span></div>` : ''}</div>
     ${earned.length ? `<div class="rs-earned">${earned.map(b => `<span>${ic(b.i, 'xs')}${b.n}</span>`).join('')}</div>` : ''}
     ${!hasNext && !replay ? `<div class="sample-note" style="margin-top:10px">${ic('sparkle', 'sm')}Every level cleared. Endless is now open in the lobby.</div>` : ''}
     <div class="stack gap8" style="margin-top:16px">${hasNext ? `<button class="btn primary block" id="mc-next">Next level · reach ${ECON.merge.targets[lv + 1]}</button>` : ''}<button class="btn ${hasNext ? 'ghost' : 'primary'} block" id="mc-keep">Keep playing for a higher score</button></div>`, { onClose: () => { if (MG && !Merge.canMove(MG.st)) mergeStuck(); } });
@@ -191,7 +192,7 @@ function mergeOver(silent) {
   M.games++; M.bestScore = Math.max(M.bestScore, score); M.bestTile = Math.max(M.bestTile, top); M.game = null;
   let rw = null, lvl = null, after = 0;
   if (endless && !silent) { // Endless pays when a game ends (not when it's restarted)
-    rw = Rules.mergeEndlessRewards(score, top); M.endlessGames++; M.endlessBest = Math.max(M.endlessBest, score);
+    rw = Rules.mergeEndlessRewards(score, top); rw.lg = awardMiniLeague(Rules.mergeLeague(MG_ENDLESS, score)); M.endlessGames++; M.endlessBest = Math.max(M.endlessBest, score);
     const before = levelInfo().level; S.coins += rw.coins; S.xp += rw.xp; after = levelInfo().level;
     if (after > before) { lvl = grantLevels(before, after); if (UNLOCKS.some(u => u[0] > before && u[0] <= after)) S.pendingUnlock = { from: before, to: after }; }
   }
@@ -200,8 +201,8 @@ function mergeOver(silent) {
   const earned = BADGES.filter(b => b.ok() && !prev.has(b.id));
   openSheet(`<header class="sh-head win-hero"><button class="icon-btn sh-close win-x" data-act="close-sheet" aria-label="Close">${ic('close', 'sm')}</button><div class="mg-win-tile">${mgTile(top)}</div><h2 id="sheet-title" style="font-size:26px">${nf(score)} points</h2><div class="muted" style="font-size:14px">${endless ? `${newEndless ? 'New Endless best · ' : ''}Endless` : `${newBest ? 'New best score · ' : ''}Level ${MG.level + 1} · ${MG.cleared ? 'cleared' : `target ${mgTarget()} not reached`}`}</div></header>
     <div class="statgrid" style="margin:4px 0 10px"><div class="stat"><span>Best tile</span><b class="num">${top}</b><small>this game</small></div><div class="stat"><span>Moves</span><b class="num">${MG.st.moves}</b><small>${MG.undosUsed} undo${MG.undosUsed === 1 ? '' : 's'}</small></div><div class="stat"><span>${endless ? 'Endless best' : 'Best score'}</span><b class="num">${nf(endless ? M.endlessBest : M.bestScore)}</b><small>all games</small></div></div>
-    ${endless ? `<div class="ledger"><div class="l" style="color:var(--ink);font-weight:700"><span>Rewards</span><span><span style="color:var(--coin)">+${rw.coins} coin${rw.coins === 1 ? '' : 's'}</span> · <span style="color:var(--xp)">+${rw.xp} XP</span></span></div>
-      <div class="l"><span>Coins: 1 per ${nf(ECON.merge.endless.coinsPer)} points (up to ${ECON.merge.endless.coinCap})</span><span class="num">+${rw.coins}</span></div><div class="l"><span>XP: by your biggest tile (${top})</span><span class="num">+${rw.xp}</span></div>${lvl ? `<div class="l"><span>Level ${after} reached</span><span class="num">+${nf(lvl.coins)} coins</span></div>` : ''}</div>`
+    ${endless ? `<div class="ledger">${endlessRewardLine(rw, ECON.merge.endless.minScore)}
+      <div class="l"><span>Coins: 1 per ${nf(ECON.merge.endless.coinsPer)} points (up to ${ECON.merge.endless.coinCap})</span><span class="num">+${rw.coins}</span></div><div class="l"><span>XP: by your biggest tile (${top})</span><span class="num">+${rw.xp}</span></div>${miniLeagueLine(rw.lg)}${lvl ? `<div class="l"><span>Level ${after} reached</span><span class="num">+${nf(lvl.coins)} coins</span></div>` : ''}</div>`
       : MG.cleared ? '' : `<div class="sample-note">${ic('info', 'sm')}Coins and XP come with clearing the level. Reach ${mgTarget()} next time.</div>`}
     ${earned.length ? `<div class="rs-earned">${earned.map(b => `<span>${ic(b.i, 'xs')}${b.n}</span>`).join('')}</div>` : ''}
     <div class="row" style="gap:8px;margin-top:16px"><button class="btn ghost" style="flex:1" id="mo-done">Done</button><button class="btn primary" style="flex:2" id="mo-again">${ic('refresh', 'sm')}${endless ? 'Play Endless again' : `Play level ${MG.level + 1} again`}</button></div>`, { onClose: () => renderMergeLobby() });
@@ -236,4 +237,5 @@ ACTIONS['merge-endless'] = () => {
   else startMerge(MG_ENDLESS);
 };
 ACTIONS['merge-undo'] = () => { if (MG && !MG.busy) mergeUndoSheet(false); };
+ACTIONS['merge-end'] = () => { if (!MG || MG.over || MG.busy || MG.level !== MG_ENDLESS) return; const sc = MG.st.score; endEndlessSheet(sc, Rules.mergeEndlessRewards(sc, Merge.maxTile(MG.st)), Rules.mergeLeague(MG_ENDLESS, sc), ECON.merge.endless.minScore, () => mergeOver()); };
 ACTIONS['merge-restart'] = () => confirmSheet({ title: MG.level === MG_ENDLESS ? 'Restart Endless?' : 'Restart this level?', body: MG.level === MG_ENDLESS ? 'You get a fresh board. A restarted board counts as a game but pays no rewards.' : 'You get a fresh board. This board counts as a finished game.', ok: 'Restart', onOk: () => { const lv = MG.level; mergeOver(true); startMerge(lv); } });

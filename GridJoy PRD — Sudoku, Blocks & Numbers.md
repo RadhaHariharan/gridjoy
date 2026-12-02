@@ -150,7 +150,7 @@ Balance rule: a Level-3 hint costs about three Medium solves, so hints feel valu
 **Social (P1)**
 
 - Friend duels: both players solve the same seeded puzzle asynchronously, through Game Center (Challenges on iOS 26+, turn-based matches on iOS 17–25) or a share link for friends without Game Center. Fastest time wins, with a penalty for hints and mistakes.
-- Weekly leagues: groups of 30 players, each ranked by points that combine puzzles solved, difficulty and accuracy. Points come from Sudoku solves (Classic and Killer), plus a small, capped amount from Sudoku Rush (see Score). The top 5 move up and the bottom 5 move down, across 6 tiers from Pebble to Diamond. League records live in the CloudKit public database, and rankings are calculated in the app.
+- Weekly leagues: groups of 30 players, each ranked by points that combine puzzles solved, difficulty and accuracy. Points come from Sudoku solves (Classic and Killer), plus a small, capped amount from mini-games, at most 1,500 a day together (see Score). The top 5 move up and the bottom 5 move down, across 6 tiers from Pebble to Diamond. League records live in the CloudKit public database, and rankings are calculated in the app.
 - Shareable result: an emoji summary of time, mistakes and hints (e.g. "GridJoy Daily #212 ⭐ 7:42 ✅ 0 mistakes"), shared to WhatsApp, Instagram or X.
 - Invite a friend: both players get 200 coins.
 
@@ -615,7 +615,16 @@ A "Show score" setting displays the live score at the top of the board; it is of
 
 Killer Sudoku uses the same score events and multipliers as Classic Sudoku.
 
-**League points from Sudoku Rush.** A Rush run adds 30 points per 4×4 and 80 per 6×6 solved, up to 500 per run. Only the first 3 runs each day count, so Rush adds at most 1,500 a day and Sudoku solves stay the main source of League points. Other mini-games add no League points unless they are listed here. These values are initial tuning, controlled through Remote Config.
+**League points from mini-games.** Mini-games add a small, capped amount of League points. Each result has its own cap, and all mini-games together add at most 1,500 a day, so Sudoku solves stay the main source of League points.
+
+| Mini-game | League points |
+|---|---|
+| Sudoku Rush | 30 per 4×4 and 80 per 6×6 solved, up to 500 a run |
+| Number Merge | 50 + 40 per level for a level cleared (50–250); Endless: 1 per 40 points, up to 300 |
+| Block Sudoku | 1 per 5 points when a game ends, up to 400 a game |
+| Number Match | 60 + 35 per level for a level cleared (60–235); Endless: 1 per 5 points, up to 300 |
+
+Practice boards, restarted boards and levels that are not cleared (Merge, Match) add no points. Mini-games not listed here add none. These values are initial tuning, controlled through Remote Config.
 
 ### Game states and rules
 

@@ -42,6 +42,16 @@ ACTIONS['killer-play'] = () => { if (!S.killerIntro) { killerSlide = 0; killerHo
 ACTIONS['killer-how'] = () => { killerSlide = 0; killerHow(false); };
 ACTIONS['killer-how-step'] = t => { killerSlide = Math.max(0, Math.min(KILLER_HOW.length - 1, killerSlide + +t.dataset.d)); killerHow(killerHowThenPlay); };
 ACTIONS['killer-how-done'] = () => { S.killerIntro = true; save(); closeSheet(true); pickDifficulty('killer'); };
+// the chip on a playable mini-game card: Continue, the next level, Endless, or the best score
+function miniCardLabel(id) {
+  const st = S[id], E = ECON[id], levels = E && (E.targets || E.levels);
+  if (!st) return 'Play now';
+  if (st.game) return 'Continue';
+  if (levels && st.unlocked >= levels.length) return 'Play · Endless';
+  if (levels && st.unlocked) return `Play · level ${st.unlocked + 1}`;
+  const best = st.bestScore ?? st.best;
+  return best ? `Play · best ${nf(best)}` : 'Play now';
+}
 function renderGames() {
   const li = levelInfo();
   const unlocked = MINI.filter(g => li.level >= g.lvl || S.unlockedEarly[g.id]).length;
@@ -56,12 +66,12 @@ function renderGames() {
     <div class="between" style="margin:0 4px 10px"><h2 class="h-sec">Mini-games</h2><span class="muted" style="font-size:12.5px">One new game every 4–6 weeks</span></div>
     <div class="games">${MINI.map((g, i) => {
     const open = li.level >= g.lvl || S.unlockedEarly[g.id];
-    const live = g.id === 'rush' || g.id === 'merge'; // built so far: Sudoku Rush, Number Merge
+    const live = (['rush', 'merge', 'match', 'block'].includes(g.id) || !!MK_GAMES[g.id]) && !!S[g.id]; // built so far (and with saved stats)
     return `<button class="game-card ${open ? '' : 'locked'}" data-act="${live && open ? g.id + '-open' : 'mini'}" data-id="${g.id}" aria-label="${g.name}, ${open ? (live ? 'play' : 'unlocked, coming soon') : 'unlocks at level ' + g.lvl}">
         <div class="game-art" style="background:${g.color}">${miniArt(g, i)}</div>
         ${open ? '' : `<span class="lock">${ic('lock', 'xs')}</span>`}
         <b>${g.name}</b><p>${g.desc}</p>
-        <span class="chip ${open ? (live ? 'good' : 'accent') : ''}" style="align-self:flex-start;margin-top:auto">${open ? (live ? (g.id === 'rush' ? (S.rush.best ? `Play · best ${nf(S.rush.best)}` : 'Play now') : S.merge.game ? 'Continue' : S.merge.unlocked >= ECON.merge.targets.length ? 'Play · Endless' : S.merge.unlocked ? `Play · level ${S.merge.unlocked + 1}` : 'Play now') : 'Coming soon') : 'Unlocks at Level ' + g.lvl}</span>
+        <span class="chip ${open ? (live ? 'good' : 'accent') : ''}" style="align-self:flex-start;margin-top:auto">${open ? (live ? (g.id === 'rush' ? (S.rush.best ? `Play · best ${nf(S.rush.best)}` : 'Play now') : miniCardLabel(g.id)) : 'Coming soon') : 'Unlocks at Level ' + g.lvl}</span>
       </button>`;
   }).join('')}</div>
   </div>`;
@@ -77,5 +87,5 @@ ACTIONS['mini'] = t => {
     </div>
     <div class="sample-note" style="margin-bottom:14px">${ic('info', 'sm')}Mini-games launch one at a time after Classic Sudoku. This prototype includes Classic Sudoku only.</div>
     ${open ? `<button class="btn ghost block" data-act="close-sheet">Got it</button>` : `<button class="btn primary block" id="unlock-early" ${S.coins < ECON.miniGames.unlockEarly ? 'disabled' : ''}>${ic('lock', 'sm')}Unlock early · ${nf(ECON.miniGames.unlockEarly)} coins</button>${S.coins < ECON.miniGames.unlockEarly ? `<p class="muted" style="text-align:center;font-size:12.5px;margin:8px 0 0">You have ${nf(S.coins)} coins</p>` : ''}`}`);
-  const u = $('#unlock-early'); if (u) u.onclick = () => { closeSheet(true); spendCoins(ECON.miniGames.unlockEarly, `unlocking ${g.name} early`, () => { S.unlockedEarly[g.id] = true; save(); render('games'); toast(`${g.name} unlocked`); if (g.id === 'rush') openRush(); if (g.id === 'merge') openMerge(); }); };
+  const u = $('#unlock-early'); if (u) u.onclick = () => { closeSheet(true); spendCoins(ECON.miniGames.unlockEarly, `unlocking ${g.name} early`, () => { S.unlockedEarly[g.id] = true; save(); render('games'); toast(`${g.name} unlocked`); ({ rush: openRush, merge: openMerge, match: openMatch, block: openBlock, ...Object.fromEntries(Object.keys(MK_GAMES).map(id => [id, () => mkOpen(id)])) })[g.id]?.(); }); };
 };

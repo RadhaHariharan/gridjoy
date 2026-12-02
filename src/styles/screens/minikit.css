@@ -1,0 +1,21 @@
+/* Mini-game kit (screens/minikit.js): each game's colour, hero art box, level chip, badges, the play stage and the tool row.
+   Game boards have their own files (nono.css, coin.css, kakuro.css, path.css, tap.css, sum.css). */
+#nono{--mk:#2F5BEA}
+#coin{--mk:#A67C00}
+#kakuro{--mk:#16705A}
+#path{--mk:#8E3B8E}
+#tap{--mk:#4A5262}
+#sum{--mk:#1F6E8C}
+.mk-hero-art{display:grid;place-items:center;width:168px;min-height:120px;padding:12px;margin-bottom:16px;border-radius:24px;background:var(--mk);color:#fff;box-shadow:0 12px 30px color-mix(in srgb, var(--mk) 35%, transparent)}
+.mk-chip{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:38px;padding:0 6px;border-radius:10px;font:800 13px var(--font-num);background:color-mix(in srgb, var(--mk) 14%, transparent);color:var(--mk);flex:none}
+.mk-badge.on>span{background:var(--mk);color:#fff}
+.mk-win{background:var(--mk)}
+/* play: the stage holds the game's board and may scroll inside itself; the header, HUD and tools stay put */
+.mk-play .mg-hud{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mk-stage{flex:0 1 auto;min-height:0;width:min(100%, 460px);display:flex;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.mk-tools{display:flex;gap:8px;width:min(100%, 460px);margin-top:12px;flex:none}
+.mk-tools .btn{flex:1 1 0;min-height:48px;min-width:0;gap:6px;padding:0 10px}
+.mk-tools .mk-restart{flex:0 0 52px;padding:0}
+.mk-tools .btn .mk-hook-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk-tools .btn.on{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}
+#mk-lives{letter-spacing:.05em;color:var(--error)}
