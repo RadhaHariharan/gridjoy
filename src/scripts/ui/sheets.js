@@ -2,10 +2,14 @@
 /* ---------------- sheets ---------------- */
 let sheetClose = null;
 function openSheet(html, { onClose, wide, dialog } = {}) {
-  $('#sheet-body').innerHTML = html; $('#sheet').classList.toggle('dialog', !!dialog);
+  const body = $('#sheet-body'), head = $('#sheet-head');
+  body.innerHTML = html; body.scrollTop = 0; $('#sheet').classList.toggle('dialog', !!dialog);
+  const h = body.firstElementChild && body.firstElementChild.classList.contains('sh-head') ? body.firstElementChild : null;
+  head.innerHTML = ''; if (h) head.appendChild(h); // the title row stays fixed; only the content scrolls
+  head.classList.remove('scrolled'); $('#sheet').classList.toggle('headed', !!h);
   $('#sheet').classList.add('show'); $('#scrim').classList.add('show');
   sheetClose = onClose || null;
-  setTimeout(() => { const f = $('#sheet-body').querySelector('button,[tabindex]'); f && f.focus({ preventScroll: true }); }, 60);
+  setTimeout(() => { const f = $('#sheet-body').querySelector('button,[tabindex],input') || $('#sheet-head').querySelector('button'); f && f.focus({ preventScroll: true }); }, 60);
 }
 function closeSheet(silent) {
   if (!$('#sheet').classList.contains('show')) return;
@@ -13,7 +17,10 @@ function closeSheet(silent) {
   const cb = sheetClose; sheetClose = null; if (!silent && cb) cb();
 }
 $('#scrim').addEventListener('click', () => closeSheet());
-const sheetHead = (title, sub) => `<div class="between" style="margin-bottom:${sub ? 4 : 14}px"><h2 id="sheet-title">${title}</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close" style="margin-right:-10px">${ic('close', 'sm')}</button></div>${sub ? `<p class="muted" style="margin:0 0 16px;font-size:14px;line-height:1.4">${sub}</p>` : ''}`;
+$('#sheet-body').addEventListener('scroll', e => $('#sheet-head').classList.toggle('scrolled', e.target.scrollTop > 2), { passive: true });
+// A sheet's title row. openSheet moves it into the fixed header (#sheet-head), so only the content below scrolls.
+// opts.back: an action name for a back button on the left (e.g. 'academy-open'); opts.extra: HTML under the subtitle.
+const sheetHead = (title, sub, opts = {}) => `<header class="sh-head${opts.back ? ' has-back' : ''}">${opts.back ? `<button class="icon-btn sh-back" data-act="${opts.back}" aria-label="${opts.backLabel || 'Back'}">${ic('back', 'sm')}</button>` : ''}<div class="sh-titles"><h2 id="sheet-title">${title}</h2>${sub ? `<p class="sh-sub">${sub}</p>` : ''}</div><button class="icon-btn sh-close" data-act="close-sheet" aria-label="Close">${ic('close', 'sm')}</button>${opts.extra || ''}</header>`;
 function confirmSheet({ title, body, ok, cancel = 'Cancel', danger, onOk, icon }) {
   openSheet(`<div style="text-align:center"><div class="dlg-icon ${danger ? 'danger' : ''}">${ic(icon || (danger ? 'info' : 'sparkle'))}</div><h2 id="sheet-title" style="margin-bottom:8px">${title}</h2><p style="margin:0 0 20px;color:var(--ink-2);line-height:1.45;font-size:15px">${body}</p></div>
   <div class="stack gap8"><button class="btn ${danger ? 'dark' : 'primary'} block" id="cf-ok">${ok}</button><button class="btn ghost block" data-act="close-sheet">${cancel}</button></div>`, { dialog: true });

@@ -41,6 +41,6 @@ async def test_entry_points_open_lessons(b):
     await pg.evaluate("closeSheet(true); closeHint(); showTab('profile')"); await pg.wait_for_timeout(200)
     await pg.click('#tab-profile [data-act="academy-open"]'); await pg.wait_for_timeout(250)
     expect(await pg.inner_text('#sheet-title') == 'Technique Academy', "Profile opens the Academy")
-    n = await pg.evaluate("document.querySelectorAll('#sheet [data-act=\"lesson\"]').length")
+    n = await pg.evaluate("document.querySelectorAll('#sheet .ac-row').length")
     expect(n == await pg.evaluate("TECHS.length"), f"Academy lists every technique ({n})")
     expect(not errors, errors)

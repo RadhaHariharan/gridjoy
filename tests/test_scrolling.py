@@ -47,3 +47,27 @@ async def test_hint_panel_scrolls_inside(b):
     await pg.evaluate("S.freeHintUsed=false; S.coins=500; save(); newGame(2,{seed:12345}); openGame(); openHint(); hintNext(); hintNext()"); await pg.wait_for_timeout(300)
     r = await pg.evaluate("(()=>{const ft=document.querySelector('#hint-panel .hp-foot').getBoundingClientRect(),a=document.getElementById('app').getBoundingClientRect();return {footer:ft.bottom<=a.bottom+1}})()")
     expect(r['footer'], "hint buttons should stay visible on iPhone SE")
+
+async def test_sheet_headers_stay_fixed(b):
+    """Every sheet with a title keeps it (and its close button) fixed; only the content below scrolls."""
+    pg, errors = await page(b, 375, 667, preview='se')
+    cases = {
+      'pick difficulty': "pickDifficulty()",
+      'game settings': "newGame(2,{seed:5}); openGame(); G.started=true; S.settings.checking='off'; quickSettings()",
+      'out of mistakes': "failSheet()",
+      'not enough coins': "openHint(); insufficient(60, 3, ()=>{})",
+      'academy': "closeHint(); openAcademy()",
+      'lesson': "openLesson('x-wing')",
+      'lesson without practice': "openLesson('skyscraper')",
+      'level': "ACTIONS['level']()",
+      'new duel': "ACTIONS['new-duel']()",
+      'unlock': "S.pendingUnlock={from:2,to:10}; unlockSheet()",
+      'win': "newGame(2,{seed:6}); openGame(); G.started=true; G.time=300; G.values=G.solution.slice(); checkComplete()",
+    }
+    for name, js in cases.items():
+        await pg.evaluate(f"closeSheet(true); S.coins=1000; {js}"); await pg.wait_for_timeout(950 if name == 'win' else 450)
+        r = await pg.evaluate("""(async()=>{ const b=document.getElementById('sheet-body'); b.scrollTop=0; await new Promise(r=>setTimeout(r,50));
+          const t=()=>document.getElementById('sheet-title').getBoundingClientRect().top, t0=t(); b.scrollTop=9999; await new Promise(r=>setTimeout(r,50));
+          return {pinned:!!document.querySelector('#sheet-head #sheet-title') && !!document.querySelector('#sheet-head [data-act="close-sheet"]'), moved:Math.round(t0-t())} })()""")
+        expect(r['pinned'] and r['moved'] == 0, f"{name}: {r}")
+    expect(not errors, errors)

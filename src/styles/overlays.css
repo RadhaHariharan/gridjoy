@@ -5,6 +5,19 @@
 .sheet.show{transform:none}
 .sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line-2);margin:0 auto 10px;flex:none}
 .sheet-body{overflow-y:auto;min-height:0;overscroll-behavior:contain}
+/* fixed sheet header: title, subtitle, close (and optional back); a hairline appears once the content scrolls */
+.sheet-head{flex:none;position:relative;margin:0 -18px;padding:0 18px}
+.sheet-head:empty{display:none}
+.sheet-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);opacity:0;transition:opacity .15s}
+.sheet-head.scrolled::after{opacity:1}
+.sh-head{display:grid;grid-template-columns:1fr auto;align-items:start;column-gap:8px;padding-bottom:14px}
+.sh-head.has-back{grid-template-columns:auto 1fr auto}
+.sh-titles{min-width:0;padding-top:6px}
+.sh-sub{margin:4px 0 0;font-size:14px;line-height:1.4;color:var(--ink-3)}
+.sh-close{margin-right:-10px}
+.sh-back{margin-left:-10px}
+.sh-head>:last-child:not(.sh-close){grid-column:1/-1}
+.sheet.headed .sheet-body{padding-top:2px}
 .sheet h2{font-family:var(--font-display);font-size:21px;margin:0;letter-spacing:-.01em}
 @container app (min-width: 700px){
   .sheet{left:50%;right:auto;bottom:50%;width:min(500px,90cqw);border-radius:26px;transform:translate(-50%,58%) scale(.96);opacity:0;transition:transform .28s var(--ease),opacity .2s;padding-bottom:20px;max-height:86%}
@@ -18,6 +31,8 @@
 .ad-veil.show{display:flex}
 /* win */
 .win-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:6px 0 4px}
+.sh-head.win-hero{display:flex;position:relative;padding-bottom:12px}
+.win-x{position:absolute;top:0;right:0}
 .win-badge{width:64px;height:64px;border-radius:50%;background:var(--success);color:#fff;display:flex;align-items:center;justify-content:center;animation:pop .45s var(--ease)}
 .statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{background:var(--surface-2);border-radius:14px;padding:10px 12px}

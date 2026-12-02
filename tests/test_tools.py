@@ -30,8 +30,10 @@ async def test_calculators(b):
 async def test_live_tab_ticks_during_a_game(b):
     pg, _ = await page(b, 1440, 900, preview='phone', inspector='1')
     await pg.evaluate("newGame(2,{seed:5}); openGame(); G.started=true"); await pg.click('[data-ins="live"]')
-    a = await pg.inner_text('#ins-body'); await pg.wait_for_timeout(2200); z = await pg.inner_text('#ins-body')
-    expect(a != z, "Live tab should update every second while playing")
+    a = await pg.inner_text('#ins-body')
+    try: await pg.wait_for_function("t => document.getElementById('ins-body').innerText !== t", arg=a, timeout=5000); changed = True
+    except Exception: changed = False
+    expect(changed, "Live tab should update every second while playing")
 
 async def test_dev_simulated_win_is_real(b):
     pg, errors = await page(b, 1440, 900, "loadDemo(); S.firstPlayDay=dayKey(); save()", preview='phone', inspector='1')

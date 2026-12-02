@@ -2,6 +2,18 @@
 
 Newest first. Every task adds an entry. The format is in AGENTS.md §16.
 
+## 2026-12-02 — Fixed sheet headers; Technique Academy redesign
+- Every sheet's title row (title, subtitle, close, optional back) now stays fixed while only the content scrolls. `openSheet` moves the `sheetHead` row into a new fixed `#sheet-head`, and a hairline appears under it once you scroll. The win screen's heading is pinned the same way and gained a close button. Checked all 18 sheets on iPhone SE: every titled sheet keeps its title fixed, and confirm dialogs and League results fit without scrolling.
+- Technique Academy redesigned:
+  - Index: a progress hero (ring and mastered count), a Continue / Up next card, an All / To learn / Mastered filter, and cards per difficulty with level-colored tiles, one-line rules and practice rings.
+  - Lesson: a back button to All lessons, level and status tags, a "The rule" card in the level color, "How to spot it", and a worked example with a 3-step tab bar, a highlight legend and a "Try it yourself" finish. The practice set shows a numbered track with a clear call to action; a mastered technique shows a badge medallion. "More at {level}" links related lessons.
+  - Profile card: progress bar, Continue card and badge chips. The win screen's practice block uses the same track.
+- Files: src/scripts/ui/sheets.js, src/markup/app.html, src/styles/overlays.css, src/scripts/screens/academy.js, src/styles/screens/academy.css, screens/profile.js, game/outcome.js.
+- Rules/numbers: none.
+- Tests: added scrolling · sheet headers stay fixed (11 sheets on iPhone SE). Updated academy · entry points (counts list rows). tools · live tab ticks now waits up to 5 s for an update instead of sampling once at 2.2 s; it failed once under full-suite load. Visual baseline updated after review for profile (new Academy card) and picker (pinned header).
+- PRD: n/a
+- Follow-ups: none.
+
 ## 2026-12-02 — Fresh puzzles for every game, with an animated loader
 - Every new game now gets a brand-new graded puzzle instead of a shuffled bank puzzle. A background worker (`game/puzzle-pool.js`, built from `makeEngine`) makes them with `Engine.generateGraded`, so the app never freezes.
 - When the app opens, the worker makes one puzzle per difficulty and saves it (`S.pool`). New game uses it instantly, then the worker makes the next one. Measured: an Expert game started in 3 ms from the pool, and all 6 difficulties were ready about 4 s after the first game.

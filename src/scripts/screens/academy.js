@@ -25,55 +25,94 @@ function miniBoard(g, v = {}) {
   }).join('')}</div>`;
 }
 
-function academyRow(t) {
-  const p = academyProgress(t);
-  const right = p.mastered ? `<span class="chip ac-done">${ic('check', 'xs')}Mastered</span>` : p.available ? `<span class="chip num">${p.done}/${p.total}</span>` : '<span class="chip">Lesson</span>';
-  return `<button class="li" data-act="lesson" data-id="${t.id}"><span class="ac-ic ${p.mastered ? 'on' : ''}">${ic(p.mastered ? 'check' : 'book', 'sm')}</span><div style="flex:1;min-width:0"><div class="t">${t.name}</div><div class="s">From ${LV[t.lvl].name}${p.available ? '' : ' · practice later'}</div></div>${right}</button>`;
+const lvlStyle = lvl => `--lvl:${DIFF_COLORS[lvl]}`;
+/* progress ring: `pct` 0–1 */
+const acRing = (pct, size, stroke = 4) => { const r = size / 2 - stroke, C = 2 * Math.PI * r; return `<svg class="ac-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="${stroke}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--lvl, var(--success))" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`; };
+/* the technique to suggest next: one already started, else the easiest one not mastered */
+function academyNext() {
+  const av = TECHS.filter(t => t.hint).map(t => ({ t, p: academyProgress(t) })).filter(x => !x.p.mastered);
+  return (av.find(x => x.p.done > 0) || av.sort((a, b) => a.t.lvl - b.t.lvl)[0] || {}).t || null;
 }
-function openAcademy() {
-  const n = masteredTechs().length, avail = TECHS.filter(t => t.hint).length;
-  openSheet(`${sheetHead('Technique Academy', `Learn a technique, then solve ${practiceTotal()} practice puzzles that need it to earn its badge. ${n} of ${avail} mastered.`)}
-    ${LV.map((L, lv) => { const list = TECHS.filter(t => t.lvl === lv); return list.length ? `<div class="ac-sec">${L.name}</div><div class="list">${list.map(academyRow).join('')}</div>` : ''; }).join('')}
-    <p class="muted" style="font-size:12.5px;margin:12px 2px 0">Practice puzzles earn no coins, XP or League points. Techniques marked "practice later" have a lesson now; their practice puzzles arrive when hints can explain them.</p>`);
+function academyNextCard(t) {
+  if (!t) return '';
+  const p = academyProgress(t);
+  return `<button class="ac-next" data-act="lesson" data-id="${t.id}" style="${lvlStyle(t.lvl)}"><span class="ac-tile">${ic('book', 'sm')}</span><span class="ac-next-txt"><span class="ac-eyebrow">${p.done ? 'Continue' : 'Up next'}</span><b>${t.name}</b><span>${p.done} of ${p.total} practice puzzles · ${LV[t.lvl].name}</span></span>${ic('chev', 'sm')}</button>`;
 }
 
+let academyFilter = 'all';
+function academyRow(t) {
+  const p = academyProgress(t);
+  const end = p.mastered ? `<span class="ac-pill done">${ic('check', 'xs')}Mastered</span>`
+    : p.available ? `<span class="ac-count" aria-label="${p.done} of ${p.total} practice puzzles">${acRing(p.done / p.total, 30, 3)}<b>${p.done}</b></span>`
+    : '<span class="ac-pill">Lesson</span>';
+  return `<button class="ac-row" data-act="lesson" data-id="${t.id}" style="${lvlStyle(t.lvl)}"><span class="ac-tile ${p.mastered ? 'done' : ''}">${ic(p.mastered ? 'check' : 'book', 'sm')}</span><span class="ac-row-txt"><b>${t.name}</b><span>${t.tip}</span></span>${end}</button>`;
+}
+function academyList() {
+  const keep = t => academyFilter === 'all' || (academyFilter === 'done' ? academyProgress(t).mastered : !academyProgress(t).mastered);
+  const groups = LV.map((L, lv) => ({ L, lv, all: TECHS.filter(t => t.lvl === lv) })).filter(g => g.all.length);
+  const html = groups.map(({ L, lv, all }) => {
+    const list = all.filter(keep); if (!list.length) return '';
+    const withPractice = all.filter(t => t.hint), m = withPractice.filter(t => academyProgress(t).mastered).length;
+    return `<section class="ac-group" style="${lvlStyle(lv)}"><div class="ac-sec"><i></i>${L.name}<span>${withPractice.length ? `${m} of ${withPractice.length} mastered` : 'Lessons only'}</span></div>${list.map(academyRow).join('')}</section>`;
+  }).join('');
+  return html || `<div class="ac-empty">${ic(academyFilter === 'done' ? 'star' : 'check')}<b>${academyFilter === 'done' ? 'No badges yet' : 'Everything mastered'}</b><span>${academyFilter === 'done' ? `Finish the ${practiceTotal()} practice puzzles of a technique to earn its badge.` : 'You have every badge the Academy offers today.'}</span></div>`;
+}
+function openAcademy() {
+  const av = TECHS.filter(t => t.hint), m = masteredTechs().length;
+  openSheet(`${sheetHead('Technique Academy', 'Learn it, practise it, earn the badge.')}
+    <section class="ac-hero" style="--lvl:var(--success)">
+      <div class="ac-hero-ring">${acRing(av.length ? m / av.length : 0, 76, 7)}<div><b>${m}</b><span>of ${av.length}</span></div></div>
+      <div class="ac-hero-txt"><span class="ac-eyebrow">Your progress</span><b>${m ? `${m} technique${m > 1 ? 's' : ''} mastered` : 'Start with the basics'}</b><span>${TECHS.length} lessons, ${av.length} with practice puzzles. Each badge takes ${practiceTotal()} solves.</span></div>
+    </section>
+    ${academyNextCard(academyNext())}
+    <div class="seg ac-seg" role="radiogroup" aria-label="Show">${[['all', 'All'], ['learn', 'To learn'], ['done', 'Mastered']].map(([k, n]) => `<button role="radio" aria-checked="${academyFilter === k}" aria-pressed="${academyFilter === k}" data-act="academy-filter" data-f="${k}">${n}</button>`).join('')}</div>
+    <div id="ac-list">${academyList()}</div>
+    <p class="ac-foot">Practice puzzles earn no coins, XP or League points. "Lesson" techniques get practice puzzles once hints can explain them.</p>`);
+}
+
+/* ---- lesson ---- */
+const STEP_NAMES = ['Where to look', 'The technique', 'The answer'], STEP_SHORT = ['Look', 'Technique', 'Answer'];
 function lessonExample(t) {
   const ex = Engine.exampleFor(t.name);
-  if (!ex) return '';
-  const { g, H } = ex, s = lesson.step;
-  const views = [
-    { area: H.nudgeArea },
-    { area: H.area, proof: H.proof, target: H.i },
-    { area: H.area, proof: H.proof, place: H.i, digit: H.d }
-  ];
-  const text = [`<p class="ac-p">${H.nudge}</p>`, `<p class="ac-p">${H.technique}</p>`, `<ol class="ac-why">${H.steps.map(x => `<li>${x}</li>`).join('')}</ol>`][s];
-  const names = ['Where to look', 'The technique', 'The answer'];
-  return `<div class="ac-ex">
-    <div class="between" style="margin-bottom:8px"><b>Worked example</b><span class="muted num" style="font-size:12.5px">Step ${s + 1} of 3 · ${names[s]}</span></div>
-    ${miniBoard(g, { ...views[s], label: `Example board, step ${s + 1}: ${names[s]}` })}
-    <div class="ac-ex-text">${text}</div>
-    <div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost" style="flex:1" data-act="lesson-step" data-d="-1" ${s === 0 ? 'disabled' : ''}>Back</button><button class="btn second" style="flex:1" data-act="lesson-step" data-d="1" ${s === 2 ? 'disabled' : ''}>Next step</button></div>
-  </div>`;
+  if (!ex) return `<section class="ac-card ac-noex">${ic('book', 'sm')}<span>A worked example arrives with this technique's practice puzzles. Use the rule above and the "how to spot it" tip for now.</span></section>`;
+  const { g, H } = ex, s = lesson.step, p = academyProgress(t);
+  const views = [{ area: H.nudgeArea }, { area: H.area, proof: H.proof, target: H.i }, { area: H.area, proof: H.proof, place: H.i, digit: H.d }];
+  const legend = [[['area', 'Look here']], [['area', 'Area'], ['proof', 'Why'], ['target', 'Cell to solve']], [['area', 'Area'], ['proof', 'Why'], ['placed', 'Answer']]][s];
+  const text = [`<p>${H.nudge}</p>`, `<p>${H.technique}</p>`, `<ol>${H.steps.map(x => `<li>${x}</li>`).join('')}</ol>`][s];
+  return `<section class="ac-card">
+    <div class="ac-card-head stack"><b>Worked example</b><span>A real position from a graded puzzle</span></div>
+    <div class="ac-steps" role="tablist" aria-label="Example steps">${STEP_NAMES.map((n, k) => `<button role="tab" aria-selected="${k === s}" aria-label="Step ${k + 1}: ${n}" class="${k < s ? 'past' : ''}" data-act="lesson-goto" data-s="${k}"><em>${k < s ? ic('check', 'xs') : k + 1}</em>${STEP_SHORT[k]}</button>`).join('')}</div>
+    ${miniBoard(g, { ...views[s], label: `Example board, step ${s + 1}: ${STEP_NAMES[s]}` })}
+    <div class="ac-legend" aria-hidden="true">${legend.map(([c, n]) => `<span><i class="sw ${c}"></i>${n}</span>`).join('')}</div>
+    <div class="ac-ex-text" aria-live="polite">${text}</div>
+    <div class="ac-nav"><button class="btn ghost" data-act="lesson-step" data-d="-1" ${s === 0 ? 'disabled' : ''}>Back</button>${s < 2 ? `<button class="btn primary" data-act="lesson-step" data-d="1">Next: ${STEP_NAMES[s + 1]}</button>` : p.available ? `<button class="btn primary" data-act="practice" data-id="${t.id}">Try it yourself</button>` : `<button class="btn second" data-act="lesson-goto" data-s="0">Start over</button>`}</div>
+  </section>`;
 }
 function lessonPractice(t) {
   const p = academyProgress(t);
-  if (!p.available) return `<div class="sample-note">${ic('info', 'sm')}Hints can't explain ${t.name} yet, so there are no practice puzzles for it. The lesson is here so you can learn it now.</div>`;
-  const dots = [...Array(p.total)].map((_, k) => `<i class="${k < p.done ? 'on' : ''}"></i>`).join('');
-  return `<div class="ac-prac"><div class="between"><b>Practice</b><span class="muted num" style="font-size:12.5px">${p.done} of ${p.total}${p.mastered ? ' · badge earned' : ''}</span></div>
-    <div class="ac-dots" aria-hidden="true">${dots}</div>
-    <p class="muted" style="font-size:13px;margin:6px 0 10px">Every practice puzzle needs ${t.name} at least once. Hints explain it if you get stuck. No coins, XP or League points.</p>
-    <button class="btn primary block" data-act="practice" data-id="${t.id}">${p.mastered ? 'Practice again' : `Start practice puzzle ${p.done + 1} of ${p.total}`}</button></div>`;
+  if (!p.available) return `<section class="ac-card ac-later"><span class="ac-later-ic">${ic('lock', 'sm')}</span><div><b>Practice puzzles later</b><span>Hints can't explain ${t.name} yet, so there are no practice puzzles for it. The lesson is here so you can learn it now.</span></div></section>`;
+  const track = `<ol class="ac-track" aria-label="${p.done} of ${p.total} practice puzzles solved">${[...Array(p.total)].map((_, k) => `<li class="${k < p.done ? 'on' : k === p.done ? 'cur' : ''}">${k < p.done ? ic('check', 'xs') : k + 1}</li>`).join('')}</ol>`;
+  if (p.mastered) return `<section class="ac-card ac-prac mastered"><div class="ac-medal">${ic('check')}</div><b>Badge earned</b><span>You solved all ${p.total} ${t.name} practice puzzles.</span>${track}<button class="btn ghost block" data-act="practice" data-id="${t.id}">Practise again</button></section>`;
+  return `<section class="ac-card ac-prac"><div class="ac-card-head"><b>Practice set</b><span class="num">${p.done} of ${p.total}</span></div>${track}
+    <p>Every puzzle here needs ${t.name} at least once. Hints explain it if you get stuck. Solve all ${p.total} to earn the badge.</p>
+    <button class="btn primary block" data-act="practice" data-id="${t.id}">${p.done ? 'Continue' : 'Start'} · puzzle ${p.done + 1} of ${p.total}</button></section>`;
 }
 function renderLesson() {
   const t = TECHS.find(x => x.id === lesson.id); if (!t) return;
-  openSheet(`${sheetHead(t.name, `From ${LV[t.lvl].name}${t.launch ? '' : ' · Technique Academy'}`)}
-    <p class="ac-rule">${t.tip}</p>
-    <p class="muted" style="font-size:14px;margin:0 0 14px"><b style="color:var(--ink-2)">How to spot it:</b> ${t.spot}</p>
-    <div id="ls-ex">${lessonExample(t)}</div>
-    ${lessonPractice(t)}
-    <button class="btn block" style="height:44px;color:var(--ink-2);margin-top:8px" data-act="academy-open">${ic('book', 'sm')}All lessons</button>`);
+  const p = academyProgress(t), L = LV[t.lvl];
+  const more = TECHS.filter(x => x.lvl === t.lvl && x.id !== t.id);
+  openSheet(`${sheetHead(t.name, `${L.name} · ${t.launch ? 'core technique' : 'advanced technique'}`, { back: 'academy-open', backLabel: 'All lessons' })}
+    <div class="ac-lesson" style="${lvlStyle(t.lvl)}">
+      <div class="ac-tags"><span class="ac-pill lvl">${L.name}</span>${t.hint ? `<span class="ac-pill">${ic('bulb', 'xs')}Hints explain it</span>` : ''}${p.mastered ? `<span class="ac-pill done">${ic('check', 'xs')}Mastered</span>` : ''}</div>
+      <section class="ac-rule"><span class="ac-eyebrow">The rule</span><p>${t.tip}</p></section>
+      <section class="ac-spot"><span class="ac-spot-ic">${ic('target', 'sm')}</span><div><span class="ac-eyebrow">How to spot it</span><p>${t.spot}</p></div></section>
+      <div id="ls-ex">${lessonExample(t)}</div>
+      ${lessonPractice(t)}
+      ${more.length ? `<section class="ac-related"><span class="ac-eyebrow">More at ${L.name}</span><div>${more.map(x => `<button class="ac-chip" data-act="lesson" data-id="${x.id}">${academyProgress(x).mastered ? ic('check', 'xs') : ''}${x.name}</button>`).join('')}</div></section>` : ''}
+    </div>`);
 }
 function openLesson(id) { lesson = { id, step: 0 }; renderLesson(); }
+function setLessonStep(s) { lesson.step = Math.max(0, Math.min(2, s)); $('#ls-ex').innerHTML = lessonExample(TECHS.find(x => x.id === lesson.id)); }
 
 function startPractice(id) {
   const t = TECHS.find(x => x.id === id), p = academyProgress(t);
@@ -95,5 +134,7 @@ function academyRecord(id, key) {
 ACTIONS['academy'] = () => { const t = G && G.hint && TECHS.find(x => x.name === G.hint.H.tech); if (t) openLesson(t.id); else openAcademy(); };
 ACTIONS['academy-open'] = () => openAcademy();
 ACTIONS['lesson'] = t => openLesson(t.dataset.id);
-ACTIONS['lesson-step'] = t => { lesson.step = Math.max(0, Math.min(2, lesson.step + +t.dataset.d)); const tt = TECHS.find(x => x.id === lesson.id); $('#ls-ex').innerHTML = lessonExample(tt); };
+ACTIONS['lesson-step'] = t => setLessonStep(lesson.step + +t.dataset.d);
+ACTIONS['lesson-goto'] = t => setLessonStep(+t.dataset.s);
+ACTIONS['academy-filter'] = t => { academyFilter = t.dataset.f; $$('.ac-seg button').forEach(b => { const on = b.dataset.f === academyFilter; b.setAttribute('aria-checked', on); b.setAttribute('aria-pressed', on); }); $('#ac-list').innerHTML = academyList(); };
 ACTIONS['practice'] = t => startPractice(t.dataset.id);

@@ -223,9 +223,10 @@ Each file begins with a one-line `/* description */` header. Keep it accurate wh
 
 ### 5.4 Rendering and actions
 - `render(tab)` rebuilds a whole tab from `S`. Screens are pure functions that return HTML strings, plus event wiring after insertion. Do not keep UI state in the DOM; keep it in `S` or in a small module-level `let` (for example `leagueTab`, `calOffset`, `insTab`).
-- **Buttons** declare `data-act="name"`. One delegated click listener (`game/controls.js`) first checks the game's own actions (undo, redo, erase, notes, hint, hint-next, hint-close, resume, restart, newpick, pz-home, close-sheet, academy), then `ACTIONS[name](el, event)`. Register new actions in the screen file as `ACTIONS['my-action'] = (el, e) => {…}`. `npm run check` rule `action` fails if a `data-act` has no handler.
+- **Buttons** declare `data-act="name"`. One delegated click listener (`game/controls.js`) first checks the game's own actions (undo, redo, erase, notes, hint, hint-next, hint-close, resume, restart, newpick, pz-home, close-sheet), then `ACTIONS[name](el, event)`. Register new actions in the screen file as `ACTIONS['my-action'] = (el, e) => {…}`. `npm run check` rule `action` fails if a `data-act` has no handler.
 - Tab buttons use `data-tab`.
 - **Sheets:** use `openSheet(html)`, `confirmSheet({title, body, ok, onOk})` and `closeSheet(instant?)`. Sheets must fit an iPhone SE (`test_scrolling · sheets fit small phones`).
+  - Start every titled sheet with `sheetHead(title, sub, { back, backLabel })`. `openSheet` moves that row into the fixed `#sheet-head`, so the title and close button never scroll (`test_scrolling · sheet headers stay fixed`). A hero sheet can do the same by giving its first element the `sh-head` class (see the win screen). Don't put a title or close button anywhere else in a sheet.
 - **Toasts:** `toast('text')`, short and in sentence case.
 
 ### 5.5 Layout system

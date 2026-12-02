@@ -251,6 +251,19 @@ svg.i.xs{width:15px;height:15px}
 .sheet.show{transform:none}
 .sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line-2);margin:0 auto 10px;flex:none}
 .sheet-body{overflow-y:auto;min-height:0;overscroll-behavior:contain}
+/* fixed sheet header: title, subtitle, close (and optional back); a hairline appears once the content scrolls */
+.sheet-head{flex:none;position:relative;margin:0 -18px;padding:0 18px}
+.sheet-head:empty{display:none}
+.sheet-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);opacity:0;transition:opacity .15s}
+.sheet-head.scrolled::after{opacity:1}
+.sh-head{display:grid;grid-template-columns:1fr auto;align-items:start;column-gap:8px;padding-bottom:14px}
+.sh-head.has-back{grid-template-columns:auto 1fr auto}
+.sh-titles{min-width:0;padding-top:6px}
+.sh-sub{margin:4px 0 0;font-size:14px;line-height:1.4;color:var(--ink-3)}
+.sh-close{margin-right:-10px}
+.sh-back{margin-left:-10px}
+.sh-head>:last-child:not(.sh-close){grid-column:1/-1}
+.sheet.headed .sheet-body{padding-top:2px}
 .sheet h2{font-family:var(--font-display);font-size:21px;margin:0;letter-spacing:-.01em}
 @container app (min-width: 700px){
   .sheet{left:50%;right:auto;bottom:50%;width:min(500px,90cqw);border-radius:26px;transform:translate(-50%,58%) scale(.96);opacity:0;transition:transform .28s var(--ease),opacity .2s;padding-bottom:20px;max-height:86%}
@@ -264,6 +277,8 @@ svg.i.xs{width:15px;height:15px}
 .ad-veil.show{display:flex}
 /* win */
 .win-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:6px 0 4px}
+.sh-head.win-hero{display:flex;position:relative;padding-bottom:12px}
+.win-x{position:absolute;top:0;right:0}
 .win-badge{width:64px;height:64px;border-radius:50%;background:var(--success);color:#fff;display:flex;align-items:center;justify-content:center;animation:pop .45s var(--ease)}
 .statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{background:var(--surface-2);border-radius:14px;padding:10px 12px}
@@ -887,22 +902,97 @@ button.lg-perk:active{transform:scale(.98)}
 .badge-it .bm{width:52px;height:52px}
 .prof-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .prof-tier{font-weight:650}
-/* Technique Academy: lesson list, worked-example mini board, practice progress. */
-.ac-sec{margin:14px 2px 6px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
-.ac-sec:first-of-type{margin-top:4px}
-.ac-ic{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--xp-soft);color:var(--xp);flex:none}
-.ac-ic.on{background:var(--success-soft);color:var(--success)}
-.chip.ac-done{background:var(--success-soft);color:var(--success)}
-.ac-rule{margin:0 0 8px;font-size:16px;line-height:1.45;color:var(--ink)}
-.ac-ex{padding:14px;border-radius:var(--r-md);background:var(--surface-2);margin-bottom:12px}
-.ac-ex-text{margin-top:10px;min-height:44px}
-.ac-p{margin:0;font-size:14.5px;line-height:1.45;color:var(--ink)}
-.ac-why{margin:0;padding-left:20px;font-size:14px;line-height:1.45;color:var(--ink)}
-.ac-why li+li{margin-top:4px}
-.ac-prac{padding:14px;border-radius:var(--r-md);background:var(--surface-2)}
-.ac-dots{display:flex;gap:6px;margin-top:10px}
-.ac-dots i{flex:1;height:6px;border-radius:3px;background:var(--line-2)}
-.ac-dots i.on{background:var(--success)}
+/* Technique Academy: index, lesson, practice. Level-tinted with --lvl (DIFF_COLORS); everything else uses theme tokens. */
+.ac-eyebrow{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.ac-pill{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:650;background:var(--surface-3);color:var(--ink-2);white-space:nowrap}
+.ac-pill.done{background:var(--success-soft);color:var(--success)}
+.ac-pill.lvl{background:color-mix(in srgb, var(--lvl) 16%, transparent);color:color-mix(in srgb, var(--lvl) 70%, var(--ink))}
+.ac-tile{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;background:color-mix(in srgb, var(--lvl) 15%, transparent);color:color-mix(in srgb, var(--lvl) 75%, var(--ink))}
+.ac-tile.done{background:var(--success-soft);color:var(--success)}
+.ac-ring{display:block}
+/* index */
+.ac-hero{display:flex;align-items:center;gap:16px;padding:16px;border-radius:var(--r-lg);background:linear-gradient(135deg,var(--success-soft),var(--surface-2))}
+.ac-hero-ring{position:relative;width:76px;height:76px;flex:none}
+.ac-hero-ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ac-hero-ring b{font-size:24px;font-weight:750;font-variant-numeric:tabular-nums}
+.ac-hero-ring span{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.ac-hero-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ac-hero-txt b{font-size:17px;font-weight:700}
+.ac-hero-txt>span:last-child{font-size:13px;line-height:1.4;color:var(--ink-2)}
+.ac-next{width:100%;display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);text-align:left;color:var(--ink)}
+.ac-next:active{transform:scale(.99)}
+.ac-next-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ac-next-txt b{font-size:15.5px}
+.ac-next-txt>span:last-child{font-size:12.5px;color:var(--ink-3)}
+.ac-next>.i{color:var(--ink-3)}
+.ac-seg{margin:16px 0 4px}
+.ac-seg button{height:38px}
+.ac-group{margin-top:14px;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.ac-sec{display:flex;align-items:center;gap:8px;padding:12px 14px 6px;font-size:13px;font-weight:700;color:var(--ink)}
+.ac-sec i{width:9px;height:9px;border-radius:50%;background:var(--lvl)}
+.ac-sec span{margin-left:auto;font-size:12px;font-weight:550;color:var(--ink-3)}
+.ac-row{width:100%;min-height:64px;display:flex;align-items:center;gap:12px;padding:10px 14px;text-align:left;color:var(--ink);border-top:1px solid var(--line)}
+.ac-sec+.ac-row{border-top:0}
+.ac-row:active{background:var(--surface-2)}
+.ac-row-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ac-row-txt b{font-size:15px;font-weight:650}
+.ac-row-txt span{font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-count{position:relative;width:30px;height:30px;flex:none}
+.ac-count b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.ac-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:32px 16px;text-align:center;color:var(--ink-3)}
+.ac-empty b{color:var(--ink);font-size:15px}
+.ac-empty span{font-size:13px;max-width:260px}
+.ac-foot{margin:14px 2px 4px;font-size:12.5px;line-height:1.45;color:var(--ink-3)}
+/* lesson */
+.ac-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.ac-rule{position:relative;padding:14px 16px 14px 18px;border-radius:var(--r-md);background:color-mix(in srgb, var(--lvl) 9%, var(--surface-2));overflow:hidden}
+.ac-rule::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--lvl)}
+.ac-rule p{margin:6px 0 0;font-size:16.5px;line-height:1.45;font-weight:550;color:var(--ink)}
+.ac-spot{display:flex;gap:12px;align-items:flex-start;padding:14px 2px 4px}
+.ac-spot-ic{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--surface-3);color:var(--ink-2)}
+.ac-spot p{margin:4px 0 0;font-size:14.5px;line-height:1.45;color:var(--ink-2)}
+.ac-card{margin-top:14px;padding:14px;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.ac-card-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+.ac-card-head b{font-size:15.5px}
+.ac-card-head span{font-size:12.5px;color:var(--ink-3)}
+.ac-card-head.stack{flex-direction:column;align-items:flex-start;gap:2px}
+.ac-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.ac-steps button{min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 6px;border-radius:12px;font-size:12px;font-weight:650;line-height:1.2;color:var(--ink-3);background:var(--surface-2);text-align:center}
+.ac-steps em{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal;font-size:11px;font-weight:750;background:var(--surface-3);color:var(--ink-2)}
+.ac-steps button[aria-selected="true"]{background:color-mix(in srgb, var(--lvl) 14%, var(--surface));color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--lvl)}
+.ac-steps button[aria-selected="true"] em{background:var(--lvl);color:#fff}
+.ac-steps button.past em{background:var(--success);color:#fff}
+.ac-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:10px 0 2px;font-size:12px;color:var(--ink-3)}
+.ac-legend span{display:inline-flex;align-items:center;gap:5px}
+.ac-legend .sw{width:12px;height:12px;border-radius:3px;background:var(--board-bg);box-shadow:inset 0 0 0 1px var(--line-2)}
+.ac-legend .sw.area{background:var(--cell-area)}
+.ac-legend .sw.proof{background:var(--proof)}
+.ac-legend .sw.target,.ac-legend .sw.placed{box-shadow:inset 0 0 0 2px var(--accent)}
+.ac-ex-text{margin-top:10px;padding:12px 14px;border-radius:var(--r-md);background:var(--surface-2);font-size:14.5px;line-height:1.5;color:var(--ink)}
+.ac-ex-text p{margin:0}
+.ac-ex-text ol{margin:0;padding-left:20px}
+.ac-ex-text li+li{margin-top:5px}
+.ac-nav{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px}
+.ac-nav .btn{min-height:48px}
+.ac-noex{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.ac-track{display:flex;gap:8px;list-style:none;margin:0 0 12px;padding:0}
+.ac-track li{flex:1;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:var(--surface-2);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.ac-track li.on{background:var(--success);color:#fff}
+.ac-track li.cur{box-shadow:inset 0 0 0 2px var(--lvl);color:var(--ink)}
+.ac-prac p{margin:0 0 12px;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.ac-prac.mastered{display:flex;flex-direction:column;align-items:center;text-align:center;background:linear-gradient(180deg,var(--success-soft),var(--surface) 70%)}
+.ac-prac.mastered>b{font-size:17px;margin-top:8px}
+.ac-prac.mastered>span{font-size:13.5px;color:var(--ink-2);margin:2px 0 12px}
+.ac-prac.mastered .ac-track{width:100%}
+.ac-medal{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--success);color:#fff;box-shadow:0 0 0 6px color-mix(in srgb, var(--success) 18%, transparent)}
+.ac-later{display:flex;gap:12px;align-items:flex-start}
+.ac-later-ic{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--surface-3);color:var(--ink-3)}
+.ac-later b{display:block;font-size:14.5px}
+.ac-later span{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--ink-2)}
+.ac-related{margin-top:16px}
+.ac-related div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ac-chip{min-height:40px;display:inline-flex;align-items:center;gap:5px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:600;background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.ac-prof .ac-next{margin-top:12px}
 /* mini board: 9×9, thick lines between boxes */
 .mb{display:grid;grid-template-columns:repeat(9,1fr);width:100%;max-width:340px;margin:0 auto;aspect-ratio:1;border:2px solid var(--board-thick);border-radius:8px;overflow:hidden;background:var(--board-thin);gap:1px}
 .mb-c{display:flex;align-items:center;justify-content:center;background:var(--board-bg);font-style:normal;font-family:var(--font-num);font-size:15px;color:var(--given);min-width:0;min-height:0}
@@ -1589,7 +1679,7 @@ body.fit #preview-bar{top:auto;bottom:calc(var(--safe-bottom) + 70px);opacity:.0
   <div class="screen" id="onboard"><div class="scroll"><div class="ob" id="ob"></div></div></div>
 
   <div class="scrim" id="scrim"></div>
-  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="grab"></div><div class="sheet-body" id="sheet-body"></div></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="grab"></div><div class="sheet-head" id="sheet-head"></div><div class="sheet-body" id="sheet-body"></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="ad-veil" id="ad-veil" role="dialog" aria-label="Sample rewarded ad"></div>
   <div class="confetti" id="confetti"></div>
@@ -3673,10 +3763,14 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 /* ---------------- sheets ---------------- */
 let sheetClose = null;
 function openSheet(html, { onClose, wide, dialog } = {}) {
-  $('#sheet-body').innerHTML = html; $('#sheet').classList.toggle('dialog', !!dialog);
+  const body = $('#sheet-body'), head = $('#sheet-head');
+  body.innerHTML = html; body.scrollTop = 0; $('#sheet').classList.toggle('dialog', !!dialog);
+  const h = body.firstElementChild && body.firstElementChild.classList.contains('sh-head') ? body.firstElementChild : null;
+  head.innerHTML = ''; if (h) head.appendChild(h); // the title row stays fixed; only the content scrolls
+  head.classList.remove('scrolled'); $('#sheet').classList.toggle('headed', !!h);
   $('#sheet').classList.add('show'); $('#scrim').classList.add('show');
   sheetClose = onClose || null;
-  setTimeout(() => { const f = $('#sheet-body').querySelector('button,[tabindex]'); f && f.focus({ preventScroll: true }); }, 60);
+  setTimeout(() => { const f = $('#sheet-body').querySelector('button,[tabindex],input') || $('#sheet-head').querySelector('button'); f && f.focus({ preventScroll: true }); }, 60);
 }
 function closeSheet(silent) {
   if (!$('#sheet').classList.contains('show')) return;
@@ -3684,7 +3778,10 @@ function closeSheet(silent) {
   const cb = sheetClose; sheetClose = null; if (!silent && cb) cb();
 }
 $('#scrim').addEventListener('click', () => closeSheet());
-const sheetHead = (title, sub) => `<div class="between" style="margin-bottom:${sub ? 4 : 14}px"><h2 id="sheet-title">${title}</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close" style="margin-right:-10px">${ic('close', 'sm')}</button></div>${sub ? `<p class="muted" style="margin:0 0 16px;font-size:14px;line-height:1.4">${sub}</p>` : ''}`;
+$('#sheet-body').addEventListener('scroll', e => $('#sheet-head').classList.toggle('scrolled', e.target.scrollTop > 2), { passive: true });
+// A sheet's title row. openSheet moves it into the fixed header (#sheet-head), so only the content below scrolls.
+// opts.back: an action name for a back button on the left (e.g. 'academy-open'); opts.extra: HTML under the subtitle.
+const sheetHead = (title, sub, opts = {}) => `<header class="sh-head${opts.back ? ' has-back' : ''}">${opts.back ? `<button class="icon-btn sh-back" data-act="${opts.back}" aria-label="${opts.backLabel || 'Back'}">${ic('back', 'sm')}</button>` : ''}<div class="sh-titles"><h2 id="sheet-title">${title}</h2>${sub ? `<p class="sh-sub">${sub}</p>` : ''}</div><button class="icon-btn sh-close" data-act="close-sheet" aria-label="Close">${ic('close', 'sm')}</button>${opts.extra || ''}</header>`;
 function confirmSheet({ title, body, ok, cancel = 'Cancel', danger, onOk, icon }) {
   openSheet(`<div style="text-align:center"><div class="dlg-icon ${danger ? 'danger' : ''}">${ic(icon || (danger ? 'info' : 'sparkle'))}</div><h2 id="sheet-title" style="margin-bottom:8px">${title}</h2><p style="margin:0 0 20px;color:var(--ink-2);line-height:1.45;font-size:15px">${body}</p></div>
   <div class="stack gap8"><button class="btn ${danger ? 'dark' : 'primary'} block" id="cf-ok">${ok}</button><button class="btn ghost block" data-act="close-sheet">${cancel}</button></div>`, { dialog: true });
@@ -4277,10 +4374,10 @@ function winSheet(R, g) {
   const li = levelInfo();
   const share = `GridJoy ${R.daily ? 'Daily ' + g.dayKey : R.L.name} · ${fmtShort(R.t)} · ${R.mistakes} mistake${R.mistakes === 1 ? '' : 's'} · ${R.hints} hint${R.hints === 1 ? '' : 's'}`;
   let doubled = false;
-  openSheet(`<div class="win-hero"><div class="win-badge">${ic('check')}</div><h2 id="sheet-title" style="font-size:26px">${R.perfect ? 'Perfect solve!' : 'Solved!'}</h2><div class="muted" style="font-size:14px">${R.daily ? 'Daily challenge · ' : ''}${R.L.name}${R.pb ? ' · new personal best' : ''}</div></div>
+  openSheet(`<header class="sh-head win-hero"><button class="icon-btn sh-close win-x" data-act="close-sheet" aria-label="Close">${ic('close', 'sm')}</button><div class="win-badge">${ic('check')}</div><h2 id="sheet-title" style="font-size:26px">${R.perfect ? 'Perfect solve!' : 'Solved!'}</h2><div class="muted" style="font-size:14px">${R.daily ? 'Daily challenge · ' : ''}${R.L.name}${R.pb ? ' · new personal best' : ''}</div></header>
     ${R.duelRes ? `<div class="sample-note" style="margin-top:12px;justify-content:center;border-style:solid;background:${R.duelRes.status === 'won' ? 'var(--success-soft)' : 'var(--error-soft)'}">${ic('sword', 'sm')}<b>${R.duelRes.status === 'won' ? 'You beat' : 'You lost to'} ${esc(R.duelRes.opp)}</b> · ${fmtShort(R.duelRes.myTime)} vs ${fmtShort(R.duelRes.oppTime)} (sample opponent)</div>` : ''}
     <div class="statgrid" style="margin:16px 0 10px"><div class="stat"><span>Time</span><b class="num">${fmtShort(R.t)}</b><small>Best ${fmtShort(R.best)}</small></div><div class="stat"><span>Mistakes</span><b>${R.mistakes}</b><small>${R.hints} hint${R.hints === 1 ? '' : 's'}</small></div><div class="stat"><span>Score</span><b class="num">${nf(R.score)}</b><small>League points</small></div></div>
-    ${R.academy ? `<div class="ac-prac" style="margin-bottom:10px"><div class="between"><b>${R.academy.name} practice</b><span class="muted num" style="font-size:12.5px">${R.academy.done} of ${R.academy.total}</span></div><div class="ac-dots" aria-hidden="true">${[...Array(R.academy.total)].map((_, k) => `<i class="${k < R.academy.done ? 'on' : ''}"></i>`).join('')}</div>${R.academy.justMastered ? `<p style="margin:8px 0 0;font-weight:650;color:var(--success)">${ic('check', 'xs')} ${R.academy.name} mastered: badge earned</p>` : ''}</div>` : ''}
+    ${R.academy ? `<section class="ac-card ac-prac${R.academy.justMastered ? ' mastered' : ''}" style="margin:0 0 10px;${lvlStyle(R.level)}">${R.academy.justMastered ? `<div class="ac-medal">${ic('check')}</div><b>${R.academy.name} mastered</b><span>Badge earned. It's on your Profile.</span>` : `<div class="ac-card-head"><b>${R.academy.name} practice</b><span class="num">${R.academy.done} of ${R.academy.total}</span></div>`}<ol class="ac-track" style="margin:0">${[...Array(R.academy.total)].map((_, k) => `<li class="${k < R.academy.done ? 'on' : ''}">${k < R.academy.done ? ic('check', 'xs') : k + 1}</li>`).join('')}</ol></section>` : ''}
     ${R.replay ? `<div class="sample-note">${ic('info', 'sm')}${R.academy ? 'Academy practice earns no coins, XP or score.' : 'Replays and past daily puzzles are practice: no coins, XP or score.'}</div>` : `
     ${R.simple ? `<div class="win-simple"><div><b style="color:var(--coin)" id="w-coins-s">+${R.coins}</b><span>coins</span></div><div><b style="color:var(--xp)">+${R.xp}</b><span>XP</span></div></div><button class="btn block" style="height:44px;color:var(--accent)" id="w-how" aria-expanded="false">How it's counted</button>` : ''}
     <div id="w-detail" ${R.simple ? 'hidden' : ''}><div class="ledger"><div class="l" style="color:var(--ink);font-weight:700"><span>Coins earned</span><span style="color:var(--coin)" id="w-coins">+${R.coins}</span></div>${R.lines.map(l => `<div class="l"><span>${l[0]}</span><span class="num">${l[1]}</span></div>`).join('')}</div>
@@ -5002,11 +5099,12 @@ function renderProfile() {
           <div class="stack gap12">${(() => { const tr = skillTrend(); return skills().map(([n, v], k) => { const d = tr ? tr[k] : null; return `<div class="skill${tr ? ' trend' : ''}"><span>${n}</span><div class="progress"><i style="width:${v}%"></i></div><b class="num" style="text-align:right">${v}</b>${tr ? `<em class="sk-d ${d > 0 ? 'up' : d < 0 ? 'down' : ''}" aria-label="${d > 0 ? 'up' : d < 0 ? 'down' : 'no change'} ${Math.abs(d)} in ${ECON.skillTrendDays} days">${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '±0'}</em>` : ''}</div>`; }).join(''); })()}</div>
           ${S.completed ? '' : '<p class="muted" style="font-size:13px;margin:12px 0 0">Finish a few puzzles to build your profile.</p>'}
         </section>
-        <section class="card pad20"><div class="between"><h2 class="h-sec">Technique Academy</h2><span class="muted num" style="font-size:12.5px">${masteredTechs().length} / ${TECHS.filter(t => t.hint).length} mastered</span></div>
-          <p class="muted" style="font-size:13.5px;margin:6px 0 0">Lessons for ${TECHS.length} techniques. Solve ${ECON.academy.practice} practice puzzles that need one to earn its badge.</p>
-          <div class="ac-badges">${TECHS.filter(t => t.hint).map(t => { const on = academyProgress(t).mastered; return `<button class="${on ? 'on' : ''}" data-act="lesson" data-id="${t.id}" aria-label="${t.name}, ${on ? 'mastered' : 'not mastered yet'}">${ic(on ? 'check' : 'book', 'xs')}${t.name}</button>`; }).join('')}</div>
+        ${(() => { const av = TECHS.filter(t => t.hint), m = masteredTechs().length; return `<section class="card pad20 ac-prof"><div class="between"><h2 class="h-sec">Technique Academy</h2><span class="muted num" style="font-size:12.5px">${m} of ${av.length} badges</span></div>
+          <div class="progress" style="margin:12px 0 4px"><i style="width:${(m / av.length * 100).toFixed(1)}%;background:var(--success)"></i></div>
+          ${academyNextCard(academyNext())}
+          <div class="ac-badges">${av.map(t => { const on = academyProgress(t).mastered; return `<button class="${on ? 'on' : ''}" data-act="lesson" data-id="${t.id}" aria-label="${t.name}, ${on ? 'mastered' : 'not mastered yet'}">${on ? ic('check', 'xs') : `<span class="fr-dot" style="background:${DIFF_COLORS[t.lvl]}"></span>`}${t.name}</button>`; }).join('')}</div>
           <button class="btn second block" style="margin-top:12px" data-act="academy-open">${ic('book', 'sm')}Open Academy</button>
-        </section>
+        </section>`; })()}
         ${S.owned.frames.length || li.level >= ECON.milestones.from ? `<section class="card pad20"><div class="between"><h2 class="h-sec">Avatar frames</h2><span class="muted num" style="font-size:12.5px">${S.owned.frames.length} / ${FRAMES.length}</span></div>
           <p class="muted" style="font-size:13.5px;margin:6px 0 0">Every ${ECON.milestones.every} levels after Level ${ECON.milestones.from}: a new frame and +${ECON.milestones.coins} coins.</p>
           <div class="ac-badges">${FRAMES.map(f => { const own = S.owned.frames.includes(f.id), on = S.equip.frame === f.id; return `<button class="${on ? 'on' : ''}" ${own ? `data-act="equip-frame" data-id="${f.id}"` : 'aria-disabled="true"'} aria-label="${f.n} frame, ${on ? 'in use' : own ? 'owned' : 'Level ' + f.lvl}"><span class="fr-dot" style="background:${f.c}"></span>${own ? f.n : `${f.n} · Level ${f.lvl}`}</button>`; }).join('')}</div>
@@ -5061,55 +5159,94 @@ function miniBoard(g, v = {}) {
   }).join('')}</div>`;
 }
 
-function academyRow(t) {
-  const p = academyProgress(t);
-  const right = p.mastered ? `<span class="chip ac-done">${ic('check', 'xs')}Mastered</span>` : p.available ? `<span class="chip num">${p.done}/${p.total}</span>` : '<span class="chip">Lesson</span>';
-  return `<button class="li" data-act="lesson" data-id="${t.id}"><span class="ac-ic ${p.mastered ? 'on' : ''}">${ic(p.mastered ? 'check' : 'book', 'sm')}</span><div style="flex:1;min-width:0"><div class="t">${t.name}</div><div class="s">From ${LV[t.lvl].name}${p.available ? '' : ' · practice later'}</div></div>${right}</button>`;
+const lvlStyle = lvl => `--lvl:${DIFF_COLORS[lvl]}`;
+/* progress ring: `pct` 0–1 */
+const acRing = (pct, size, stroke = 4) => { const r = size / 2 - stroke, C = 2 * Math.PI * r; return `<svg class="ac-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="${stroke}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--lvl, var(--success))" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`; };
+/* the technique to suggest next: one already started, else the easiest one not mastered */
+function academyNext() {
+  const av = TECHS.filter(t => t.hint).map(t => ({ t, p: academyProgress(t) })).filter(x => !x.p.mastered);
+  return (av.find(x => x.p.done > 0) || av.sort((a, b) => a.t.lvl - b.t.lvl)[0] || {}).t || null;
 }
-function openAcademy() {
-  const n = masteredTechs().length, avail = TECHS.filter(t => t.hint).length;
-  openSheet(`${sheetHead('Technique Academy', `Learn a technique, then solve ${practiceTotal()} practice puzzles that need it to earn its badge. ${n} of ${avail} mastered.`)}
-    ${LV.map((L, lv) => { const list = TECHS.filter(t => t.lvl === lv); return list.length ? `<div class="ac-sec">${L.name}</div><div class="list">${list.map(academyRow).join('')}</div>` : ''; }).join('')}
-    <p class="muted" style="font-size:12.5px;margin:12px 2px 0">Practice puzzles earn no coins, XP or League points. Techniques marked "practice later" have a lesson now; their practice puzzles arrive when hints can explain them.</p>`);
+function academyNextCard(t) {
+  if (!t) return '';
+  const p = academyProgress(t);
+  return `<button class="ac-next" data-act="lesson" data-id="${t.id}" style="${lvlStyle(t.lvl)}"><span class="ac-tile">${ic('book', 'sm')}</span><span class="ac-next-txt"><span class="ac-eyebrow">${p.done ? 'Continue' : 'Up next'}</span><b>${t.name}</b><span>${p.done} of ${p.total} practice puzzles · ${LV[t.lvl].name}</span></span>${ic('chev', 'sm')}</button>`;
 }
 
+let academyFilter = 'all';
+function academyRow(t) {
+  const p = academyProgress(t);
+  const end = p.mastered ? `<span class="ac-pill done">${ic('check', 'xs')}Mastered</span>`
+    : p.available ? `<span class="ac-count" aria-label="${p.done} of ${p.total} practice puzzles">${acRing(p.done / p.total, 30, 3)}<b>${p.done}</b></span>`
+    : '<span class="ac-pill">Lesson</span>';
+  return `<button class="ac-row" data-act="lesson" data-id="${t.id}" style="${lvlStyle(t.lvl)}"><span class="ac-tile ${p.mastered ? 'done' : ''}">${ic(p.mastered ? 'check' : 'book', 'sm')}</span><span class="ac-row-txt"><b>${t.name}</b><span>${t.tip}</span></span>${end}</button>`;
+}
+function academyList() {
+  const keep = t => academyFilter === 'all' || (academyFilter === 'done' ? academyProgress(t).mastered : !academyProgress(t).mastered);
+  const groups = LV.map((L, lv) => ({ L, lv, all: TECHS.filter(t => t.lvl === lv) })).filter(g => g.all.length);
+  const html = groups.map(({ L, lv, all }) => {
+    const list = all.filter(keep); if (!list.length) return '';
+    const withPractice = all.filter(t => t.hint), m = withPractice.filter(t => academyProgress(t).mastered).length;
+    return `<section class="ac-group" style="${lvlStyle(lv)}"><div class="ac-sec"><i></i>${L.name}<span>${withPractice.length ? `${m} of ${withPractice.length} mastered` : 'Lessons only'}</span></div>${list.map(academyRow).join('')}</section>`;
+  }).join('');
+  return html || `<div class="ac-empty">${ic(academyFilter === 'done' ? 'star' : 'check')}<b>${academyFilter === 'done' ? 'No badges yet' : 'Everything mastered'}</b><span>${academyFilter === 'done' ? `Finish the ${practiceTotal()} practice puzzles of a technique to earn its badge.` : 'You have every badge the Academy offers today.'}</span></div>`;
+}
+function openAcademy() {
+  const av = TECHS.filter(t => t.hint), m = masteredTechs().length;
+  openSheet(`${sheetHead('Technique Academy', 'Learn it, practise it, earn the badge.')}
+    <section class="ac-hero" style="--lvl:var(--success)">
+      <div class="ac-hero-ring">${acRing(av.length ? m / av.length : 0, 76, 7)}<div><b>${m}</b><span>of ${av.length}</span></div></div>
+      <div class="ac-hero-txt"><span class="ac-eyebrow">Your progress</span><b>${m ? `${m} technique${m > 1 ? 's' : ''} mastered` : 'Start with the basics'}</b><span>${TECHS.length} lessons, ${av.length} with practice puzzles. Each badge takes ${practiceTotal()} solves.</span></div>
+    </section>
+    ${academyNextCard(academyNext())}
+    <div class="seg ac-seg" role="radiogroup" aria-label="Show">${[['all', 'All'], ['learn', 'To learn'], ['done', 'Mastered']].map(([k, n]) => `<button role="radio" aria-checked="${academyFilter === k}" aria-pressed="${academyFilter === k}" data-act="academy-filter" data-f="${k}">${n}</button>`).join('')}</div>
+    <div id="ac-list">${academyList()}</div>
+    <p class="ac-foot">Practice puzzles earn no coins, XP or League points. "Lesson" techniques get practice puzzles once hints can explain them.</p>`);
+}
+
+/* ---- lesson ---- */
+const STEP_NAMES = ['Where to look', 'The technique', 'The answer'], STEP_SHORT = ['Look', 'Technique', 'Answer'];
 function lessonExample(t) {
   const ex = Engine.exampleFor(t.name);
-  if (!ex) return '';
-  const { g, H } = ex, s = lesson.step;
-  const views = [
-    { area: H.nudgeArea },
-    { area: H.area, proof: H.proof, target: H.i },
-    { area: H.area, proof: H.proof, place: H.i, digit: H.d }
-  ];
-  const text = [`<p class="ac-p">${H.nudge}</p>`, `<p class="ac-p">${H.technique}</p>`, `<ol class="ac-why">${H.steps.map(x => `<li>${x}</li>`).join('')}</ol>`][s];
-  const names = ['Where to look', 'The technique', 'The answer'];
-  return `<div class="ac-ex">
-    <div class="between" style="margin-bottom:8px"><b>Worked example</b><span class="muted num" style="font-size:12.5px">Step ${s + 1} of 3 · ${names[s]}</span></div>
-    ${miniBoard(g, { ...views[s], label: `Example board, step ${s + 1}: ${names[s]}` })}
-    <div class="ac-ex-text">${text}</div>
-    <div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost" style="flex:1" data-act="lesson-step" data-d="-1" ${s === 0 ? 'disabled' : ''}>Back</button><button class="btn second" style="flex:1" data-act="lesson-step" data-d="1" ${s === 2 ? 'disabled' : ''}>Next step</button></div>
-  </div>`;
+  if (!ex) return `<section class="ac-card ac-noex">${ic('book', 'sm')}<span>A worked example arrives with this technique's practice puzzles. Use the rule above and the "how to spot it" tip for now.</span></section>`;
+  const { g, H } = ex, s = lesson.step, p = academyProgress(t);
+  const views = [{ area: H.nudgeArea }, { area: H.area, proof: H.proof, target: H.i }, { area: H.area, proof: H.proof, place: H.i, digit: H.d }];
+  const legend = [[['area', 'Look here']], [['area', 'Area'], ['proof', 'Why'], ['target', 'Cell to solve']], [['area', 'Area'], ['proof', 'Why'], ['placed', 'Answer']]][s];
+  const text = [`<p>${H.nudge}</p>`, `<p>${H.technique}</p>`, `<ol>${H.steps.map(x => `<li>${x}</li>`).join('')}</ol>`][s];
+  return `<section class="ac-card">
+    <div class="ac-card-head stack"><b>Worked example</b><span>A real position from a graded puzzle</span></div>
+    <div class="ac-steps" role="tablist" aria-label="Example steps">${STEP_NAMES.map((n, k) => `<button role="tab" aria-selected="${k === s}" aria-label="Step ${k + 1}: ${n}" class="${k < s ? 'past' : ''}" data-act="lesson-goto" data-s="${k}"><em>${k < s ? ic('check', 'xs') : k + 1}</em>${STEP_SHORT[k]}</button>`).join('')}</div>
+    ${miniBoard(g, { ...views[s], label: `Example board, step ${s + 1}: ${STEP_NAMES[s]}` })}
+    <div class="ac-legend" aria-hidden="true">${legend.map(([c, n]) => `<span><i class="sw ${c}"></i>${n}</span>`).join('')}</div>
+    <div class="ac-ex-text" aria-live="polite">${text}</div>
+    <div class="ac-nav"><button class="btn ghost" data-act="lesson-step" data-d="-1" ${s === 0 ? 'disabled' : ''}>Back</button>${s < 2 ? `<button class="btn primary" data-act="lesson-step" data-d="1">Next: ${STEP_NAMES[s + 1]}</button>` : p.available ? `<button class="btn primary" data-act="practice" data-id="${t.id}">Try it yourself</button>` : `<button class="btn second" data-act="lesson-goto" data-s="0">Start over</button>`}</div>
+  </section>`;
 }
 function lessonPractice(t) {
   const p = academyProgress(t);
-  if (!p.available) return `<div class="sample-note">${ic('info', 'sm')}Hints can't explain ${t.name} yet, so there are no practice puzzles for it. The lesson is here so you can learn it now.</div>`;
-  const dots = [...Array(p.total)].map((_, k) => `<i class="${k < p.done ? 'on' : ''}"></i>`).join('');
-  return `<div class="ac-prac"><div class="between"><b>Practice</b><span class="muted num" style="font-size:12.5px">${p.done} of ${p.total}${p.mastered ? ' · badge earned' : ''}</span></div>
-    <div class="ac-dots" aria-hidden="true">${dots}</div>
-    <p class="muted" style="font-size:13px;margin:6px 0 10px">Every practice puzzle needs ${t.name} at least once. Hints explain it if you get stuck. No coins, XP or League points.</p>
-    <button class="btn primary block" data-act="practice" data-id="${t.id}">${p.mastered ? 'Practice again' : `Start practice puzzle ${p.done + 1} of ${p.total}`}</button></div>`;
+  if (!p.available) return `<section class="ac-card ac-later"><span class="ac-later-ic">${ic('lock', 'sm')}</span><div><b>Practice puzzles later</b><span>Hints can't explain ${t.name} yet, so there are no practice puzzles for it. The lesson is here so you can learn it now.</span></div></section>`;
+  const track = `<ol class="ac-track" aria-label="${p.done} of ${p.total} practice puzzles solved">${[...Array(p.total)].map((_, k) => `<li class="${k < p.done ? 'on' : k === p.done ? 'cur' : ''}">${k < p.done ? ic('check', 'xs') : k + 1}</li>`).join('')}</ol>`;
+  if (p.mastered) return `<section class="ac-card ac-prac mastered"><div class="ac-medal">${ic('check')}</div><b>Badge earned</b><span>You solved all ${p.total} ${t.name} practice puzzles.</span>${track}<button class="btn ghost block" data-act="practice" data-id="${t.id}">Practise again</button></section>`;
+  return `<section class="ac-card ac-prac"><div class="ac-card-head"><b>Practice set</b><span class="num">${p.done} of ${p.total}</span></div>${track}
+    <p>Every puzzle here needs ${t.name} at least once. Hints explain it if you get stuck. Solve all ${p.total} to earn the badge.</p>
+    <button class="btn primary block" data-act="practice" data-id="${t.id}">${p.done ? 'Continue' : 'Start'} · puzzle ${p.done + 1} of ${p.total}</button></section>`;
 }
 function renderLesson() {
   const t = TECHS.find(x => x.id === lesson.id); if (!t) return;
-  openSheet(`${sheetHead(t.name, `From ${LV[t.lvl].name}${t.launch ? '' : ' · Technique Academy'}`)}
-    <p class="ac-rule">${t.tip}</p>
-    <p class="muted" style="font-size:14px;margin:0 0 14px"><b style="color:var(--ink-2)">How to spot it:</b> ${t.spot}</p>
-    <div id="ls-ex">${lessonExample(t)}</div>
-    ${lessonPractice(t)}
-    <button class="btn block" style="height:44px;color:var(--ink-2);margin-top:8px" data-act="academy-open">${ic('book', 'sm')}All lessons</button>`);
+  const p = academyProgress(t), L = LV[t.lvl];
+  const more = TECHS.filter(x => x.lvl === t.lvl && x.id !== t.id);
+  openSheet(`${sheetHead(t.name, `${L.name} · ${t.launch ? 'core technique' : 'advanced technique'}`, { back: 'academy-open', backLabel: 'All lessons' })}
+    <div class="ac-lesson" style="${lvlStyle(t.lvl)}">
+      <div class="ac-tags"><span class="ac-pill lvl">${L.name}</span>${t.hint ? `<span class="ac-pill">${ic('bulb', 'xs')}Hints explain it</span>` : ''}${p.mastered ? `<span class="ac-pill done">${ic('check', 'xs')}Mastered</span>` : ''}</div>
+      <section class="ac-rule"><span class="ac-eyebrow">The rule</span><p>${t.tip}</p></section>
+      <section class="ac-spot"><span class="ac-spot-ic">${ic('target', 'sm')}</span><div><span class="ac-eyebrow">How to spot it</span><p>${t.spot}</p></div></section>
+      <div id="ls-ex">${lessonExample(t)}</div>
+      ${lessonPractice(t)}
+      ${more.length ? `<section class="ac-related"><span class="ac-eyebrow">More at ${L.name}</span><div>${more.map(x => `<button class="ac-chip" data-act="lesson" data-id="${x.id}">${academyProgress(x).mastered ? ic('check', 'xs') : ''}${x.name}</button>`).join('')}</div></section>` : ''}
+    </div>`);
 }
 function openLesson(id) { lesson = { id, step: 0 }; renderLesson(); }
+function setLessonStep(s) { lesson.step = Math.max(0, Math.min(2, s)); $('#ls-ex').innerHTML = lessonExample(TECHS.find(x => x.id === lesson.id)); }
 
 function startPractice(id) {
   const t = TECHS.find(x => x.id === id), p = academyProgress(t);
@@ -5131,7 +5268,9 @@ function academyRecord(id, key) {
 ACTIONS['academy'] = () => { const t = G && G.hint && TECHS.find(x => x.name === G.hint.H.tech); if (t) openLesson(t.id); else openAcademy(); };
 ACTIONS['academy-open'] = () => openAcademy();
 ACTIONS['lesson'] = t => openLesson(t.dataset.id);
-ACTIONS['lesson-step'] = t => { lesson.step = Math.max(0, Math.min(2, lesson.step + +t.dataset.d)); const tt = TECHS.find(x => x.id === lesson.id); $('#ls-ex').innerHTML = lessonExample(tt); };
+ACTIONS['lesson-step'] = t => setLessonStep(lesson.step + +t.dataset.d);
+ACTIONS['lesson-goto'] = t => setLessonStep(+t.dataset.s);
+ACTIONS['academy-filter'] = t => { academyFilter = t.dataset.f; $$('.ac-seg button').forEach(b => { const on = b.dataset.f === academyFilter; b.setAttribute('aria-checked', on); b.setAttribute('aria-pressed', on); }); $('#ac-list').innerHTML = academyList(); };
 ACTIONS['practice'] = t => startPractice(t.dataset.id);
 /* Settings screen. */
 /* ---------------- SETTINGS ---------------- */
