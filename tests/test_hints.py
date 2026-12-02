@@ -76,7 +76,7 @@ async def test_hints_explain_every_technique(b):
     r = await pg.evaluate("""(()=>{const seen={}; let wrong=0, unexplained=0;
       for (let lv=2; lv<6; lv++) for (let s=1; s<=100; s++) { const p=Engine.generate(lv, s*7919+lv), g=p.puzzle.slice();
         while (g.some(v=>!v)) { const H=Engine.explain(g,p.solution); if (H.d!==p.solution[H.i]||g[H.i]) wrong++; if (H.tech==='Candidate check') unexplained++; seen[H.tech]=1; g[H.i]=H.d; } }
-      return {wrong, unexplained, missing: TECHS.filter(t=>t.hint&&!seen[t.name]).map(t=>t.name)}})()""")
+      return {wrong, unexplained, missing: TECHS.filter(t=>t.hint&&!t.variant&&!seen[t.name]).map(t=>t.name)}})()""")
     expect(r['wrong'] == 0 and r['unexplained'] == 0 and not r['missing'], f"hint sweep {r}")
     expect(not errors, errors)
 

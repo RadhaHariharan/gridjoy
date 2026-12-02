@@ -9,6 +9,7 @@ Open `dist/gridjoy.html` in Chrome or Safari. On a desktop you get the preview t
 - **Preview bar** (drag it by the dots on its left): device sizes on the first row; sample data, fresh start, theme and the Inspector on the second.
 - **Inspector → Explain**: every formula (coins, score, XP, hints, daily and streak, leagues, earn and spend) with live calculators.
 - **Inspector → Dev mode**: change real saved data and simulate real wins to test any scenario, including every hint and league outcome.
+- **Killer Sudoku** (Games tab): a Sudoku variant with cages, six levels, hints that explain cage logic, and a 3-step how to play.
 - **Inspector → Technique of the day**: today's technique, the next 7 days, and every technique the app teaches. "Show on Home" puts any of them on the Home card in the device.
 
 ## Develop

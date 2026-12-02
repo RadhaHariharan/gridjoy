@@ -1,13 +1,19 @@
 /* Starting, resuming and saving a puzzle. */
 let G = null;
+// Sudoku variants share this screen, the levels and the rewards. Stats are kept per variant.
+const variantName = v => v === 'killer' ? 'Killer' : '';
+const levelLabel = (lvl, v) => (v ? variantName(v) + ' · ' : '') + LV[lvl].name;
+const levelTech = (lvl, v) => v === 'killer' ? Killer.SPEC[lvl].desc : LV[lvl].tech;
+const statKey = (lvl, v) => (v ? v + '-' : '') + LV[lvl].id;
 function newGame(levelIdx, opts = {}) {
   const daily = !!opts.daily;
   const seed = opts.seed ?? (daily ? Engine.hashStr('gridjoy-daily-' + opts.dayKey) : (Math.random() * 2 ** 31) | 0);
   const lvl = daily ? dailyLevel(opts.dayKey || dayKey()) : levelIdx;
   // opts.puzzle: a fresh puzzle from game/puzzle-pool.js (the normal path); otherwise Academy's bank puzzle, or a seeded bank puzzle (tests, Dev mode)
-  const p = opts.puzzle || (opts.bank ? Engine.fromBank(opts.bank.level, opts.bank.idx, seed) : Engine.generate(lvl, seed));
+  const p = opts.puzzle || (opts.variant === 'killer' ? Killer.generate(lvl, seed, { fixed: true }) : opts.bank ? Engine.fromBank(opts.bank.level, opts.bank.idx, seed) : Engine.generate(lvl, seed));
   G = {
     level: lvl, seed, daily, dayKey: opts.dayKey || null, practice: !!opts.practice, duelId: opts.duelId || null, academy: opts.academy || null, bankIdx: p.bankIdx ?? null,
+    variant: opts.variant || null, cages: p.cages || null, cageOf: p.cageOf || null,
     puzzle: p.puzzle, solution: p.solution, values: p.puzzle.slice(), notes: new Array(81).fill(0),
     given: p.puzzle.map(v => !!v), mistakes: 0, hintsL1: 0, hintsL2: 0, hintsL3: 0, paidHints: 0, time: 0, started: false,
     paused: false, sel: -1, undo: [], redo: [], score: 0, combo: 0, lastCorrect: 0, errors: [], notesMode: false, lock: 0,

@@ -4,7 +4,7 @@ from helpers import *
 async def test_practice_sets_and_examples(b):
     pg, errors = await page(b, 1440, 900, preview='phone')
     r = await pg.evaluate("""(()=>{const bad=[];
-      for (const t of TECHS.filter(t=>t.hint)) {
+      for (const t of TECHS.filter(practiceable)) {
         const set=Engine.practiceSet(t.name, ECON.academy.practice), ex=Engine.exampleFor(t.name);
         if (set.length!==ECON.academy.practice) bad.push(t.name+': '+set.length+' practice puzzles');
         for (const p of set) { const q=Engine.fromBank(p.level,p.idx,7); if (!Engine.grade(q.puzzle).used.includes(t.name)) bad.push(t.name+': practice puzzle does not need it'); }
@@ -51,7 +51,7 @@ async def test_profile_academy_card(b):
         pg, errors = await page(b, 375, 667, setup, preview='se')
         if not want_next: await pg.evaluate("DEV_ACTIONS.academy('all')")
         await pg.evaluate("closeSheet(true); showTab('profile')"); await pg.wait_for_timeout(250)
-        r = await pg.evaluate("""(()=>{ const c=document.querySelector('#tab-profile .acp'), cr=c.getBoundingClientRect(), av=TECHS.filter(t=>t.hint);
+        r = await pg.evaluate("""(()=>{ const c=document.querySelector('#tab-profile .acp'), cr=c.getBoundingClientRect(), av=TECHS.filter(practiceable);
           const levels=[...c.querySelectorAll('.acp-lvl em')].map(e=>e.textContent), expectL=LV.map((L,lv)=>av.filter(t=>t.lvl===lv)).filter(x=>x.length).map(x=>`${x.filter(t=>academyProgress(t).mastered).length}/${x.length}`);
           const next=c.querySelector('.acp-next'), nx=academyNext();
           return { levelsOk: JSON.stringify(levels)===JSON.stringify(expectL), nextOk: nx ? next && next.dataset.id===nx.id : !!c.querySelector('.acp-done'),

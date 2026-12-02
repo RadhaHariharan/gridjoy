@@ -44,14 +44,14 @@ function finishGame() {
   let xp = X.xp; const xpLines = X.lines;
   if (!replay && S.firstPlayDay !== today) S.firstPlayDay = today;
   // stats
-  const sk = L.id; const s = S.stats[sk] || (S.stats[sk] = { played: 0, won: 0, best: 0, total: 0, perfect: 0 });
+  const sk = statKey(G.level, G.variant); const s = S.stats[sk] || (S.stats[sk] = { played: 0, won: 0, best: 0, total: 0, perfect: 0 });
   s.played++; s.won++; s.total += t; S.mistTotal = (S.mistTotal || 0) + G.mistakes; const pb = !s.best || t < s.best; if (pb) s.best = t; if (perfect) { s.perfect++; S.perfects++; }
   S.completed++; S.solvesToday.byLevel[G.level] = (S.solvesToday.byLevel[G.level] || 0) + 1;
   if (pct <= .5) S.fastest++;
   if (G.daily && !S.dailyDone[G.dayKey]) S.dailyDone[G.dayKey] = { t, m: G.mistakes, h: G.hintsL2 + G.hintsL3 };
   S.bestStreak = Math.max(S.bestStreak, streak());
   // techniques this puzzle needed (skill profile), and Academy practice progress
-  const needed = Engine.grade(G.puzzle).used;
+  const needed = (G.cages ? Killer.grade(G) : Engine.grade(G.puzzle)).used;
   for (const n of needed) S.techSeen[n] = (S.techSeen[n] || 0) + 1;
   const academy = G.academy ? academyRecord(G.academy, `${G.level}:${G.bankIdx}`) : null;
   logSkills();
@@ -66,7 +66,7 @@ function finishGame() {
     const du = S.duels.find(d => d.id === G.duelId);
     if (du) { const mine = t + 30 * (G.mistakes + G.hintsL2 + G.hintsL3), theirs = du.oppTime + 30 * du.oppPen; du.myTime = t; du.myPen = G.mistakes + G.hintsL2 + G.hintsL3; du.status = mine <= theirs ? 'won' : 'lost'; duelRes = du; S.xp += du.status === 'won' ? 30 : 10; }
   }
-  const result = { L, t, coins, lines, xp, xpLines, score, perfect, pb, lvlCoins, before, after, replay, daily: G.daily, mistakes: G.mistakes, hints: G.hintsL2 + G.hintsL3, duelRes, best: s.best, level: G.level, academy, newFrames, needed, simple: S.completed <= ECON.intro.simpleWins };
+  const result = { L, t, coins, lines, xp, xpLines, score, perfect, pb, lvlCoins, before, after, replay, daily: G.daily, mistakes: G.mistakes, hints: G.hintsL2 + G.hintsL3, duelRes, best: s.best, level: G.level, variant: G.variant, academy, newFrames, needed, simple: S.completed <= ECON.intro.simpleWins };
   if (after > before && UNLOCKS.some(u => u[0] > before && u[0] <= after)) S.pendingUnlock = { from: before, to: after };
   const finished = G; G.finished = true; S.game = null; save();
   sound('win'); if (st.celebrations !== 'off' && st.motion !== 'reduce') confetti(st.celebrations === 'simple' ? 24 : 70);
@@ -80,9 +80,9 @@ function confetti(n) {
 }
 function winSheet(R, g) {
   const li = levelInfo();
-  const share = `GridJoy ${R.daily ? 'Daily ' + g.dayKey : R.L.name} · ${fmtShort(R.t)} · ${R.mistakes} mistake${R.mistakes === 1 ? '' : 's'} · ${R.hints} hint${R.hints === 1 ? '' : 's'}`;
+  const share = `GridJoy ${R.daily ? 'Daily ' + g.dayKey : levelLabel(R.level, R.variant)} · ${fmtShort(R.t)} · ${R.mistakes} mistake${R.mistakes === 1 ? '' : 's'} · ${R.hints} hint${R.hints === 1 ? '' : 's'}`;
   let doubled = false;
-  openSheet(`<header class="sh-head win-hero"><button class="icon-btn sh-close win-x" data-act="close-sheet" aria-label="Close">${ic('close', 'sm')}</button><div class="win-badge">${ic('check')}</div><h2 id="sheet-title" style="font-size:26px">${R.perfect ? 'Perfect solve!' : 'Solved!'}</h2><div class="muted" style="font-size:14px">${R.daily ? 'Daily challenge · ' : ''}${R.L.name}${R.pb ? ' · new personal best' : ''}</div></header>
+  openSheet(`<header class="sh-head win-hero"><button class="icon-btn sh-close win-x" data-act="close-sheet" aria-label="Close">${ic('close', 'sm')}</button><div class="win-badge">${ic('check')}</div><h2 id="sheet-title" style="font-size:26px">${R.perfect ? 'Perfect solve!' : 'Solved!'}</h2><div class="muted" style="font-size:14px">${R.daily ? 'Daily challenge · ' : ''}${levelLabel(R.level, R.variant)}${R.pb ? ' · new personal best' : ''}</div></header>
     ${R.duelRes ? `<div class="sample-note" style="margin-top:12px;justify-content:center;border-style:solid;background:${R.duelRes.status === 'won' ? 'var(--success-soft)' : 'var(--error-soft)'}">${ic('sword', 'sm')}<b>${R.duelRes.status === 'won' ? 'You beat' : 'You lost to'} ${esc(R.duelRes.opp)}</b> · ${fmtShort(R.duelRes.myTime)} vs ${fmtShort(R.duelRes.oppTime)} (sample opponent)</div>` : ''}
     <div class="statgrid" style="margin:16px 0 10px"><div class="stat"><span>Time</span><b class="num">${fmtShort(R.t)}</b><small>Best ${fmtShort(R.best)}</small></div><div class="stat"><span>Mistakes</span><b>${R.mistakes}</b><small>${R.hints} hint${R.hints === 1 ? '' : 's'}</small></div><div class="stat"><span>Score</span><b class="num">${nf(R.score)}</b><small>League points</small></div></div>
     ${R.academy ? `<section class="ac-card ac-prac${R.academy.justMastered ? ' mastered' : ''}" style="margin:0 0 10px;${lvlStyle(R.level)}">${R.academy.justMastered ? `<div class="ac-medal">${ic('check')}</div><b>${R.academy.name} mastered</b><span>Badge earned. It's on your Profile.</span>` : `<div class="ac-card-head"><b>${R.academy.name} practice</b><span class="num">${R.academy.done} of ${R.academy.total}</span></div>`}<ol class="ac-track" style="margin:0">${[...Array(R.academy.total)].map((_, k) => `<li class="${k < R.academy.done ? 'on' : ''}">${k < R.academy.done ? ic('check', 'xs') : k + 1}</li>`).join('')}</ol></section>` : ''}
@@ -100,7 +100,7 @@ function winSheet(R, g) {
   const db = $('#w-double'); if (db) db.onclick = () => { if (doubled) return; showAd(`+${R.coins} coins`, () => { doubled = true; S.coins += R.coins; save(); db.disabled = true; db.innerHTML = `${ic('check', 'sm')}Doubled: +${R.coins * 2} coins`; $('#w-coins').textContent = '+' + R.coins * 2; const s = $('#w-coins-s'); if (s) s.textContent = '+' + R.coins * 2; }); };
   $('#w-share').onclick = async () => { try { if (navigator.share) await navigator.share({ text: share }); else { await navigator.clipboard.writeText(share); toast('Result copied to clipboard'); } } catch (e) { toast(share); } };
   if (R.academy && !R.academy.mastered) $('#w-next').textContent = 'Next practice puzzle';
-  $('#w-next').onclick = () => { closeSheet(true); if (R.academy && !R.academy.mastered) startPractice(R.academy.id); else if (R.academy) openLesson(R.academy.id); else startGameFlow(R.daily ? S.lastDiff : R.level); };
+  $('#w-next').onclick = () => { closeSheet(true); if (R.academy && !R.academy.mastered) startPractice(R.academy.id); else if (R.academy) openLesson(R.academy.id); else startGameFlow(R.daily ? S.lastDiff : R.level, R.variant ? { variant: R.variant } : {}); };
   $('#w-home').onclick = () => { closeSheet(true); showTab('home'); };
   if (R.academy && R.academy.justMastered) setTimeout(() => toast(`Badge earned: ${R.academy.name}`), 600);
   if (R.after > R.before) setTimeout(() => toast(`Level ${R.after} reached · ${titleFor(R.after)}${R.newFrames.length ? ` · ${R.newFrames.map(f => f.n).join(', ')} avatar frame` : ''}`), 900);

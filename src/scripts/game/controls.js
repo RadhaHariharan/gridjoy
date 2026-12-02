@@ -1,15 +1,15 @@
 /* Difficulty picker, play-screen buttons, in-game settings and keyboard shortcuts. */
 /* ---- game options (pause menu) ---- */
-function pickDifficulty() {
-  const cur = S.lastDiff;
-  openSheet(`${sheetHead('New game', 'Each level is graded by the techniques it needs, not by how many numbers are given.')}
-  <div class="dl" role="radiogroup" aria-label="Difficulty">${LV.map((L, i) => { const s = S.stats[L.id]; return `<button class="dl-row" data-lv="${i}" role="radio" aria-checked="${i === cur}">
+function pickDifficulty(variant) {
+  const cur = variant === 'killer' ? (S.lastKiller ?? 2) : S.lastDiff;
+  openSheet(`${sheetHead(variant === 'killer' ? 'New Killer game' : 'New game', variant === 'killer' ? 'Cages add up to their sums, with no repeats. Every puzzle is solved by logic alone.' : 'Each level is graded by the techniques it needs, not by how many numbers are given.')}
+  <div class="dl" role="radiogroup" aria-label="Difficulty">${LV.map((L, i) => { const s = S.stats[statKey(i, variant)]; return `<button class="dl-row" data-lv="${i}" role="radio" aria-checked="${i === cur}">
     <span class="meter" aria-hidden="true" style="--lv:${DIFF_COLORS[i]}">${[0, 1, 2, 3, 4, 5].map(k => `<i class="${k <= i ? 'on' : ''}" style="height:${8 + k * 3}px"></i>`).join('')}</span>
-    <span class="nm"><b>${L.name}</b><span>${L.tech}</span></span>
+    <span class="nm"><b>${L.name}</b><span>${levelTech(i, variant)}</span></span>
     <span class="rt"><b class="num">${s && s.best ? fmtShort(s.best) : L.par + ' min'}</b><span>${s && s.best ? 'your best' : 'par time'}</span></span>
     ${ic('chev', 'xs')}</button>`; }).join('')}</div>
   <p class="muted" style="font-size:12.5px;text-align:center;margin:14px 0 0">Every puzzle has exactly one solution · up to ${Math.round(LV[LV.length - 1].base * ECON.coins.speed[0][1] * ECON.coins.accuracy.none)} coins on ${LV[LV.length - 1].name}</p>`);
-  $$('#sheet-body [data-lv]').forEach(b => b.onclick = () => { closeSheet(true); S.lastDiff = +b.dataset.lv; save(); startGameFlow(+b.dataset.lv); });
+  $$('#sheet-body [data-lv]').forEach(b => b.onclick = () => { closeSheet(true); if (variant === 'killer') S.lastKiller = +b.dataset.lv; else S.lastDiff = +b.dataset.lv; save(); startGameFlow(+b.dataset.lv, variant ? { variant } : {}); });
 }
 
 /* ---- delegated actions ---- */

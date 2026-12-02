@@ -105,6 +105,8 @@ function makeEngine() {
     { id: 'xyz-wing', name: 'XYZ-Wing', lvl: 4, launch: false, hint: false, tip: 'A cell with candidates XYZ sees an XZ cell and a YZ cell: any cell that sees all three can\'t be Z.', spot: 'Look for a three-candidate cell next to two two-candidate cells that share its numbers.' },
     { id: 'w-wing', name: 'W-Wing', lvl: 4, launch: false, hint: false, tip: 'Two cells with the same two candidates, linked by a number with only two spots: cells that see both can\'t hold their other number.', spot: 'Find two matching pairs that are not in the same unit, then look for a two-spot link between them.' },
     { id: 'finned-x-wing', name: 'Finned X-Wing', lvl: 4, launch: false, hint: false, tip: 'An X-Wing with one extra candidate, the fin. Remove the number only from cells that see the fin as well.', spot: 'Look for an almost-X-Wing where one row has an extra candidate in the same box as a corner.' },
+    { id: 'cage-combination', name: 'Cage combination', lvl: 0, launch: false, hint: true, variant: 'killer', tip: 'In Killer Sudoku, a cage can only hold numbers that add up to its sum without repeating. A 2-cell cage of 3 must be 1 and 2.', spot: 'Look for small cages with very low or very high sums: they have only one or two possible sets of numbers.' },
+    { id: 'rule-of-45', name: 'Rule of 45', lvl: 2, launch: false, hint: true, variant: 'killer', tip: 'Every row, column and box adds up to 45. Subtract the cages that sit fully inside it, and what is left is the value of the remaining cell.', spot: 'Find a row, column or box that is covered by whole cages except for one cell, or with one cage cell sticking out.' },
     { id: 'swordfish', name: 'Swordfish', lvl: 4, launch: false, hint: true, tip: 'An X-Wing across three rows and three columns: remove the number from the rest of those columns.', spot: 'Find a number that fits in two or three cells in each of three rows, all inside the same three columns.' },
     { id: 'jellyfish', name: 'Jellyfish', lvl: 5, launch: false, hint: false, tip: 'An X-Wing across four rows and four columns: remove the number from the rest of those columns.', spot: 'Find a number that fits in two to four cells in each of four rows, all inside the same four columns.' },
     { id: 'xy-wing', name: 'XY-Wing', lvl: 5, launch: false, hint: true, tip: 'A two-candidate cell sees two others that share a third number; any cell that sees both of those can\'t be that number.', spot: 'Look for three two-candidate cells: AB in the middle, AC and BC around it.' },
@@ -462,24 +464,27 @@ function makeEngine() {
   // · 4 XY-Wing, Coloring, Chains · 5 needs more than these.
   const FINDER_GRADE = [1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4];
   const GRADES = ['Singles only', 'A Pointing, Naked or Hidden Pair', 'Box-Line Reduction or a Naked or Hidden Triple', 'An X-Wing or Swordfish', 'An XY-Wing, coloring or a chain', 'A technique beyond chains and coloring'];
-  function grade(puz) {
-    const g = puz.slice(), cand = baseCands(g), used = new Set();
+  // `ext` (variants such as Killer): { finders: [{ f, grade }] } run before the classic finders. Finders get (cand, g).
+  const finderList = ext => ext ? [...ext.finders.map(x => x.f), ...FINDERS] : FINDERS;
+  const gradeList = ext => ext ? [...ext.finders.map(x => x.grade), ...FINDER_GRADE] : FINDER_GRADE;
+  function grade(puz, ext) {
+    const g = puz.slice(), cand = baseCands(g), used = new Set(), FL = finderList(ext), GL = gradeList(ext);
     let hardest = 0;
     const place = (i, d) => { g[i] = d; cand[i] = 0; for (const p of PEERS[i]) cand[p] &= ~(1 << d); };
-    for (let guard = 0; guard < 400; guard++) {
+    for (let guard = 0; guard < 900; guard++) {
       if (g.every(v => v)) return { grade: hardest, used: [...used] };
       const s = findSingle(g, cand);
       if (s) { used.add(s.tech); place(s.i, s.d); continue; }
       let moved = false;
-      for (let f = 0; f < FINDERS.length && !moved; f++) {
-        const list = FINDERS[f](cand);
+      for (let f = 0; f < FL.length && !moved; f++) {
+        const list = FL[f](cand, g);
         if (!list.length) continue;
         for (const e of list) for (const [i, m] of e.removes) cand[i] &= ~m;
-        hardest = Math.max(hardest, FINDER_GRADE[f]); used.add(list[0].tech); moved = true;
+        hardest = Math.max(hardest, GL[f]); used.add(list[0].tech); moved = true;
       }
       if (!moved) break;
     }
-    return { grade: 5, used: [...used] };
+    return { grade: 5, used: [...used], stuck: { g, cand } }; // where logic stopped (Killer uses it to place starting numbers)
   }
 
   // `base` = candidates from the placed numbers only. When the player's notes removed more, the text says so.
@@ -531,7 +536,7 @@ function makeEngine() {
     return {
       i: s.i, d: s.d, tech: e.tech, proof: e.pattern.slice(), area: [...new Set([...e.area, ...(s.cells || [])])],
       nudge: e.nudge, nudgeArea: [...new Set(e.area)],
-      technique: `${{ Chains: "There's a chain here.", Coloring: 'Coloring works here.' }[e.tech] || `There's ${/^[AEIOX]/.test(e.tech) ? 'an' : 'a'} ${e.tech} here.`} ${e.text} ${then}`,
+      technique: `${{ Chains: "There's a chain here.", Coloring: 'Coloring works here.', 'Cage combination': 'Use the cage sum here.', 'Rule of 45': 'The Rule of 45 works here.' }[e.tech] || `There's ${/^[AEIOX]/.test(e.tech) ? 'an' : 'a'} ${e.tech} here.`} ${e.text} ${then}`,
       steps: [...(before ? [before] : []), e.text, then, s.tech === 'Naked Single' ? `So the answer is ${s.d}.` : `So the ${s.d} goes in ${cellName(s.i)}.`],
       missing: null
     };
@@ -539,7 +544,7 @@ function makeEngine() {
   // `notes` (optional): the player's pencil marks per cell. Where a cell has notes, the hint works from them,
   // so it matches what the player sees. Notes that leave out a cell's answer are ignored here; the game
   // flags those first with a free Note check (badNote).
-  function explain(g, solution, notes) {
+  function explain(g, solution, notes, ext) {
     const base = baseCands(g);
     let cand = base.map((m, i) => notes && notes[i] && !g[i] && notes[i] & (1 << solution[i]) ? m & notes[i] : m);
     const s0 = findSingle(g, cand);
@@ -547,8 +552,8 @@ function makeEngine() {
     const earlier = [];
     for (let round = 0; round < 30; round++) {
       let moved = false;
-      for (const find of FINDERS) {
-        const list = find(cand).filter(e => e.removes.every(([i, m]) => !(m & (1 << solution[i])))); // guard: never remove the real answer
+      for (const find of finderList(ext)) {
+        const list = find(cand, g).filter(e => e.removes.every(([i, m]) => !(m & (1 << solution[i])))); // guard: never remove the real answer
         if (!list.length) continue;
         for (const e of list) { // one step that unlocks a single on its own makes the clearest hint
           const s = findSingle(g, applyElim(cand, e));
@@ -576,6 +581,7 @@ function makeEngine() {
     };
   }
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  return { ROW, COL, BOX, UNITS, PEERS, LEVELS, TECHNIQUES, TOD_SET, techOfDay, rng, hashStr, generate, generateGraded, fromBank, practiceSet, exampleFor, countSolutions, solve, candidates, digitsOf, explain, badNote, findSingle, grade, GRADES };
+  return { ROW, COL, BOX, UNITS, PEERS, LEVELS, TECHNIQUES, TOD_SET, techOfDay, rng, hashStr, generate, generateGraded, fromBank, practiceSet, exampleFor, countSolutions, solve, candidates, digitsOf, explain, badNote, findSingle, grade, GRADES,
+    util: { bitCount, fullGrid, shuffle, ALL_UNITS, cellName, unitName, listAnd, cellsText, cap } };
 }
 const Engine = makeEngine();

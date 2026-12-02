@@ -38,7 +38,7 @@ function renderHome() {
     ${nextBadges()}
     </div></div>
     <div class="h2-actions">
-      ${g ? `<div class="act-pair"><button class="btn second big" data-act="new-game"><span class="big-txt"><b>New game</b></span></button><button class="btn primary big" data-act="continue"><span class="big-txt"><b>Continue</b><small>${LV[g.level].name} · ${fmt(g.time)}</small></span></button></div>`
+      ${g ? `<div class="act-pair"><button class="btn second big" data-act="new-game"><span class="big-txt"><b>New game</b></span></button><button class="btn primary big" data-act="continue"><span class="big-txt"><b>Continue</b><small>${levelLabel(g.level, g.variant)} · ${fmt(g.time)}</small></span></button></div>`
       : `<button class="btn primary big" data-act="new-game"><span class="big-txt"><b>New game</b><small>Last played: ${LV[S.lastDiff].name}</small></span></button>`}
     </div>
   </div>`;

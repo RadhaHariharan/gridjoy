@@ -12,6 +12,9 @@ const BADGES = [
   { id: 'expert', n: 'Expert', i: 'trophy', c: '--xp', ok: () => (S.stats.expert || {}).won >= 1, d: 'Solve an Expert puzzle.' },
   { id: 'master', n: 'Master', i: 'crown', c: '--coin', ok: () => (S.stats.master || {}).won >= 1, d: 'Solve a Master puzzle.' },
   { id: 's30', n: '30-day streak', i: 'flame', c: '--error', ok: () => Math.max(S.bestStreak, streak()) >= 30, d: 'Solve the daily 30 days in a row.' },
+  { id: 'killer1', n: 'Cage opener', i: 'grid', c: '--error', ok: () => LV.some((L, i) => (S.stats[statKey(i, 'killer')] || {}).won), d: 'Solve your first Killer Sudoku.' },
+  { id: 'killerhard', n: 'Cage crusher', i: 'target', c: '--error', ok: () => LV.some((L, i) => i >= 3 && (S.stats[statKey(i, 'killer')] || {}).won), d: 'Solve a Killer Sudoku on Hard or harder.' },
+  { id: 'killerperfect', n: 'Clean cages', i: 'star', c: '--error', ok: () => LV.some((L, i) => (S.stats[statKey(i, 'killer')] || {}).perfect), d: 'Finish a Killer Sudoku with no mistakes and no hints.' },
   { id: 'hundred', n: 'Centurion', i: 'grid', c: '--accent', ok: () => S.completed >= 100, d: 'Finish 100 puzzles.' }
 ];
 function skills() {
@@ -22,7 +25,7 @@ function skills() {
   // Technique: each technique counts fully once mastered in the Academy, and up to half from solved puzzles that
   // needed it (a tenth per puzzle). Harder techniques weigh more (first difficulty that needs it + 1).
   let tw = 0, tg = 0;
-  TECHS.filter(t => t.hint).forEach(t => { const w = t.lvl + 1; tw += w; tg += w * (academyProgress(t).mastered ? 1 : Math.min(.5, (S.techSeen[t.name] || 0) * .1)); });
+  TECHS.filter(practiceable).forEach(t => { const w = t.lvl + 1; tw += w; tg += w * (academyProgress(t).mastered ? 1 : Math.min(.5, (S.techSeen[t.name] || 0) * .1)); });
   const technique = Math.round(100 * tg / tw);
   const consistency = Math.min(100, Math.round(streak() * 6 + Math.max(S.bestStreak, streak()) * 2 + Math.min(30, S.completed / 4)));
   return [['Speed', speed], ['Accuracy', accuracy], ['Technique', technique], ['Consistency', consistency]];
@@ -42,7 +45,7 @@ function logSkills() {
 /* Technique Academy card: mastery by difficulty, what to do next, and the badge shelf (earned first). */
 const ACP_SHELF = 5; // badge tiles in one row: the 4 most relevant, then "+N more"
 function academyProfileCard() {
-  const av = TECHS.filter(t => t.hint), prog = new Map(av.map(t => [t, academyProgress(t)])), m = [...prog.values()].filter(p => p.mastered).length;
+  const av = TECHS.filter(practiceable), prog = new Map(av.map(t => [t, academyProgress(t)])), m = [...prog.values()].filter(p => p.mastered).length;
   const levels = LV.map((L, lv) => { const ts = av.filter(t => t.lvl === lv); return { L, lv, n: ts.length, m: ts.filter(t => prog.get(t).mastered).length }; }).filter(x => x.n);
   const next = academyNext(), np = next && prog.get(next);
   const shelf = [...av].sort((a, b) => (prog.get(b).mastered - prog.get(a).mastered) || (prog.get(b).done - prog.get(a).done) || (a.lvl - b.lvl));

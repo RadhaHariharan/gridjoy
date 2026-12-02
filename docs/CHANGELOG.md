@@ -2,6 +2,25 @@
 
 Newest first. Every task adds an entry. The format is in AGENTS.md §16.
 
+## 2026-12-02 — Killer Sudoku (Sudoku variant)
+- New: Killer Sudoku in the Games tab, as a Sudoku variant. The PRD lists Killer under "P2: Variants", not among the mini-games. It uses the Sudoku screen, the six levels, rewards, League points, hints, Check my board and the loader.
+- Engine (`engine/killer.js`, UI-free; the worker runs it too):
+  - Cages over a full grid: no repeats, no one-cell cages.
+  - Solved and graded by logic: Cage combination (including digits every combination needs), Rule of 45 (one or two leftover cells), then all classic techniques. Solving by logic also proves exactly one solution.
+  - When logic gets stuck, a starting number goes in the cell it is least sure about, and several cage layouts are compared. This keeps starting numbers low: about 0.6 on Medium, 3 on Hard, 5–6 on Expert and Master.
+  - Killer has its own level ladder (`Killer.SPEC`): cage sizes, technique range and starting numbers, each with a one-line description. Killer difficulty comes from cage logic, not the classic X-Wing scale.
+- Measured: each puzzle takes at most about 1.2 s in the background worker. Checked by hand: 72 puzzles, all valid, all solved by hints alone, with no unexplained step.
+- Board: dotted cage outlines, sums in the corner, the selected cell's cage tinted, notes moved below the sum. Conflicts mode flags repeats in a cage and sums that go over (or, when full, miss) the target.
+- Hints: "Use the cage sum here…" and "The Rule of 45 works here…", with the cage or the leftover cells highlighted.
+- Games tab card with Play and How to play (3 slides, shown the first time); a Killer level picker; stats kept separately (`killer-<level>`); 3 badges (Cage opener, Cage crusher, Clean cages).
+- Academy lessons for Cage combination and Rule of 45, with a worked example on a mini board with cages. You practise them in Killer Sudoku; they don't count toward Academy badges.
+- Files: src/scripts/engine/killer.js (new), engine/sudoku.js (`ext` finders for `explain`/`grade`, `util`, stuck state, Killer techniques), game/setup.js, board.js, controls.js, hints.js, outcome.js, puzzle-pool.js, screens/games.js, profile.js, academy.js, home.js, core/state.js; styles game/board.css, screens/games.css, screens/academy.css; manifest; AGENTS.md §1, §5.2, §5.3, §9, §14.2; README.
+- Rules/numbers: none (Killer uses the same rewards per level).
+- Tests: new test_killer.py (valid and graded puzzles at every level, play flow, conflicts, stats and badge, background pool, lessons). Visual: a Killer board added (64 → 68 screens).
+- Full suite: 47 of 47 pass. Seen again once: a desktop Inspector screenshot (desk_ins_live) shifted by a fraction of a pixel in one full run and passed twice on rerun.
+- PRD: Killer is P2 in the PRD; built early at the user's request.
+- Follow-ups: if the desktop screenshot flicker keeps coming back, capture desk_* screens after an extra layout pause.
+
 ## 2026-12-02 — Profile: Technique Academy card redesign
 - The card now shows, top to bottom:
   - a header with an icon, title and "3 of 13 badges earned";

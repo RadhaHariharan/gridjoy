@@ -36,7 +36,7 @@ function openHint() {
     $('#h-refill').onclick = () => { pushUndo(); G.notes[bad] = Engine.candidates(G.values, bad); saveGame(); closeHint(); };
     return;
   }
-  const H = Engine.explain(G.values, G.solution, G.notes);
+  const H = G.cages ? Killer.explain(G.values, G.solution, G.notes, G) : Engine.explain(G.values, G.solution, G.notes);
   if (!H) return;
   const noNudge = G.hintsL1 >= ECON.hints.nudgePerPuzzle; // free nudges are limited per puzzle (PRD)
   G.hint = { H, level: 1, noNudge }; if (!noNudge) G.hintsL1++;

@@ -633,6 +633,18 @@ svg.i.xs{width:15px;height:15px}
 .game-card p{margin:0;font-size:12.5px;color:var(--ink-3);line-height:1.35}
 .game-card .lock{position:absolute;top:22px;right:22px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center}
 .game-card.locked .game-art{filter:grayscale(.85) opacity(.7)}
+/* Killer Sudoku card and its how-to-play sheet */
+.killer-game{align-items:flex-start}
+.kg-art{width:84px;height:84px;border-radius:20px;background:#C2410C;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);padding:9px;flex:none;gap:0}
+.kg-art i{position:relative;margin:1px;border-radius:2px}
+.kg-art em{position:absolute;top:1px;left:2px;font:700 8px/1 var(--font);font-style:normal;color:#fff}
+.kh{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 6px 0}
+.kh-ic{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);margin-bottom:12px}
+.kh h3{margin:0 0 6px;font-size:19px}
+.kh p{margin:0;font-size:15px;line-height:1.5;color:var(--ink-2);max-width:320px}
+.kh-dots{display:flex;justify-content:center;gap:6px;margin-top:16px}
+.kh-dots i{width:7px;height:7px;border-radius:50%;background:var(--line-2)}
+.kh-dots i.on{background:var(--accent);width:18px;border-radius:4px}
 /* Leagues: league card, all-leagues ladder, standings, floating rank row, friends podium, duels, global ranking and the week results sheet. */
 .tier{flex:1;height:44px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:700;background:rgba(255,255,255,.12);opacity:.65}
 .tier.cur{background:#fff;color:#1d2433;opacity:1}
@@ -1056,6 +1068,12 @@ button.duel-card{width:100%;text-align:left;font:inherit;color:inherit}
 .acp-badge.more .acp-medal{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
 .acp-badge.more b{color:var(--accent)}
 .acp-badge.more .acp-name{color:var(--accent)}
+/* mini board: Killer cages */
+.mb-c{position:relative}
+.mb-c .cg{position:absolute;inset:2px;border:0 dashed color-mix(in srgb, var(--ink) 55%, transparent);pointer-events:none}
+.mb-c .cg.cg-t{border-top-width:1px}.mb-c .cg.cg-r{border-right-width:1px}.mb-c .cg.cg-b{border-bottom-width:1px}.mb-c .cg.cg-l{border-left-width:1px}
+.mb-c .cg:not(.cg-t){top:-1px}.mb-c .cg:not(.cg-b){bottom:-1px}.mb-c .cg:not(.cg-l){left:-1px}.mb-c .cg:not(.cg-r){right:-1px}
+.mb-c .cg-sum{position:absolute;top:1px;left:2px;font-style:normal;font-family:var(--font);font-size:8px;font-weight:700;line-height:1;color:var(--ink-2);background:inherit;padding:0 1px;z-index:1}
 /* Store: coin packs, Premium plans, board themes and fonts. */
 .store{max-width:720px}
 .bal{display:flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:19px;background:var(--coin-soft);color:var(--coin);font-weight:800;font-size:16px}
@@ -1266,6 +1284,25 @@ button.duel-card{width:100%;text-align:left;font:inherit;color:inherit}
 .g-top .g-title span{font-size:12.5px;font-weight:550;max-width:100%}
 .gt-l{flex:none}
 .gt-r{flex:none}
+/* Killer Sudoku: dotted cage outlines, the sum in each cage's first cell, the selected cell's cage highlighted */
+.cell .cg{position:absolute;inset:calc(var(--cell) * .07);pointer-events:none;border:0 dashed color-mix(in srgb, var(--ink) 55%, transparent);border-radius:2px}
+.cell .cg.cg-t{border-top-width:1.3px}
+.cell .cg.cg-r{border-right-width:1.3px}
+.cell .cg.cg-b{border-bottom-width:1.3px}
+.cell .cg.cg-l{border-left-width:1.3px}
+.cell .cg:not(.cg-t){top:-1px}
+.cell .cg:not(.cg-b){bottom:-1px}
+.cell .cg:not(.cg-l){left:-1px}
+.cell .cg:not(.cg-r){right:-1px}
+.cell .cg-sum{position:absolute;top:calc(var(--cell) * .03);left:calc(var(--cell) * .05);padding:0 2px;font-style:normal;font-family:var(--font);font-size:max(9px, calc(var(--cell) * .2));font-weight:700;line-height:1.1;color:var(--ink-2);background:var(--board-bg);border-radius:3px;pointer-events:none;z-index:1}
+.cell.area .cg-sum{background:var(--cell-area)}
+.cell.sel .cg-sum{background:var(--cell-sel)}
+.cell.same .cg-sum{background:var(--cell-same)}
+.cell.proof .cg-sum{background:var(--proof)}
+.cell.cage-on{background:color-mix(in srgb, var(--accent) 7%, var(--board-bg))}
+.cell.cage-on .cg,.cell.sel .cg{border-color:var(--accent)}
+.board.killer .notes{inset:22% 6% 4%}
+.board.killer .cell .v{transform:translateY(4%)}
 /* Hint panel: header, step progress, scrolling body, pinned actions. */
 .hint-panel{display:none;width:var(--board);flex:1;min-height:0;overflow-y:auto;background:var(--surface);border-radius:20px;padding:14px 16px;margin-top:10px;box-shadow:var(--shadow);animation:fadeIn .2s var(--ease)}
 .hint-panel .steps{margin:4px 0 10px}
@@ -1856,6 +1893,8 @@ function makeEngine() {
     { id: 'xyz-wing', name: 'XYZ-Wing', lvl: 4, launch: false, hint: false, tip: 'A cell with candidates XYZ sees an XZ cell and a YZ cell: any cell that sees all three can\'t be Z.', spot: 'Look for a three-candidate cell next to two two-candidate cells that share its numbers.' },
     { id: 'w-wing', name: 'W-Wing', lvl: 4, launch: false, hint: false, tip: 'Two cells with the same two candidates, linked by a number with only two spots: cells that see both can\'t hold their other number.', spot: 'Find two matching pairs that are not in the same unit, then look for a two-spot link between them.' },
     { id: 'finned-x-wing', name: 'Finned X-Wing', lvl: 4, launch: false, hint: false, tip: 'An X-Wing with one extra candidate, the fin. Remove the number only from cells that see the fin as well.', spot: 'Look for an almost-X-Wing where one row has an extra candidate in the same box as a corner.' },
+    { id: 'cage-combination', name: 'Cage combination', lvl: 0, launch: false, hint: true, variant: 'killer', tip: 'In Killer Sudoku, a cage can only hold numbers that add up to its sum without repeating. A 2-cell cage of 3 must be 1 and 2.', spot: 'Look for small cages with very low or very high sums: they have only one or two possible sets of numbers.' },
+    { id: 'rule-of-45', name: 'Rule of 45', lvl: 2, launch: false, hint: true, variant: 'killer', tip: 'Every row, column and box adds up to 45. Subtract the cages that sit fully inside it, and what is left is the value of the remaining cell.', spot: 'Find a row, column or box that is covered by whole cages except for one cell, or with one cage cell sticking out.' },
     { id: 'swordfish', name: 'Swordfish', lvl: 4, launch: false, hint: true, tip: 'An X-Wing across three rows and three columns: remove the number from the rest of those columns.', spot: 'Find a number that fits in two or three cells in each of three rows, all inside the same three columns.' },
     { id: 'jellyfish', name: 'Jellyfish', lvl: 5, launch: false, hint: false, tip: 'An X-Wing across four rows and four columns: remove the number from the rest of those columns.', spot: 'Find a number that fits in two to four cells in each of four rows, all inside the same four columns.' },
     { id: 'xy-wing', name: 'XY-Wing', lvl: 5, launch: false, hint: true, tip: 'A two-candidate cell sees two others that share a third number; any cell that sees both of those can\'t be that number.', spot: 'Look for three two-candidate cells: AB in the middle, AC and BC around it.' },
@@ -2213,24 +2252,27 @@ function makeEngine() {
   // · 4 XY-Wing, Coloring, Chains · 5 needs more than these.
   const FINDER_GRADE = [1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4];
   const GRADES = ['Singles only', 'A Pointing, Naked or Hidden Pair', 'Box-Line Reduction or a Naked or Hidden Triple', 'An X-Wing or Swordfish', 'An XY-Wing, coloring or a chain', 'A technique beyond chains and coloring'];
-  function grade(puz) {
-    const g = puz.slice(), cand = baseCands(g), used = new Set();
+  // `ext` (variants such as Killer): { finders: [{ f, grade }] } run before the classic finders. Finders get (cand, g).
+  const finderList = ext => ext ? [...ext.finders.map(x => x.f), ...FINDERS] : FINDERS;
+  const gradeList = ext => ext ? [...ext.finders.map(x => x.grade), ...FINDER_GRADE] : FINDER_GRADE;
+  function grade(puz, ext) {
+    const g = puz.slice(), cand = baseCands(g), used = new Set(), FL = finderList(ext), GL = gradeList(ext);
     let hardest = 0;
     const place = (i, d) => { g[i] = d; cand[i] = 0; for (const p of PEERS[i]) cand[p] &= ~(1 << d); };
-    for (let guard = 0; guard < 400; guard++) {
+    for (let guard = 0; guard < 900; guard++) {
       if (g.every(v => v)) return { grade: hardest, used: [...used] };
       const s = findSingle(g, cand);
       if (s) { used.add(s.tech); place(s.i, s.d); continue; }
       let moved = false;
-      for (let f = 0; f < FINDERS.length && !moved; f++) {
-        const list = FINDERS[f](cand);
+      for (let f = 0; f < FL.length && !moved; f++) {
+        const list = FL[f](cand, g);
         if (!list.length) continue;
         for (const e of list) for (const [i, m] of e.removes) cand[i] &= ~m;
-        hardest = Math.max(hardest, FINDER_GRADE[f]); used.add(list[0].tech); moved = true;
+        hardest = Math.max(hardest, GL[f]); used.add(list[0].tech); moved = true;
       }
       if (!moved) break;
     }
-    return { grade: 5, used: [...used] };
+    return { grade: 5, used: [...used], stuck: { g, cand } }; // where logic stopped (Killer uses it to place starting numbers)
   }
 
   // `base` = candidates from the placed numbers only. When the player's notes removed more, the text says so.
@@ -2282,7 +2324,7 @@ function makeEngine() {
     return {
       i: s.i, d: s.d, tech: e.tech, proof: e.pattern.slice(), area: [...new Set([...e.area, ...(s.cells || [])])],
       nudge: e.nudge, nudgeArea: [...new Set(e.area)],
-      technique: `${{ Chains: "There's a chain here.", Coloring: 'Coloring works here.' }[e.tech] || `There's ${/^[AEIOX]/.test(e.tech) ? 'an' : 'a'} ${e.tech} here.`} ${e.text} ${then}`,
+      technique: `${{ Chains: "There's a chain here.", Coloring: 'Coloring works here.', 'Cage combination': 'Use the cage sum here.', 'Rule of 45': 'The Rule of 45 works here.' }[e.tech] || `There's ${/^[AEIOX]/.test(e.tech) ? 'an' : 'a'} ${e.tech} here.`} ${e.text} ${then}`,
       steps: [...(before ? [before] : []), e.text, then, s.tech === 'Naked Single' ? `So the answer is ${s.d}.` : `So the ${s.d} goes in ${cellName(s.i)}.`],
       missing: null
     };
@@ -2290,7 +2332,7 @@ function makeEngine() {
   // `notes` (optional): the player's pencil marks per cell. Where a cell has notes, the hint works from them,
   // so it matches what the player sees. Notes that leave out a cell's answer are ignored here; the game
   // flags those first with a free Note check (badNote).
-  function explain(g, solution, notes) {
+  function explain(g, solution, notes, ext) {
     const base = baseCands(g);
     let cand = base.map((m, i) => notes && notes[i] && !g[i] && notes[i] & (1 << solution[i]) ? m & notes[i] : m);
     const s0 = findSingle(g, cand);
@@ -2298,8 +2340,8 @@ function makeEngine() {
     const earlier = [];
     for (let round = 0; round < 30; round++) {
       let moved = false;
-      for (const find of FINDERS) {
-        const list = find(cand).filter(e => e.removes.every(([i, m]) => !(m & (1 << solution[i])))); // guard: never remove the real answer
+      for (const find of finderList(ext)) {
+        const list = find(cand, g).filter(e => e.removes.every(([i, m]) => !(m & (1 << solution[i])))); // guard: never remove the real answer
         if (!list.length) continue;
         for (const e of list) { // one step that unlocks a single on its own makes the clearest hint
           const s = findSingle(g, applyElim(cand, e));
@@ -2327,9 +2369,173 @@ function makeEngine() {
     };
   }
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  return { ROW, COL, BOX, UNITS, PEERS, LEVELS, TECHNIQUES, TOD_SET, techOfDay, rng, hashStr, generate, generateGraded, fromBank, practiceSet, exampleFor, countSolutions, solve, candidates, digitsOf, explain, badNote, findSingle, grade, GRADES };
+  return { ROW, COL, BOX, UNITS, PEERS, LEVELS, TECHNIQUES, TOD_SET, techOfDay, rng, hashStr, generate, generateGraded, fromBank, practiceSet, exampleFor, countSolutions, solve, candidates, digitsOf, explain, badNote, findSingle, grade, GRADES,
+    util: { bitCount, fullGrid, shuffle, ALL_UNITS, cellName, unitName, listAnd, cellsText, cap } };
 }
 const Engine = makeEngine();
+/* Killer Sudoku engine: cages over a full grid, cage-aware logical grading and hints (cage combinations, Rule of 45). */
+/* makeKiller(E) has no outside dependencies besides the Sudoku engine it is given, so the puzzle worker can run it too.
+   A Killer puzzle is { puzzle, solution, cages: [{ cells, sum }], cageOf: [81] }. Every puzzle is solved by logic alone
+   (cage combinations, Rule of 45, then all classic techniques), which also proves it has exactly one solution. */
+function makeKiller(E) {
+  const { ROW, COL, BOX, UNITS, LEVELS, digitsOf } = E, U = E.util;
+  // COMBOS[k][s]: bitmasks of k different digits (1–9) that add up to s
+  const COMBOS = [...Array(10)].map(() => []);
+  for (let m = 2; m < 1024; m += 2) { const ds = digitsOf(m), s = ds.reduce((a, b) => a + b, 0); (COMBOS[ds.length][s] || (COMBOS[ds.length][s] = [])).push(m); }
+  const combosFor = (k, s) => (COMBOS[k] && COMBOS[k][s]) || [];
+  // Killer's own ladder. grade: [lowest, highest] hardest step (same scale as Engine.grade); givens: on Beginner and Easy
+  // top up to this many starting numbers; on harder levels use as few as possible (best of several layouts in `ms`).
+  const SPEC = [
+    { min: 2, max: 3, grade: [0, 0], givens: 22, ms: 300, desc: 'Small cages and plenty of starting numbers' },
+    { min: 2, max: 3, grade: [0, 0], givens: 12, ms: 300, desc: 'Small cages, fewer starting numbers' },
+    { min: 2, max: 4, grade: [1, 1], givens: 0, ms: 900, desc: 'Rule of 45 and pairs, almost no starting numbers' },
+    { min: 2, max: 4, grade: [2, 2], givens: 0, ms: 1200, desc: 'Triples and box-line logic inside cages' },
+    { min: 2, max: 5, grade: [2, 3], givens: 0, ms: 1500, desc: 'Large cages, very few starting numbers' },
+    { min: 2, max: 6, grade: [2, 4], givens: 0, ms: 1500, desc: 'The biggest cages and the fewest numbers' }  // Master: the biggest cages and the fewest starting numbers
+  ];
+  const nbrs = i => [i - 9, i + 9, COL(i) ? i - 1 : -1, COL(i) < 8 ? i + 1 : -1].filter(j => j >= 0 && j < 81);
+
+  function makeCages(sol, r, spec) {
+    const cageOf = new Array(81).fill(-1), cages = [];
+    for (const start of U.shuffle([...Array(81).keys()], r)) {
+      if (cageOf[start] >= 0) continue;
+      const size = spec.min + ((r() * (spec.max - spec.min + 1)) | 0), cells = [start];
+      let used = 1 << sol[start]; cageOf[start] = cages.length;
+      while (cells.length < size) {
+        const opts = [];
+        for (const c of cells) for (const n of nbrs(c)) if (cageOf[n] < 0 && !(used & (1 << sol[n])) && !opts.includes(n)) opts.push(n);
+        if (!opts.length) break;
+        const n = opts[(r() * opts.length) | 0]; cells.push(n); cageOf[n] = cages.length; used |= 1 << sol[n];
+      }
+      cages.push({ cells, sum: 0 });
+    }
+    // a one-cell cage is just a given: merge it into a neighbouring cage when the digit isn't there yet
+    cages.forEach((c, ci) => {
+      if (c.cells.length !== 1) return;
+      const i = c.cells[0];
+      for (const n of nbrs(i)) { const t = cages[cageOf[n]]; if (t !== c && t.cells.length < spec.max + 1 && !t.cells.some(x => sol[x] === sol[i])) { t.cells.push(i); c.cells = []; cageOf[i] = cageOf[n]; break; } }
+    });
+    const out = cages.filter(c => c.cells.length).map(c => ({ cells: c.cells.sort((a, b) => a - b), sum: c.cells.reduce((a, x) => a + sol[x], 0) }));
+    const of = new Array(81).fill(-1); out.forEach((c, k) => c.cells.forEach(i => { of[i] = k; }));
+    return { cages: out, cageOf: of };
+  }
+
+  // can the digits of mask m be given one per cell, each from that cell's candidates?
+  function assignable(m, cells, cand) {
+    const ds = digitsOf(m), usedCell = new Array(cells.length).fill(false);
+    const go = k => { if (k === ds.length) return true; const b = 1 << ds[k]; for (let j = 0; j < cells.length; j++) if (!usedCell[j] && cand[cells[j]] & b) { usedCell[j] = true; if (go(k + 1)) return true; usedCell[j] = false; } return false; };
+    return go(0);
+  }
+  const comboText = (ms) => ms.slice(0, 3).map(m => digitsOf(m).join(' + ')).join(' or ') + (ms.length > 3 ? ` (or ${ms.length - 3} more)` : '');
+  const cageName = cg => `the ${cg.cells.length}-cell cage of ${cg.sum}`;
+
+  // finders for Engine.explain / Engine.grade: (cand, g) → elimination steps
+  function finders(K) {
+    const cageCombo = (cand, g) => {
+      const out = [];
+      for (const cg of K.cages) {
+        const open = cg.cells.filter(i => !g[i]); if (!open.length) continue;
+        const placed = cg.cells.filter(i => g[i]), usedM = placed.reduce((a, i) => a | (1 << g[i]), 0), rem = cg.sum - placed.reduce((a, i) => a + g[i], 0);
+        const valid = combosFor(open.length, rem).filter(m => !(m & usedM) && assignable(m, open, cand));
+        const allowed = valid.reduce((a, m) => a | m, 0);
+        const removes = open.filter(i => cand[i] & ~allowed).map(i => [i, cand[i] & ~allowed]);
+        // a digit used by every possible combination must be in the cage: rule it out of cells that see all its empty cells
+        const must = valid.length ? valid.reduce((a, m) => a & m, 1022) : 0;
+        if (!removes.length && must) for (const d of digitsOf(must)) {
+          const bit = 1 << d, unit = U.ALL_UNITS.find(un => open.every(i => un.cells.includes(i)));
+          if (!unit) continue;
+          const rm = unit.cells.filter(i => !cg.cells.includes(i) && !g[i] && cand[i] & bit).map(i => [i, bit]);
+          if (!rm.length) continue;
+          const where = U.unitName(unit.type, unit.u);
+          out.push({ tech: 'Cage combination', removes: rm, pattern: cg.cells.slice(), area: [...new Set([...unit.cells, ...cg.cells])],
+            nudge: `Look at ${cageName(cg)} and ${where}.`,
+            text: `${U.cap(cageName(cg))} can only be ${comboText(valid)}. Every one of those uses a ${d}, so the ${d} for ${where} is inside this cage, and no other cell in ${where} can be ${d}.` });
+          break;
+        }
+        if (!removes.length || !valid.length) continue;
+        const gone = digitsOf(removes.reduce((a, [, m]) => a | m, 0)), where = U.cellsText(removes.map(x => x[0]));
+        out.push({
+          tech: 'Cage combination', removes, pattern: cg.cells.slice(), area: cg.cells.slice(),
+          nudge: `Look at ${cageName(cg)}. Only a few sets of numbers add up to it.`,
+          text: `${U.cap(cageName(cg))}${placed.length ? `, with ${U.listAnd(placed.map(i => g[i]))} already in it, needs ${rem} from its ${open.length} empty cell${open.length > 1 ? 's' : ''}, and` : ''} can only be ${comboText(valid)} (no repeats inside a cage). That rules out ${U.listAnd(gone, 'and')} in ${where}.`
+        });
+      }
+      return out;
+    };
+    const rule45 = (cand, g) => {
+      const out = [];
+      for (const { type, u, cells } of U.ALL_UNITS) {
+        const where = U.unitName(type, u), kind = type === 'col' ? 'column' : type;
+        const inside = K.cages.filter(cg => cg.cells.every(i => cells.includes(i))), covered = new Set(inside.flatMap(c => c.cells));
+        const innies = cells.filter(i => !covered.has(i));
+        if (innies.length === 1 && !g[innies[0]]) {
+          const i = innies[0], S = inside.reduce((a, c) => a + c.sum, 0), v = 45 - S;
+          if (v >= 1 && v <= 9 && cand[i] & ~(1 << v)) out.push({
+            tech: 'Rule of 45', removes: [[i, cand[i] & ~(1 << v)]], pattern: [...covered], area: cells.slice(),
+            nudge: `Add up the cages that sit fully inside ${where}.`,
+            text: `Every ${kind} adds up to 45. In ${where}, the cages that sit fully inside it add up to ${S} (highlighted), so the one cell left, ${U.cellName(i)}, must be 45 − ${S} = ${v}.`
+          });
+        }
+        // two cells left over: they add up to a known total, so only some pairs of different digits fit
+        if (innies.length === 2 && innies.some(i => !g[i])) {
+          const S = inside.reduce((a, c) => a + c.sum, 0), tot = 45 - S, open = innies.filter(i => !g[i]), placedSum = innies.filter(i => g[i]).reduce((a, i) => a + g[i], 0);
+          const usedM = innies.filter(i => g[i]).reduce((a, i) => a | (1 << g[i]), 0), valid = combosFor(open.length, tot - placedSum).filter(m => !(m & usedM) && assignable(m, open, cand));
+          const allowed = valid.reduce((a, m) => a | m, 0), removes = valid.length ? open.filter(i => cand[i] & ~allowed).map(i => [i, cand[i] & ~allowed]) : [];
+          if (removes.length) out.push({
+            tech: 'Rule of 45', removes, pattern: [...covered], area: cells.slice(),
+            nudge: `Add up the cages that sit fully inside ${where}.`,
+            text: `Every ${kind} adds up to 45. In ${where}, the cages fully inside it add up to ${S} (highlighted), so the two cells left, ${U.cellsText(innies)}, add up to ${tot}. That only fits ${comboText(valid)}, which rules out ${U.listAnd(digitsOf(removes.reduce((a, [, m]) => a | m, 0)))} there.`
+          });
+        }
+        const touching = K.cages.filter(cg => cg.cells.some(i => cells.includes(i))), outside = touching.flatMap(cg => cg.cells.filter(i => !cells.includes(i)));
+        if (outside.length === 1 && !g[outside[0]]) {
+          const i = outside[0], T = touching.reduce((a, c) => a + c.sum, 0), v = T - 45;
+          if (v >= 1 && v <= 9 && cand[i] & ~(1 << v)) out.push({
+            tech: 'Rule of 45', removes: [[i, cand[i] & ~(1 << v)]], pattern: touching.flatMap(c => c.cells), area: cells.slice(),
+            nudge: `Add up the cages that touch ${where}.`,
+            text: `Every ${kind} adds up to 45. The cages that touch ${where} add up to ${T}, and only ${U.cellName(i)} sticks out of it, so that cell must be ${T} − 45 = ${v}.`
+          });
+        }
+      }
+      return out;
+    };
+    return { finders: [{ f: cageCombo, grade: 0 }, { f: rule45, grade: 1 }] };
+  }
+  const grade = K => E.grade(K.puzzle, finders(K));
+  const explain = (g, solution, notes, K) => E.explain(g, solution, notes, finders(K));
+
+  // A puzzle whose hardest step fits the level. When logic gets stuck, a starting number goes in the cell it is least sure
+  // about (most candidates), which removes the most doubt. Several cage layouts are tried within SPEC.ms and the one with
+  // the fewest starting numbers wins. Deterministic for a seed (the time budget only decides how many layouts are tried,
+  // so dailies and duels pass `fixed: true` to use a fixed number of tries instead).
+  function generate(levelIdx, seed, opts = {}) {
+    const r = E.rng(seed), spec = SPEC[levelIdx], [lo, hi] = spec.grade, t0 = Date.now();
+    let best = null;
+    for (let attempt = 0; attempt < 60; attempt++) {
+      if (best && (opts.fixed ? attempt >= 6 : Date.now() - t0 > spec.ms)) break;
+      const solution = U.fullGrid(r), { cages, cageOf } = makeCages(solution, r, spec);
+      const K = { puzzle: new Array(81).fill(0), solution, cages, cageOf };
+      let res = grade(K);
+      for (let guard = 0; guard < 81 && res.grade > hi; guard++) {
+        const st = res.stuck; let pick = -1, most = 0; // solved but too hard: no stuck state, so any empty cell
+        for (let i = 0; i < 81; i++) if (!(st ? st.g[i] : K.puzzle[i])) { const n = st ? U.bitCount(st.cand[i]) : 1 + r(); if (n > most || (n === most && r() < .5)) { most = n; pick = i; } }
+        if (pick < 0) break;
+        K.puzzle[pick] = solution[pick]; res = grade(K);
+      }
+      if (res.grade < lo || res.grade > hi) continue;
+      const n = K.puzzle.filter(v => v).length;
+      if (!best || n < best.n) best = { K, n, grade: res.grade };
+      if (!opts.fixed && n <= spec.givens) break;
+    }
+    if (!best) return generate(levelIdx, E.hashStr(seed + ':again'), opts);
+    const K = best.K, order = U.shuffle([...Array(81).keys()], r);
+    let n = best.n; // Beginner and Easy: extra starting numbers, as long as the level's grade holds
+    for (const i of order) { if (n >= spec.givens) break; if (K.puzzle[i]) continue; K.puzzle[i] = K.solution[i]; const g2 = grade(K).grade; if (g2 >= lo && g2 <= hi) n++; else K.puzzle[i] = 0; }
+    return { ...K, seed, level: levelIdx, grade: grade(K).grade, variant: 'killer' };
+  }
+  return { SPEC, COMBOS, combosFor, makeCages, finders, grade, explain, generate };
+}
+const Killer = makeKiller(Engine);
 /* Pre-graded puzzles per difficulty, made by scripts/make-puzzles.mjs. Do not edit by hand: run npm run puzzles. */
 // Each entry: 81 digits, row by row, 0 = empty. Engine.generate() picks one by seed and disguises it.
 const PUZZLE_BANK = [
@@ -3618,7 +3824,7 @@ function freshState() {
     settings: { ...DEFAULT_SETTINGS }, duels: [], firstPlayDay: '', bestStreak: 0, lastDiff: 2,
     solvesToday: { day: '', byLevel: {} }, perfects: 0, fastest: 0, hintsUsedTotal: 0, unlockedEarly: {}, shield: '', leagueBase: 0, tier: 0, bestTier: 0, tierHistory: [], leagueResult: null, weekBump: 0,
     owned: { themes: ['classic'], fonts: ['rounded'], frames: [] }, equip: { theme: 'classic', font: 'rounded', frame: '' }, login: { last: '', idx: 0 }, adCoins: { day: '', n: 0 }, premium: false, noAds: false, premHints: { day: '', used: 0 },
-    academy: {}, techSeen: {}, skillLog: {}, pendingUnlock: null, pool: {}, dailyPuzzle: null
+    academy: {}, techSeen: {}, skillLog: {}, pendingUnlock: null, pool: {}, dailyPuzzle: null, killerOn: false, lastKiller: 2, killerIntro: false
   };
 }
 let S = load();
@@ -3886,14 +4092,20 @@ function showScreen(id) {
 }
 /* Starting, resuming and saving a puzzle. */
 let G = null;
+// Sudoku variants share this screen, the levels and the rewards. Stats are kept per variant.
+const variantName = v => v === 'killer' ? 'Killer' : '';
+const levelLabel = (lvl, v) => (v ? variantName(v) + ' · ' : '') + LV[lvl].name;
+const levelTech = (lvl, v) => v === 'killer' ? Killer.SPEC[lvl].desc : LV[lvl].tech;
+const statKey = (lvl, v) => (v ? v + '-' : '') + LV[lvl].id;
 function newGame(levelIdx, opts = {}) {
   const daily = !!opts.daily;
   const seed = opts.seed ?? (daily ? Engine.hashStr('gridjoy-daily-' + opts.dayKey) : (Math.random() * 2 ** 31) | 0);
   const lvl = daily ? dailyLevel(opts.dayKey || dayKey()) : levelIdx;
   // opts.puzzle: a fresh puzzle from game/puzzle-pool.js (the normal path); otherwise Academy's bank puzzle, or a seeded bank puzzle (tests, Dev mode)
-  const p = opts.puzzle || (opts.bank ? Engine.fromBank(opts.bank.level, opts.bank.idx, seed) : Engine.generate(lvl, seed));
+  const p = opts.puzzle || (opts.variant === 'killer' ? Killer.generate(lvl, seed, { fixed: true }) : opts.bank ? Engine.fromBank(opts.bank.level, opts.bank.idx, seed) : Engine.generate(lvl, seed));
   G = {
     level: lvl, seed, daily, dayKey: opts.dayKey || null, practice: !!opts.practice, duelId: opts.duelId || null, academy: opts.academy || null, bankIdx: p.bankIdx ?? null,
+    variant: opts.variant || null, cages: p.cages || null, cageOf: p.cageOf || null,
     puzzle: p.puzzle, solution: p.solution, values: p.puzzle.slice(), notes: new Array(81).fill(0),
     given: p.puzzle.map(v => !!v), mistakes: 0, hintsL1: 0, hintsL2: 0, hintsL3: 0, paidHints: 0, time: 0, started: false,
     paused: false, sel: -1, undo: [], redo: [], score: 0, combo: 0, lastCorrect: 0, errors: [], notesMode: false, lock: 0,
@@ -3945,6 +4157,7 @@ function buildBoard() {
   fr.insertAdjacentHTML('afterbegin', `<span class="corner"></span><div class="clabs" aria-hidden="true">${n9}</div><div class="rlabs" aria-hidden="true">${n9}</div>`);
 }
 function buildControls() {
+  buildCages();
   const tools = () => `
     <button class="tool" data-act="undo" aria-label="Undo">${ic('undo')}Undo</button>
     <button class="tool" data-act="redo" aria-label="Redo">${ic('redo')}Redo</button>
@@ -4001,19 +4214,38 @@ function layoutGame() {
 new ResizeObserver(() => layoutGame()).observe(document.getElementById('app'));
 
 /* ---- rendering ---- */
-function conflictsAt(i) { const v = G.values[i]; if (!v) return false; return Engine.PEERS[i].some(p => G.values[p] === v); }
+function conflictsAt(i) {
+  const v = G.values[i]; if (!v) return false;
+  if (Engine.PEERS[i].some(p => G.values[p] === v)) return true;
+  if (!G.cages) return false; // Killer: no repeats in a cage, and its numbers can't go over (or, when full, miss) the sum
+  const cg = G.cages[G.cageOf[i]], vals = cg.cells.map(c => G.values[c]), sum = vals.reduce((a, x) => a + x, 0);
+  return cg.cells.some(c => c !== i && G.values[c] === v) || sum > cg.sum || (vals.every(x => x) && sum !== cg.sum);
+}
+/* Killer cages: dotted outline on the sides that border another cage, and the sum in the cage's first cell */
+let cageDeco = [];
+function buildCages() {
+  cageDeco = new Array(81).fill('');
+  $('#board').classList.toggle('killer', !!G.cages);
+  if (!G.cages) return;
+  for (let i = 0; i < 81; i++) {
+    const k = G.cageOf[i], cg = G.cages[k], r = Engine.ROW(i), c = Engine.COL(i);
+    const same = j => j >= 0 && j < 81 && G.cageOf[j] === k;
+    const sides = [!(r > 0 && same(i - 9)) && 't', !(c < 8 && same(i + 1)) && 'r', !(r < 8 && same(i + 9)) && 'b', !(c > 0 && same(i - 1)) && 'l'].filter(Boolean);
+    cageDeco[i] = `<span class="cg ${sides.map(x => 'cg-' + x).join(' ')}" aria-hidden="true"></span>${cg.cells[0] === i ? `<em class="cg-sum" aria-hidden="true">${cg.sum}</em>` : ''}`;
+  }
+}
 function renderGame() {
   if (!G) return;
   const st = S.settings, L = LV[G.level];
-  $('#g-name').textContent = (G.daily ? 'Daily · ' : G.duelId ? 'Duel · ' : '') + L.name;
+  $('#g-name').textContent = (G.daily ? 'Daily · ' : G.duelId ? 'Duel · ' : '') + levelLabel(G.level, G.variant);
   $('#g-sub').textContent = G.daily ? new Date(G.dayKey + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) + (G.practice ? ' · practice' : '') : G.relax ? 'Relax mode' : `Par ${L.par} min`;
   const limit = G.relax || st.checking === 'off' ? 0 : st.limit;
   $('#g-mist').innerHTML = st.checking === 'off' ? 'Off' : limit ? `<b class="${G.mistakes ? 'bad' : ''}">${G.mistakes}</b>/${limit}` : `<b class="${G.mistakes ? 'bad' : ''}">${G.mistakes}</b>`;
   $('#g-timer').textContent = st.showTimer ? fmt(G.time) : '––:––';
   $('#g-mid').innerHTML = st.showScore && !G.relax ? `<span class="gs-l">Score</span><span class="gs-v num">${nf(G.score)}</span>` : `<span class="gs-l">Coins</span><span class="gs-v num" style="color:var(--coin)">${nf(S.coins)}</span>`;
-  const bst = (S.stats[L.id] || {}).best;
+  const bst = (S.stats[statKey(G.level, G.variant)] || {}).best;
   $('#g-best').innerHTML = `<span class="gs-l">${bst ? 'Best' : 'Par'}</span><span class="gs-v">${ic(bst ? 'trophy' : 'clock', 'xs')}<b class="num">${bst ? fmtShort(bst) : L.par + ':00'}</b></span>`;
-  $('#g-best').setAttribute('aria-label', bst ? `Your best ${L.name} time ${fmtShort(bst)}` : `Par time ${L.par} minutes`);
+  $('#g-best').setAttribute('aria-label', bst ? `Your best ${levelLabel(G.level, G.variant)} time ${fmtShort(bst)}` : `Par time ${L.par} minutes`);
   const sel = G.sel, selVal = st.input === 'number' && G.lock ? G.lock : sel >= 0 ? G.values[sel] : 0;
   const hv = G.hintView;
   const peers = sel >= 0 ? new Set([sel, ...Engine.PEERS[sel]]) : new Set();
@@ -4030,6 +4262,7 @@ function renderGame() {
       if (st.area && peers.has(i) && i !== sel) cls.push('area');
       if (st.same && selVal && v === selVal && i !== sel) cls.push('same');
       if (i === sel) cls.push('sel');
+      if (G.cages && sel >= 0 && i !== sel && G.cageOf[i] === G.cageOf[sel]) cls.push('cage-on');
     }
     if (errSet.has(i)) cls.push('err');
     else if (st.checking === 'conflicts' && st.dup && conflictsAt(i) && !G.given[i]) cls.push('err');
@@ -4046,9 +4279,11 @@ function renderGame() {
       }
       html += '</div>';
     }
+    if (G.cages) html += cageDeco[i];
     if (el._h !== html) { el.innerHTML = html; el._h = html; }
     const r = Engine.ROW(i) + 1, c = Engine.COL(i) + 1;
-    el.setAttribute('aria-label', `Row ${r}, column ${c}, ${v ? v + (G.given[i] ? ', given' : '') + (errSet.has(i) ? ', mistake' : '') : G.notes[i] ? 'notes ' + Engine.digitsOf(G.notes[i]).join(' ') : 'empty'}`);
+    const cgLab = G.cages ? `, cage of ${G.cages[G.cageOf[i]].cells.length} adding to ${G.cages[G.cageOf[i]].sum}` : '';
+    el.setAttribute('aria-label', `Row ${r}, column ${c}${cgLab}, ${v ? v + (G.given[i] ? ', given' : '') + (errSet.has(i) ? ', mistake' : '') : G.notes[i] ? 'notes ' + Engine.digitsOf(G.notes[i]).join(' ') : 'empty'}`);
     el.tabIndex = i === (sel >= 0 ? sel : 0) ? 0 : -1;
   }
   // controls state
@@ -4072,7 +4307,7 @@ function renderGame() {
   const ov = $('#pause-ov');
   if (G.paused) {
     ov.innerHTML = `<div class="pz-card"><div class="pz-icon">${ic('pause')}</div><h2 id="pz-title">Game paused</h2>
-      <div class="pz-stats"><div><span>Difficulty</span><b>${G.daily ? 'Daily · ' : ''}${L.name}</b></div><div><span>Time</span><b class="num">${fmt(G.time)}</b></div><div><span>Mistakes</span><b>${G.mistakes}${limit ? '/' + limit : ''}</b></div></div>
+      <div class="pz-stats"><div><span>Difficulty</span><b>${G.daily ? 'Daily · ' : ''}${levelLabel(G.level, G.variant)}</b></div><div><span>Time</span><b class="num">${fmt(G.time)}</b></div><div><span>Mistakes</span><b>${G.mistakes}${limit ? '/' + limit : ''}</b></div></div>
       <button class="btn primary block" data-act="resume" style="height:54px;font-size:17px">${ic('play', 'sm')}Resume</button>
       <div class="pz-row"><button class="btn ghost" data-act="restart">${ic('refresh', 'sm')}Restart</button><button class="btn ghost" data-act="newpick">${ic('plus', 'sm')}New game</button></div>
       <button class="btn block pz-link" data-act="pz-home">Save and go Home</button></div>`;
@@ -4091,7 +4326,7 @@ function hintBadge() {
 function renderSideInfo() {
   if (!$('#game').classList.contains('landscape')) return;
   const L = LV[G.level];
-  $('#side-info').innerHTML = `<div class="between"><div><div style="font-weight:700;font-size:17px">${G.daily ? 'Daily challenge' : L.name}</div><div class="muted" style="font-size:13px">${L.tech} · par ${L.par} min</div></div><span class="chip coin">${ic('coin', 'xs')}${nf(S.coins)}</span></div>
+  $('#side-info').innerHTML = `<div class="between"><div><div style="font-weight:700;font-size:17px">${G.daily ? 'Daily challenge' : levelLabel(G.level, G.variant)}</div><div class="muted" style="font-size:13px">${levelTech(G.level, G.variant)} · par ${L.par} min</div></div><span class="chip coin">${ic('coin', 'xs')}${nf(S.coins)}</span></div>
   <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><span class="chip">${G.hintsL2 + G.hintsL3} hints</span><span class="chip">${nf(G.score)} pts</span>${G.notesMode ? '<span class="chip accent">Notes on</span>' : ''}</div>
   <div class="muted" style="font-size:12px;margin-top:12px">Keyboard: 1–9 place · arrows move · N notes · Delete erase · ⌘Z undo · H hint · P pause</div>`;
 }
@@ -4227,7 +4462,7 @@ function openHint() {
     $('#h-refill').onclick = () => { pushUndo(); G.notes[bad] = Engine.candidates(G.values, bad); saveGame(); closeHint(); };
     return;
   }
-  const H = Engine.explain(G.values, G.solution, G.notes);
+  const H = G.cages ? Killer.explain(G.values, G.solution, G.notes, G) : Engine.explain(G.values, G.solution, G.notes);
   if (!H) return;
   const noNudge = G.hintsL1 >= ECON.hints.nudgePerPuzzle; // free nudges are limited per puzzle (PRD)
   G.hint = { H, level: 1, noNudge }; if (!noNudge) G.hintsL1++;
@@ -4374,14 +4609,14 @@ function finishGame() {
   let xp = X.xp; const xpLines = X.lines;
   if (!replay && S.firstPlayDay !== today) S.firstPlayDay = today;
   // stats
-  const sk = L.id; const s = S.stats[sk] || (S.stats[sk] = { played: 0, won: 0, best: 0, total: 0, perfect: 0 });
+  const sk = statKey(G.level, G.variant); const s = S.stats[sk] || (S.stats[sk] = { played: 0, won: 0, best: 0, total: 0, perfect: 0 });
   s.played++; s.won++; s.total += t; S.mistTotal = (S.mistTotal || 0) + G.mistakes; const pb = !s.best || t < s.best; if (pb) s.best = t; if (perfect) { s.perfect++; S.perfects++; }
   S.completed++; S.solvesToday.byLevel[G.level] = (S.solvesToday.byLevel[G.level] || 0) + 1;
   if (pct <= .5) S.fastest++;
   if (G.daily && !S.dailyDone[G.dayKey]) S.dailyDone[G.dayKey] = { t, m: G.mistakes, h: G.hintsL2 + G.hintsL3 };
   S.bestStreak = Math.max(S.bestStreak, streak());
   // techniques this puzzle needed (skill profile), and Academy practice progress
-  const needed = Engine.grade(G.puzzle).used;
+  const needed = (G.cages ? Killer.grade(G) : Engine.grade(G.puzzle)).used;
   for (const n of needed) S.techSeen[n] = (S.techSeen[n] || 0) + 1;
   const academy = G.academy ? academyRecord(G.academy, `${G.level}:${G.bankIdx}`) : null;
   logSkills();
@@ -4396,7 +4631,7 @@ function finishGame() {
     const du = S.duels.find(d => d.id === G.duelId);
     if (du) { const mine = t + 30 * (G.mistakes + G.hintsL2 + G.hintsL3), theirs = du.oppTime + 30 * du.oppPen; du.myTime = t; du.myPen = G.mistakes + G.hintsL2 + G.hintsL3; du.status = mine <= theirs ? 'won' : 'lost'; duelRes = du; S.xp += du.status === 'won' ? 30 : 10; }
   }
-  const result = { L, t, coins, lines, xp, xpLines, score, perfect, pb, lvlCoins, before, after, replay, daily: G.daily, mistakes: G.mistakes, hints: G.hintsL2 + G.hintsL3, duelRes, best: s.best, level: G.level, academy, newFrames, needed, simple: S.completed <= ECON.intro.simpleWins };
+  const result = { L, t, coins, lines, xp, xpLines, score, perfect, pb, lvlCoins, before, after, replay, daily: G.daily, mistakes: G.mistakes, hints: G.hintsL2 + G.hintsL3, duelRes, best: s.best, level: G.level, variant: G.variant, academy, newFrames, needed, simple: S.completed <= ECON.intro.simpleWins };
   if (after > before && UNLOCKS.some(u => u[0] > before && u[0] <= after)) S.pendingUnlock = { from: before, to: after };
   const finished = G; G.finished = true; S.game = null; save();
   sound('win'); if (st.celebrations !== 'off' && st.motion !== 'reduce') confetti(st.celebrations === 'simple' ? 24 : 70);
@@ -4410,9 +4645,9 @@ function confetti(n) {
 }
 function winSheet(R, g) {
   const li = levelInfo();
-  const share = `GridJoy ${R.daily ? 'Daily ' + g.dayKey : R.L.name} · ${fmtShort(R.t)} · ${R.mistakes} mistake${R.mistakes === 1 ? '' : 's'} · ${R.hints} hint${R.hints === 1 ? '' : 's'}`;
+  const share = `GridJoy ${R.daily ? 'Daily ' + g.dayKey : levelLabel(R.level, R.variant)} · ${fmtShort(R.t)} · ${R.mistakes} mistake${R.mistakes === 1 ? '' : 's'} · ${R.hints} hint${R.hints === 1 ? '' : 's'}`;
   let doubled = false;
-  openSheet(`<header class="sh-head win-hero"><button class="icon-btn sh-close win-x" data-act="close-sheet" aria-label="Close">${ic('close', 'sm')}</button><div class="win-badge">${ic('check')}</div><h2 id="sheet-title" style="font-size:26px">${R.perfect ? 'Perfect solve!' : 'Solved!'}</h2><div class="muted" style="font-size:14px">${R.daily ? 'Daily challenge · ' : ''}${R.L.name}${R.pb ? ' · new personal best' : ''}</div></header>
+  openSheet(`<header class="sh-head win-hero"><button class="icon-btn sh-close win-x" data-act="close-sheet" aria-label="Close">${ic('close', 'sm')}</button><div class="win-badge">${ic('check')}</div><h2 id="sheet-title" style="font-size:26px">${R.perfect ? 'Perfect solve!' : 'Solved!'}</h2><div class="muted" style="font-size:14px">${R.daily ? 'Daily challenge · ' : ''}${levelLabel(R.level, R.variant)}${R.pb ? ' · new personal best' : ''}</div></header>
     ${R.duelRes ? `<div class="sample-note" style="margin-top:12px;justify-content:center;border-style:solid;background:${R.duelRes.status === 'won' ? 'var(--success-soft)' : 'var(--error-soft)'}">${ic('sword', 'sm')}<b>${R.duelRes.status === 'won' ? 'You beat' : 'You lost to'} ${esc(R.duelRes.opp)}</b> · ${fmtShort(R.duelRes.myTime)} vs ${fmtShort(R.duelRes.oppTime)} (sample opponent)</div>` : ''}
     <div class="statgrid" style="margin:16px 0 10px"><div class="stat"><span>Time</span><b class="num">${fmtShort(R.t)}</b><small>Best ${fmtShort(R.best)}</small></div><div class="stat"><span>Mistakes</span><b>${R.mistakes}</b><small>${R.hints} hint${R.hints === 1 ? '' : 's'}</small></div><div class="stat"><span>Score</span><b class="num">${nf(R.score)}</b><small>League points</small></div></div>
     ${R.academy ? `<section class="ac-card ac-prac${R.academy.justMastered ? ' mastered' : ''}" style="margin:0 0 10px;${lvlStyle(R.level)}">${R.academy.justMastered ? `<div class="ac-medal">${ic('check')}</div><b>${R.academy.name} mastered</b><span>Badge earned. It's on your Profile.</span>` : `<div class="ac-card-head"><b>${R.academy.name} practice</b><span class="num">${R.academy.done} of ${R.academy.total}</span></div>`}<ol class="ac-track" style="margin:0">${[...Array(R.academy.total)].map((_, k) => `<li class="${k < R.academy.done ? 'on' : ''}">${k < R.academy.done ? ic('check', 'xs') : k + 1}</li>`).join('')}</ol></section>` : ''}
@@ -4430,23 +4665,23 @@ function winSheet(R, g) {
   const db = $('#w-double'); if (db) db.onclick = () => { if (doubled) return; showAd(`+${R.coins} coins`, () => { doubled = true; S.coins += R.coins; save(); db.disabled = true; db.innerHTML = `${ic('check', 'sm')}Doubled: +${R.coins * 2} coins`; $('#w-coins').textContent = '+' + R.coins * 2; const s = $('#w-coins-s'); if (s) s.textContent = '+' + R.coins * 2; }); };
   $('#w-share').onclick = async () => { try { if (navigator.share) await navigator.share({ text: share }); else { await navigator.clipboard.writeText(share); toast('Result copied to clipboard'); } } catch (e) { toast(share); } };
   if (R.academy && !R.academy.mastered) $('#w-next').textContent = 'Next practice puzzle';
-  $('#w-next').onclick = () => { closeSheet(true); if (R.academy && !R.academy.mastered) startPractice(R.academy.id); else if (R.academy) openLesson(R.academy.id); else startGameFlow(R.daily ? S.lastDiff : R.level); };
+  $('#w-next').onclick = () => { closeSheet(true); if (R.academy && !R.academy.mastered) startPractice(R.academy.id); else if (R.academy) openLesson(R.academy.id); else startGameFlow(R.daily ? S.lastDiff : R.level, R.variant ? { variant: R.variant } : {}); };
   $('#w-home').onclick = () => { closeSheet(true); showTab('home'); };
   if (R.academy && R.academy.justMastered) setTimeout(() => toast(`Badge earned: ${R.academy.name}`), 600);
   if (R.after > R.before) setTimeout(() => toast(`Level ${R.after} reached · ${titleFor(R.after)}${R.newFrames.length ? ` · ${R.newFrames.map(f => f.n).join(', ')} avatar frame` : ''}`), 900);
 }
 /* Difficulty picker, play-screen buttons, in-game settings and keyboard shortcuts. */
 /* ---- game options (pause menu) ---- */
-function pickDifficulty() {
-  const cur = S.lastDiff;
-  openSheet(`${sheetHead('New game', 'Each level is graded by the techniques it needs, not by how many numbers are given.')}
-  <div class="dl" role="radiogroup" aria-label="Difficulty">${LV.map((L, i) => { const s = S.stats[L.id]; return `<button class="dl-row" data-lv="${i}" role="radio" aria-checked="${i === cur}">
+function pickDifficulty(variant) {
+  const cur = variant === 'killer' ? (S.lastKiller ?? 2) : S.lastDiff;
+  openSheet(`${sheetHead(variant === 'killer' ? 'New Killer game' : 'New game', variant === 'killer' ? 'Cages add up to their sums, with no repeats. Every puzzle is solved by logic alone.' : 'Each level is graded by the techniques it needs, not by how many numbers are given.')}
+  <div class="dl" role="radiogroup" aria-label="Difficulty">${LV.map((L, i) => { const s = S.stats[statKey(i, variant)]; return `<button class="dl-row" data-lv="${i}" role="radio" aria-checked="${i === cur}">
     <span class="meter" aria-hidden="true" style="--lv:${DIFF_COLORS[i]}">${[0, 1, 2, 3, 4, 5].map(k => `<i class="${k <= i ? 'on' : ''}" style="height:${8 + k * 3}px"></i>`).join('')}</span>
-    <span class="nm"><b>${L.name}</b><span>${L.tech}</span></span>
+    <span class="nm"><b>${L.name}</b><span>${levelTech(i, variant)}</span></span>
     <span class="rt"><b class="num">${s && s.best ? fmtShort(s.best) : L.par + ' min'}</b><span>${s && s.best ? 'your best' : 'par time'}</span></span>
     ${ic('chev', 'xs')}</button>`; }).join('')}</div>
   <p class="muted" style="font-size:12.5px;text-align:center;margin:14px 0 0">Every puzzle has exactly one solution · up to ${Math.round(LV[LV.length - 1].base * ECON.coins.speed[0][1] * ECON.coins.accuracy.none)} coins on ${LV[LV.length - 1].name}</p>`);
-  $$('#sheet-body [data-lv]').forEach(b => b.onclick = () => { closeSheet(true); S.lastDiff = +b.dataset.lv; save(); startGameFlow(+b.dataset.lv); });
+  $$('#sheet-body [data-lv]').forEach(b => b.onclick = () => { closeSheet(true); if (variant === 'killer') S.lastKiller = +b.dataset.lv; else S.lastDiff = +b.dataset.lv; save(); startGameFlow(+b.dataset.lv, variant ? { variant } : {}); });
 }
 
 /* ---- delegated actions ---- */
@@ -4526,8 +4761,10 @@ let poolWorker = null, fgWorker = null, poolBusy = false, poolJobs = {}, poolNex
 
 function makeWorker() {
   try {
-    const src = `const Engine = (${makeEngine.toString()})();
-      onmessage = e => { const { id, level, seed } = e.data; const want = Engine.LEVELS[level].grade;
+    const src = `const Engine = (${makeEngine.toString()})(); const Killer = (${makeKiller.toString()})(Engine);
+      onmessage = e => { const { id, level, seed, variant } = e.data;
+        if (variant === 'killer') { const k = Killer.generate(level, seed); postMessage({ id, level, seed, variant, puzzle: k.puzzle, solution: k.solution, cages: k.cages, cageOf: k.cageOf, grade: k.grade }); return; }
+        const want = Engine.LEVELS[level].grade;
         let s = seed, p = Engine.generateGraded(level, s);
         for (let k = 1; k < 6 && p.grade !== want; k++) { s = Engine.hashStr(seed + ':' + k); p = Engine.generateGraded(level, s); }
         postMessage({ id, level, seed, puzzle: p.puzzle, solution: p.solution, grade: p.grade }); };`;
@@ -4537,11 +4774,11 @@ function makeWorker() {
   } catch (e) { return null; } // e.g. a browser without workers: fall back to the main thread below
 }
 // Ask a worker for one puzzle. `fg` uses a separate worker so a player's request never waits behind background work.
-function workerPuzzle(level, seed, fg) {
+function workerPuzzle(level, seed, fg, variant) {
   return new Promise(resolve => {
     let w = fg ? (fgWorker || (fgWorker = makeWorker())) : (poolWorker || (poolWorker = makeWorker()));
-    if (!w) { setTimeout(() => { const p = Engine.generateGraded(level, seed); resolve({ level, seed, puzzle: p.puzzle, solution: p.solution, grade: p.grade }); }, 60); return; }
-    const id = poolNextId++; poolJobs[id] = resolve; w.postMessage({ id, level, seed });
+    if (!w) { setTimeout(() => { const p = variant === 'killer' ? Killer.generate(level, seed) : Engine.generateGraded(level, seed); resolve({ level, seed, variant, puzzle: p.puzzle, solution: p.solution, cages: p.cages, cageOf: p.cageOf, grade: p.grade }); }, 60); return; }
+    const id = poolNextId++; poolJobs[id] = resolve; w.postMessage({ id, level, seed, variant });
   });
 }
 const randomSeed = () => (Math.random() * 2 ** 31) | 0;
@@ -4551,27 +4788,31 @@ async function fillPool() {
   if (poolBusy) return; poolBusy = true;
   try {
     for (let guard = 0; guard < 24; guard++) {
-      const lv = LV.findIndex((_, i) => (S.pool[i] || []).length < POOL.perLevel);
-      if (lv < 0) break;
-      const p = await workerPuzzle(lv, randomSeed(), false);
-      (S.pool[lv] || (S.pool[lv] = [])).push({ puzzle: p.puzzle, solution: p.solution, seed: p.seed });
+      // classic first; Killer too once the player has started a Killer game (S.killerOn)
+      const keys = [...LV.map((_, i) => String(i)), ...(S.killerOn ? LV.map((_, i) => 'k' + i) : [])];
+      const key = keys.find(k => (S.pool[k] || []).length < POOL.perLevel);
+      if (key == null) break;
+      const killer = key[0] === 'k', lv = +key.replace('k', '');
+      const p = await workerPuzzle(lv, randomSeed(), false, killer ? 'killer' : undefined);
+      (S.pool[key] || (S.pool[key] = [])).push({ puzzle: p.puzzle, solution: p.solution, seed: p.seed, cages: p.cages, cageOf: p.cageOf });
       save(); if (typeof insOpen === 'function' && insOpen()) renderInspector(true);
     }
   } finally { poolBusy = false; }
 }
-function takePuzzle(level) { const list = S.pool[level] || []; const p = list.shift(); if (p) { save(); setTimeout(fillPool, 300); } return p || null; }
+function takePuzzle(level, variant) { const list = S.pool[(variant === 'killer' ? 'k' : '') + level] || []; const p = list.shift(); if (p) { save(); setTimeout(fillPool, 300); } return p || null; }
 
 /* Start a game with a fresh puzzle: instant from the pool, otherwise the loader while one is made. */
 let loaderToken = 0;
 async function beginGame(levelIdx, opts = {}) {
   if (opts.bank) { newGame(levelIdx, opts); return; } // Academy practice: bank puzzle, instant
+  if (opts.variant === 'killer' && !S.killerOn) { S.killerOn = true; save(); }
   const daily = !!opts.daily, lvl = daily ? dailyLevel(opts.dayKey || dayKey()) : levelIdx;
   const fixedSeed = daily ? Engine.hashStr('gridjoy-daily-' + opts.dayKey) : opts.seed; // daily and duels: same for everyone
-  if (fixedSeed == null) { const ready = takePuzzle(lvl); if (ready) { newGame(lvl, { ...opts, puzzle: ready, seed: ready.seed }); return; } }
+  if (fixedSeed == null) { const ready = takePuzzle(lvl, opts.variant); if (ready) { newGame(lvl, { ...opts, puzzle: ready, seed: ready.seed }); return; } }
   if (daily && S.dailyPuzzle && S.dailyPuzzle.dayKey === opts.dayKey) { newGame(lvl, { ...opts, puzzle: S.dailyPuzzle, seed: fixedSeed }); return; }
   const token = ++loaderToken, t0 = Date.now();
-  showPuzzleLoader(lvl, { daily, duel: !!opts.duelId });
-  const p = await workerPuzzle(lvl, fixedSeed ?? randomSeed(), true);
+  showPuzzleLoader(lvl, { daily, duel: !!opts.duelId, variant: opts.variant });
+  const p = await workerPuzzle(lvl, fixedSeed ?? randomSeed(), true, opts.variant);
   await new Promise(r => setTimeout(r, Math.max(0, POOL.minLoaderMs - (Date.now() - t0)))); // let the animation land instead of flashing
   if (token !== loaderToken) return; // the player cancelled
   if (daily) S.dailyPuzzle = { dayKey: opts.dayKey, puzzle: p.puzzle, solution: p.solution };
@@ -4583,7 +4824,7 @@ async function beginGame(levelIdx, opts = {}) {
 /* ---- the loader: an animated mini board filling in, shown over the puzzle screen ---- */
 const LOADER_LINES = ['Building a full grid', 'Taking numbers away', 'Checking it has exactly one answer', 'Grading the logic it needs', 'Polishing the last few cells'];
 let loaderTimer = null;
-function showPuzzleLoader(lvl, { daily, duel } = {}) {
+function showPuzzleLoader(lvl, { daily, duel, variant } = {}) {
   hidePuzzleLoader(true);
   const L = LV[lvl], T = Engine.GRADES[L.grade];
   const cells = [5, 3, 8, 6, 1, 9, 2, 7, 4];
@@ -4594,10 +4835,10 @@ function showPuzzleLoader(lvl, { daily, duel } = {}) {
     <div class="pzl-core">
       <div class="pzl-board" aria-hidden="true">${cells.map((d, i) => `<i style="--k:${i}"><b>${d}</b></i>`).join('')}<span class="pzl-sweep"></span></div>
       <div class="pzl-eyebrow">${daily ? "Today's daily challenge" : duel ? 'Your duel puzzle' : 'New puzzle'}</div>
-      <h2 class="pzl-title">Crafting ${/^[AEIOU]/.test(L.name) ? 'an' : 'a'} <span>${L.name}</span> puzzle</h2>
+      <h2 class="pzl-title">Crafting ${/^[AEIOU]/.test(L.name) ? 'an' : 'a'} <span>${L.name}</span> ${variant === 'killer' ? 'Killer ' : ''}puzzle</h2>
       <p class="pzl-line" id="pzl-line">${LOADER_LINES[0]}</p>
       <div class="pzl-bar" aria-hidden="true"><i></i></div>
-      <p class="pzl-note">${L.grade ? `It will need ${T.charAt(0).toLowerCase() + T.slice(1)}, so every step can be explained by a hint.` : 'Singles only: every step is a number with one place to go.'}${daily ? ' Everyone gets the same puzzle today.' : ''}</p>
+      <p class="pzl-note">${variant === 'killer' ? `${Killer.SPEC[lvl].desc}. Solved by logic alone, so every step can be explained by a hint.` : L.grade ? `It will need ${T.charAt(0).toLowerCase() + T.slice(1)}, so every step can be explained by a hint.` : 'Singles only: every step is a number with one place to go.'}${daily ? ' Everyone gets the same puzzle today.' : ''}</p>
     </div>`;
   $('#app').appendChild(el);
   requestAnimationFrame(() => el.classList.add('show'));
@@ -4649,7 +4890,7 @@ function renderHome() {
     ${nextBadges()}
     </div></div>
     <div class="h2-actions">
-      ${g ? `<div class="act-pair"><button class="btn second big" data-act="new-game"><span class="big-txt"><b>New game</b></span></button><button class="btn primary big" data-act="continue"><span class="big-txt"><b>Continue</b><small>${LV[g.level].name} · ${fmt(g.time)}</small></span></button></div>`
+      ${g ? `<div class="act-pair"><button class="btn second big" data-act="new-game"><span class="big-txt"><b>New game</b></span></button><button class="btn primary big" data-act="continue"><span class="big-txt"><b>Continue</b><small>${levelLabel(g.level, g.variant)} · ${fmt(g.time)}</small></span></button></div>`
       : `<button class="btn primary big" data-act="new-game"><span class="big-txt"><b>New game</b><small>Last played: ${LV[S.lastDiff].name}</small></span></button>`}
     </div>
   </div>`;
@@ -4809,6 +5050,36 @@ const miniArt = (g, i) => {
   };
   return arts[g.id] || `<span style="font:800 26px var(--font-num);color:#fff">${{ match: '3+7', coin: '16', kakuro: '∑', path: '1→9', tap: '1·25', sum: '=12' }[g.id] || ''}</span>`;
 };
+/* Killer Sudoku: a Sudoku variant (PRD P2), so it uses the Sudoku screen, levels, hints and rewards */
+function killerCard() {
+  const won = LV.reduce((a, L, i) => a + ((S.stats[statKey(i, 'killer')] || {}).won || 0), 0);
+  const cg = [[0, 0, 1, 1], [0, 2, 2, 1], [3, 3, 2, 4], [5, 3, 4, 4]], sums = { '0,0': 11, '0,2': 9, '1,1': 14, '2,0': 8, '2,3': 15, '3,0': 6 };
+  const art = cg.map((row, r) => row.map((k, c) => { const b = (dr, dc) => cg[r + dr] && cg[r + dr][c + dc] === k; return `<i style="border-top:${b(-1, 0) ? 0 : 1.5}px dashed rgba(255,255,255,.85);border-left:${b(0, -1) ? 0 : 1.5}px dashed rgba(255,255,255,.85);border-right:${b(0, 1) ? 0 : 1.5}px dashed rgba(255,255,255,.85);border-bottom:${b(1, 0) ? 0 : 1.5}px dashed rgba(255,255,255,.85)">${sums[r + ',' + c] ? `<em>${sums[r + ',' + c]}</em>` : ''}</i>`; }).join('')).join('');
+  return `<section class="card featured-game killer-game" style="margin-bottom:20px">
+      <div class="kg-art" aria-hidden="true">${art}</div>
+      <div style="flex:1;min-width:0"><div class="chip accent" style="margin-bottom:6px">New · Sudoku variant</div><div style="font-weight:700;font-size:17px">Killer Sudoku</div><div class="muted" style="font-size:13px;margin-top:2px">Cages add up to their sums. Same six levels, hints that explain cage logic.${won ? ` ${won} solved.` : ''}</div>
+        <div class="row" style="gap:8px;margin-top:10px"><button class="btn primary sm" data-act="killer-play">Play</button><button class="btn ghost sm" data-act="killer-how">How to play</button></div></div>
+    </section>`;
+}
+const KILLER_HOW = [
+  ['Normal Sudoku rules', 'Fill every row, column and 3×3 box with 1 to 9, once each.', 'grid'],
+  ['Cages add up', 'Each dotted cage shows a sum in its corner. The numbers inside add up to it, and no number repeats inside a cage.', 'target'],
+  ['Two ideas get you far', 'Small cages have few possible sets: a 2-cell cage of 3 must be 1 and 2. And every row, column and box adds up to 45 (the Rule of 45).', 'bulb']
+];
+let killerSlide = 0;
+function killerHow(thenPlay) {
+  const [t, d, i] = KILLER_HOW[killerSlide], last = killerSlide === KILLER_HOW.length - 1;
+  openSheet(`${sheetHead('How to play Killer', `${killerSlide + 1} of ${KILLER_HOW.length}`)}
+    <div class="kh"><span class="kh-ic">${ic(i)}</span><h3>${t}</h3><p>${d}</p></div>
+    <div class="kh-dots" aria-hidden="true">${KILLER_HOW.map((_, k) => `<i class="${k === killerSlide ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="row" style="gap:8px;margin-top:16px"><button class="btn ghost" style="flex:1" data-act="killer-how-step" data-d="-1" ${killerSlide ? '' : 'disabled'}>Back</button><button class="btn primary" style="flex:2" data-act="${last ? (thenPlay ? 'killer-how-done' : 'close-sheet') : 'killer-how-step'}" data-d="1">${last ? (thenPlay ? 'Choose a level' : 'Got it') : 'Next'}</button></div>`);
+  killerHowThenPlay = thenPlay;
+}
+let killerHowThenPlay = false;
+ACTIONS['killer-play'] = () => { if (!S.killerIntro) { killerSlide = 0; killerHow(true); return; } pickDifficulty('killer'); };
+ACTIONS['killer-how'] = () => { killerSlide = 0; killerHow(false); };
+ACTIONS['killer-how-step'] = t => { killerSlide = Math.max(0, Math.min(KILLER_HOW.length - 1, killerSlide + +t.dataset.d)); killerHow(killerHowThenPlay); };
+ACTIONS['killer-how-done'] = () => { S.killerIntro = true; save(); closeSheet(true); pickDifficulty('killer'); };
 function renderGames() {
   const li = levelInfo();
   const unlocked = MINI.filter(g => li.level >= g.lvl || S.unlockedEarly[g.id]).length;
@@ -4818,6 +5089,7 @@ function renderGames() {
       <div style="flex:1;min-width:0"><div class="chip good" style="margin-bottom:6px">Available now</div><div style="font-weight:700;font-size:17px">Classic Sudoku</div><div class="muted" style="font-size:13px;margin-top:2px">Six levels, why-hints, daily challenge</div></div>
       <button class="btn primary sm" data-act="start-new">Play</button>
     </section>
+    ${killerCard()}
     <div class="between" style="margin:0 4px 10px"><h2 class="h-sec">Mini-games</h2><span class="muted" style="font-size:12.5px">One new game every 4–6 weeks</span></div>
     <div class="games">${MINI.map((g, i) => {
     const open = li.level >= g.lvl || S.unlockedEarly[g.id];
@@ -5094,6 +5366,9 @@ const BADGES = [
   { id: 'expert', n: 'Expert', i: 'trophy', c: '--xp', ok: () => (S.stats.expert || {}).won >= 1, d: 'Solve an Expert puzzle.' },
   { id: 'master', n: 'Master', i: 'crown', c: '--coin', ok: () => (S.stats.master || {}).won >= 1, d: 'Solve a Master puzzle.' },
   { id: 's30', n: '30-day streak', i: 'flame', c: '--error', ok: () => Math.max(S.bestStreak, streak()) >= 30, d: 'Solve the daily 30 days in a row.' },
+  { id: 'killer1', n: 'Cage opener', i: 'grid', c: '--error', ok: () => LV.some((L, i) => (S.stats[statKey(i, 'killer')] || {}).won), d: 'Solve your first Killer Sudoku.' },
+  { id: 'killerhard', n: 'Cage crusher', i: 'target', c: '--error', ok: () => LV.some((L, i) => i >= 3 && (S.stats[statKey(i, 'killer')] || {}).won), d: 'Solve a Killer Sudoku on Hard or harder.' },
+  { id: 'killerperfect', n: 'Clean cages', i: 'star', c: '--error', ok: () => LV.some((L, i) => (S.stats[statKey(i, 'killer')] || {}).perfect), d: 'Finish a Killer Sudoku with no mistakes and no hints.' },
   { id: 'hundred', n: 'Centurion', i: 'grid', c: '--accent', ok: () => S.completed >= 100, d: 'Finish 100 puzzles.' }
 ];
 function skills() {
@@ -5104,7 +5379,7 @@ function skills() {
   // Technique: each technique counts fully once mastered in the Academy, and up to half from solved puzzles that
   // needed it (a tenth per puzzle). Harder techniques weigh more (first difficulty that needs it + 1).
   let tw = 0, tg = 0;
-  TECHS.filter(t => t.hint).forEach(t => { const w = t.lvl + 1; tw += w; tg += w * (academyProgress(t).mastered ? 1 : Math.min(.5, (S.techSeen[t.name] || 0) * .1)); });
+  TECHS.filter(practiceable).forEach(t => { const w = t.lvl + 1; tw += w; tg += w * (academyProgress(t).mastered ? 1 : Math.min(.5, (S.techSeen[t.name] || 0) * .1)); });
   const technique = Math.round(100 * tg / tw);
   const consistency = Math.min(100, Math.round(streak() * 6 + Math.max(S.bestStreak, streak()) * 2 + Math.min(30, S.completed / 4)));
   return [['Speed', speed], ['Accuracy', accuracy], ['Technique', technique], ['Consistency', consistency]];
@@ -5124,7 +5399,7 @@ function logSkills() {
 /* Technique Academy card: mastery by difficulty, what to do next, and the badge shelf (earned first). */
 const ACP_SHELF = 5; // badge tiles in one row: the 4 most relevant, then "+N more"
 function academyProfileCard() {
-  const av = TECHS.filter(t => t.hint), prog = new Map(av.map(t => [t, academyProgress(t)])), m = [...prog.values()].filter(p => p.mastered).length;
+  const av = TECHS.filter(practiceable), prog = new Map(av.map(t => [t, academyProgress(t)])), m = [...prog.values()].filter(p => p.mastered).length;
   const levels = LV.map((L, lv) => { const ts = av.filter(t => t.lvl === lv); return { L, lv, n: ts.length, m: ts.filter(t => prog.get(t).mastered).length }; }).filter(x => x.n);
   const next = academyNext(), np = next && prog.get(next);
   const shelf = [...av].sort((a, b) => (prog.get(b).mastered - prog.get(a).mastered) || (prog.get(b).done - prog.get(a).done) || (a.lvl - b.lvl));
@@ -5188,18 +5463,20 @@ ACTIONS['rename'] = () => {
 /* Lessons are sheets. Practice puzzles come from PUZZLE_BANK (Engine.practiceSet) and always need the technique.
    Progress lives in S.academy[id].done (bank keys "level:index"); finishing ECON.academy.practice of them masters it. */
 let lesson = { id: null, step: 0 };
+// techniques with Academy practice sets and badges (Killer techniques have lessons; you practise them in Killer Sudoku)
+const practiceable = t => t.hint && !t.variant;
 const practiceTotal = () => ECON.academy.practice;
 const practiceKey = p => `${p.level}:${p.idx}`;
 function academyProgress(t) {
-  const set = t.hint ? Engine.practiceSet(t.name, practiceTotal()) : [];
+  const set = practiceable(t) ? Engine.practiceSet(t.name, practiceTotal()) : [];
   const done = ((S.academy[t.id] || {}).done || []).filter(k => set.some(p => practiceKey(p) === k));
   return { set, done: done.length, total: set.length, available: set.length > 0, mastered: set.length > 0 && done.length >= set.length };
 }
-const masteredTechs = () => TECHS.filter(t => t.hint && academyProgress(t).mastered);
+const masteredTechs = () => TECHS.filter(t => practiceable(t) && academyProgress(t).mastered);
 
 /* a small read-only board; `v` = { area, proof, target, place, digit } */
 function miniBoard(g, v = {}) {
-  const A = new Set(v.area || []), P = new Set(v.proof || []);
+  const A = new Set(v.area || []), P = new Set(v.proof || []), K = v.cages;
   return `<div class="mb" role="img" aria-label="${v.label || 'Example board'}">${g.map((d, i) => {
     const r = Engine.ROW(i), c = Engine.COL(i), cls = ['mb-c'];
     if (A.has(i)) cls.push('area'); if (P.has(i)) cls.push('proof'); if (i === v.target) cls.push('target'); if (i === v.place) cls.push('placed');
@@ -5207,6 +5484,11 @@ function miniBoard(g, v = {}) {
     let inner = d || '';
     if (i === v.place) inner = v.digit;
     else if (!d && (P.has(i) || i === v.target)) inner = `<span class="mb-n">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<em>${Engine.candidates(g, i) & (1 << k) ? k : ''}</em>`).join('')}</span>`;
+    if (K) { // Killer: dotted cage outline and the sum in the cage's first cell
+      const k = K.cageOf[i], same = j => j >= 0 && j < 81 && K.cageOf[j] === k;
+      const sides = [!(Engine.ROW(i) > 0 && same(i - 9)) && 't', !(c < 8 && same(i + 1)) && 'r', !(Engine.ROW(i) < 8 && same(i + 9)) && 'b', !(c > 0 && same(i - 1)) && 'l'].filter(Boolean);
+      inner += `<span class="cg ${sides.map(x => 'cg-' + x).join(' ')}"></span>${K.cages[k].cells[0] === i ? `<em class="cg-sum">${K.cages[k].sum}</em>` : ''}`;
+    }
     return `<i class="${cls.join(' ')}">${inner}</i>`;
   }).join('')}</div>`;
 }
@@ -5216,7 +5498,7 @@ const lvlStyle = lvl => `--lvl:${DIFF_COLORS[lvl]}`;
 const acRing = (pct, size, stroke = 4) => { const r = size / 2 - stroke, C = 2 * Math.PI * r; return `<svg class="ac-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="${stroke}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--lvl, var(--success))" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`; };
 /* the technique to suggest next: one already started, else the easiest one not mastered */
 function academyNext() {
-  const av = TECHS.filter(t => t.hint).map(t => ({ t, p: academyProgress(t) })).filter(x => !x.p.mastered);
+  const av = TECHS.filter(practiceable).map(t => ({ t, p: academyProgress(t) })).filter(x => !x.p.mastered);
   return (av.find(x => x.p.done > 0) || av.sort((a, b) => a.t.lvl - b.t.lvl)[0] || {}).t || null;
 }
 function academyNextCard(t) {
@@ -5244,7 +5526,7 @@ function academyList() {
   return html || `<div class="ac-empty">${ic(academyFilter === 'done' ? 'star' : 'check')}<b>${academyFilter === 'done' ? 'No badges yet' : 'Everything mastered'}</b><span>${academyFilter === 'done' ? `Finish the ${practiceTotal()} practice puzzles of a technique to earn its badge.` : 'You have every badge the Academy offers today.'}</span></div>`;
 }
 function openAcademy() {
-  const av = TECHS.filter(t => t.hint), m = masteredTechs().length;
+  const av = TECHS.filter(practiceable), m = masteredTechs().length;
   openSheet(`${sheetHead('Technique Academy', 'Learn it, practise it, earn the badge.')}
     <section class="ac-hero" style="--lvl:var(--success)">
       <div class="ac-hero-ring">${acRing(av.length ? m / av.length : 0, 76, 7)}<div><b>${m}</b><span>of ${av.length}</span></div></div>
@@ -5257,25 +5539,36 @@ function openAcademy() {
 }
 
 /* ---- lesson ---- */
+const killerExamples = {};
+function killerExampleFor(name) {
+  if (name in killerExamples) return killerExamples[name];
+  let found = null;
+  for (let k = 0; k < 6 && !found; k++) {
+    const K = Killer.generate(name === 'Rule of 45' ? 2 : 1, Engine.hashStr(`academy-killer-${name}-${k}`), { fixed: true }), g = K.puzzle.slice();
+    for (let guard = 0; guard < 81 && !found && g.some(v => !v); guard++) { const H = Killer.explain(g, K.solution, null, K); if (H.tech === name) found = { g: g.slice(), H, cages: K }; else g[H.i] = H.d; }
+  }
+  return (killerExamples[name] = found);
+}
 const STEP_NAMES = ['Where to look', 'The technique', 'The answer'], STEP_SHORT = ['Look', 'Technique', 'Answer'];
 function lessonExample(t) {
-  const ex = Engine.exampleFor(t.name);
+  const ex = t.variant === 'killer' ? killerExampleFor(t.name) : Engine.exampleFor(t.name);
   if (!ex) return `<section class="ac-card ac-noex">${ic('book', 'sm')}<span>A worked example arrives with this technique's practice puzzles. Use the rule above and the "how to spot it" tip for now.</span></section>`;
   const { g, H } = ex, s = lesson.step, p = academyProgress(t);
   const views = [{ area: H.nudgeArea }, { area: H.area, proof: H.proof, target: H.i }, { area: H.area, proof: H.proof, place: H.i, digit: H.d }];
   const legend = [[['area', 'Look here']], [['area', 'Area'], ['proof', 'Why'], ['target', 'Cell to solve']], [['area', 'Area'], ['proof', 'Why'], ['placed', 'Answer']]][s];
   const text = [`<p>${H.nudge}</p>`, `<p>${H.technique}</p>`, `<ol>${H.steps.map(x => `<li>${x}</li>`).join('')}</ol>`][s];
   return `<section class="ac-card">
-    <div class="ac-card-head stack"><b>Worked example</b><span>A real position from a graded puzzle</span></div>
+    <div class="ac-card-head stack"><b>Worked example</b><span>A real position from a graded ${t.variant === 'killer' ? 'Killer ' : ''}puzzle</span></div>
     <div class="ac-steps" role="tablist" aria-label="Example steps">${STEP_NAMES.map((n, k) => `<button role="tab" aria-selected="${k === s}" aria-label="Step ${k + 1}: ${n}" class="${k < s ? 'past' : ''}" data-act="lesson-goto" data-s="${k}"><em>${k < s ? ic('check', 'xs') : k + 1}</em>${STEP_SHORT[k]}</button>`).join('')}</div>
-    ${miniBoard(g, { ...views[s], label: `Example board, step ${s + 1}: ${STEP_NAMES[s]}` })}
+    ${miniBoard(g, { ...views[s], cages: ex.cages, label: `Example board, step ${s + 1}: ${STEP_NAMES[s]}` })}
     <div class="ac-legend" aria-hidden="true">${legend.map(([c, n]) => `<span><i class="sw ${c}"></i>${n}</span>`).join('')}</div>
     <div class="ac-ex-text" aria-live="polite">${text}</div>
-    <div class="ac-nav"><button class="btn ghost" data-act="lesson-step" data-d="-1" ${s === 0 ? 'disabled' : ''}>Back</button>${s < 2 ? `<button class="btn primary" data-act="lesson-step" data-d="1">Next: ${STEP_NAMES[s + 1]}</button>` : p.available ? `<button class="btn primary" data-act="practice" data-id="${t.id}">Try it yourself</button>` : `<button class="btn second" data-act="lesson-goto" data-s="0">Start over</button>`}</div>
+    <div class="ac-nav"><button class="btn ghost" data-act="lesson-step" data-d="-1" ${s === 0 ? 'disabled' : ''}>Back</button>${s < 2 ? `<button class="btn primary" data-act="lesson-step" data-d="1">Next: ${STEP_NAMES[s + 1]}</button>` : t.variant === 'killer' ? `<button class="btn primary" data-act="killer-play">Play Killer Sudoku</button>` : p.available ? `<button class="btn primary" data-act="practice" data-id="${t.id}">Try it yourself</button>` : `<button class="btn second" data-act="lesson-goto" data-s="0">Start over</button>`}</div>
   </section>`;
 }
 function lessonPractice(t) {
   const p = academyProgress(t);
+  if (t.variant === 'killer') return `<section class="ac-card ac-later"><span class="ac-later-ic">${ic('grid', 'sm')}</span><div><b>Practise it in Killer Sudoku</b><span>Every Killer puzzle uses cage logic, and hints point out ${t.name} when it's the next step. Find Killer Sudoku in the Games tab.</span><button class="btn second sm" style="margin-top:10px" data-act="killer-play">Play Killer Sudoku</button></div></section>`;
   if (!p.available) return `<section class="ac-card ac-later"><span class="ac-later-ic">${ic('lock', 'sm')}</span><div><b>Practice puzzles later</b><span>Hints can't explain ${t.name} yet, so there are no practice puzzles for it. The lesson is here so you can learn it now.</span></div></section>`;
   const track = `<ol class="ac-track" aria-label="${p.done} of ${p.total} practice puzzles solved">${[...Array(p.total)].map((_, k) => `<li class="${k < p.done ? 'on' : k === p.done ? 'cur' : ''}">${k < p.done ? ic('check', 'xs') : k + 1}</li>`).join('')}</ol>`;
   if (p.mastered) return `<section class="ac-card ac-prac mastered"><div class="ac-medal">${ic('check')}</div><b>Badge earned</b><span>You solved all ${p.total} ${t.name} practice puzzles.</span>${track}<button class="btn ghost block" data-act="practice" data-id="${t.id}">Practise again</button></section>`;
@@ -5906,7 +6199,7 @@ function insDev() {
     <div class="dv-kv"><span>Background worker</span><b>${poolBusy ? 'making a puzzle…' : 'idle'}</b></div>
     <div class="dv-row">${devBtn('pool:empty', 'Empty (shows the loader next game)')}${devBtn('pool:fill', 'Fill now')}${devBtn('pool:loader', 'Preview the loader', 'ghost')}</div>` +
     insNote(`Each difficulty keeps ${POOL.perLevel} fresh puzzle ready. New game takes it instantly and the worker makes the next one; with none ready, the loader shows while one is made.`)) +
-  (() => { const av = TECHS.filter(t => t.hint), m = masteredTechs().length; return insCard('Technique Academy', `<div class="dv-kv"><span>Mastered</span><b>${m} of ${av.length}</b></div>
+  (() => { const av = TECHS.filter(practiceable), m = masteredTechs().length; return insCard('Technique Academy', `<div class="dv-kv"><span>Mastered</span><b>${m} of ${av.length}</b></div>
     <div class="dv-row">${devBtn('academy:none', 'None')}${devBtn('academy:one', 'One left to master')}${devBtn('academy:half', 'Half mastered')}${devBtn('academy:all', 'All mastered')}</div>` +
     insNote(`"One left to master" sets every technique to ${ECON.academy.practice - 1} of ${ECON.academy.practice} practice puzzles, so finishing any practice puzzle earns a badge.`)); })() +
   insCard('Presets', `<div class="dv-row">${devBtn('preset:sample', 'Sample player')}${devBtn('preset:veteran', 'Veteran · Level 30')}${devBtn('preset:new', 'Brand-new player')}</div>
@@ -5940,7 +6233,7 @@ const DEV_ACTIONS = {
     if (v === 'loader') { showPuzzleLoader(S.lastDiff); setTimeout(() => hidePuzzleLoader(), 3500); }
   },
   academy: v => {
-    const av = TECHS.filter(t => t.hint), keys = t => Engine.practiceSet(t.name, ECON.academy.practice).map(p => `${p.level}:${p.idx}`);
+    const av = TECHS.filter(practiceable), keys = t => Engine.practiceSet(t.name, ECON.academy.practice).map(p => `${p.level}:${p.idx}`);
     S.academy = {};
     av.forEach((t, k) => { const all = keys(t), n = v === 'all' ? all.length : v === 'one' ? all.length - 1 : v === 'half' && k < Math.ceil(av.length / 2) ? all.length : 0; if (n) S.academy[t.id] = { done: all.slice(0, n) }; });
     devRefresh({ none: 'Academy progress cleared', one: 'Every technique is one practice puzzle from its badge', half: 'Half the techniques mastered', all: 'Every technique mastered' }[v]);

@@ -86,7 +86,7 @@ function insDev() {
     <div class="dv-kv"><span>Background worker</span><b>${poolBusy ? 'making a puzzle…' : 'idle'}</b></div>
     <div class="dv-row">${devBtn('pool:empty', 'Empty (shows the loader next game)')}${devBtn('pool:fill', 'Fill now')}${devBtn('pool:loader', 'Preview the loader', 'ghost')}</div>` +
     insNote(`Each difficulty keeps ${POOL.perLevel} fresh puzzle ready. New game takes it instantly and the worker makes the next one; with none ready, the loader shows while one is made.`)) +
-  (() => { const av = TECHS.filter(t => t.hint), m = masteredTechs().length; return insCard('Technique Academy', `<div class="dv-kv"><span>Mastered</span><b>${m} of ${av.length}</b></div>
+  (() => { const av = TECHS.filter(practiceable), m = masteredTechs().length; return insCard('Technique Academy', `<div class="dv-kv"><span>Mastered</span><b>${m} of ${av.length}</b></div>
     <div class="dv-row">${devBtn('academy:none', 'None')}${devBtn('academy:one', 'One left to master')}${devBtn('academy:half', 'Half mastered')}${devBtn('academy:all', 'All mastered')}</div>` +
     insNote(`"One left to master" sets every technique to ${ECON.academy.practice - 1} of ${ECON.academy.practice} practice puzzles, so finishing any practice puzzle earns a badge.`)); })() +
   insCard('Presets', `<div class="dv-row">${devBtn('preset:sample', 'Sample player')}${devBtn('preset:veteran', 'Veteran · Level 30')}${devBtn('preset:new', 'Brand-new player')}</div>
@@ -120,7 +120,7 @@ const DEV_ACTIONS = {
     if (v === 'loader') { showPuzzleLoader(S.lastDiff); setTimeout(() => hidePuzzleLoader(), 3500); }
   },
   academy: v => {
-    const av = TECHS.filter(t => t.hint), keys = t => Engine.practiceSet(t.name, ECON.academy.practice).map(p => `${p.level}:${p.idx}`);
+    const av = TECHS.filter(practiceable), keys = t => Engine.practiceSet(t.name, ECON.academy.practice).map(p => `${p.level}:${p.idx}`);
     S.academy = {};
     av.forEach((t, k) => { const all = keys(t), n = v === 'all' ? all.length : v === 'one' ? all.length - 1 : v === 'half' && k < Math.ceil(av.length / 2) ? all.length : 0; if (n) S.academy[t.id] = { done: all.slice(0, n) }; });
     devRefresh({ none: 'Academy progress cleared', one: 'Every technique is one practice puzzle from its badge', half: 'Half the techniques mastered', all: 'Every technique mastered' }[v]);
