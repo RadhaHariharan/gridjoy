@@ -24,7 +24,8 @@ The game, the win screen, the Inspector (tables and calculators) and Dev mode al
 | Who pays for a hint (free sources, tokens, coins, ads) | `game/hints.js` (`hintCost`, `insufficient`) |
 | Leagues (6 leagues, weekly groups of 30, settlement) | `screens/leagues.js` (`TIERS`, `leagueStandings`, `settleWeek`) |
 | Sudoku generation, grading, solving, hint techniques | `engine/sudoku.js` |
-| Pre-graded puzzles (rebuild with `npm run puzzles`) | `engine/puzzle-bank.js` |
+| Fresh puzzles for every game: background worker, ready pool, loader | `game/puzzle-pool.js` |
+| Pre-graded puzzles for Academy practice (rebuild with `npm run puzzles`) | `engine/puzzle-bank.js` |
 
 ## Leagues in one paragraph
 

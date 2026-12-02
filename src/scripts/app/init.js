@@ -1,6 +1,7 @@
 /* App start-up. */
 /* ---------------- init ---------------- */
 (function init() {
+  setTimeout(fillPool, 1200); // fresh puzzles for every difficulty, made in the background
   applySettings(); applyFreezes(); ensureWeek(); if (premiumWeeklyFreeze()) setTimeout(() => toast('Premium: your free streak freeze for this week is ready'), 800); buildNav(); paintThemeBtn();
   if (S.onboarded && S.leagueResult && !S.leagueResult.seen) setTimeout(() => { if (!$('#sheet').classList.contains('show')) leagueResultSheet(); }, 900);
   if (S.freezeUsed && S.freezeUsed.day === dayKey() && !S.freezeUsed.told) { S.freezeUsed.told = true; save(); setTimeout(() => toast(`Streak freeze used for ${S.freezeUsed.n} missed day${S.freezeUsed.n > 1 ? 's' : ''}. Your streak is safe.`), 600); }

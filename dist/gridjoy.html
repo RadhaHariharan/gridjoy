@@ -1231,6 +1231,35 @@ button.duel-card{width:100%;text-align:left;font:inherit;color:inherit}
   .hp-answer{gap:10px} .hp-digit{width:36px;height:36px;font-size:20px;border-radius:10px}
   .hp-why{margin-top:8px}
 }
+/* Puzzle loader: shown over the app while a fresh puzzle is made (game/puzzle-pool.js). */
+.pzl{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:calc(var(--safe-top,0px) + 24px) 28px calc(var(--safe-bottom,0px) + 24px);
+  background:radial-gradient(120% 70% at 50% 30%, color-mix(in srgb, var(--lvl) 16%, var(--bg)) 0%, var(--bg) 62%);opacity:0;transition:opacity .25s var(--ease)}
+.pzl.show{opacity:1}
+.pzl.hide{opacity:0}
+.pzl-x{position:absolute;top:calc(var(--safe-top,0px) + 10px);left:12px;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--ink-2)}
+.pzl-core{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:320px;width:100%}
+/* the mini board: 3×3 cells pop in one after another, forever, with a light sweeping across */
+.pzl-board{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:156px;height:156px;padding:8px;border-radius:24px;background:var(--surface);box-shadow:var(--shadow-lg);overflow:hidden;margin-bottom:26px;animation:pzl-float 3.2s var(--ease) infinite}
+.pzl-board i{display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--surface-2);font-style:normal}
+.pzl-board b{font-family:var(--font-num);font-size:26px;font-weight:650;color:var(--lvl);opacity:0;transform:scale(.4);animation:pzl-pop 2.7s var(--ease) infinite;animation-delay:calc(var(--k) * .18s)}
+.pzl-board i:nth-child(odd) b{color:var(--ink)}
+.pzl-sweep{position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,color-mix(in srgb, var(--lvl) 26%, transparent) 50%,transparent 60%);animation:pzl-sweep 2.7s linear infinite;pointer-events:none}
+.pzl-eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.pzl-title{margin:6px 0 10px;font-family:var(--font-display);font-size:26px;font-weight:750;letter-spacing:-.02em;color:var(--ink)}
+.pzl-title span{color:var(--lvl)}
+.pzl-line{margin:0;min-height:22px;font-size:15px;color:var(--ink-2)}
+.pzl-line.in{animation:pzl-in .35s var(--ease)}
+.pzl-bar{position:relative;width:180px;height:6px;margin:16px 0 18px;border-radius:3px;background:var(--surface-3);overflow:hidden}
+.pzl-bar i{position:absolute;top:0;bottom:0;width:40%;border-radius:3px;background:var(--lvl);animation:pzl-bar 1.4s var(--ease) infinite}
+.pzl-note{margin:0;font-size:13px;line-height:1.45;color:var(--ink-3)}
+@keyframes pzl-pop{0%,8%{opacity:0;transform:scale(.4)}18%,70%{opacity:1;transform:scale(1)}82%,100%{opacity:0;transform:scale(.85)}}
+@keyframes pzl-sweep{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
+@keyframes pzl-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pzl-bar{0%{left:-40%}100%{left:100%}}
+@keyframes pzl-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* reduced motion: a still, fully drawn board (base.css switches animations off) */
+[data-motion="reduce"] .pzl-board b{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.pzl-board b{opacity:1;transform:none}}
 /* Desktop preview only: stage, device frames, the draggable two-row preview bar. */
 body.fit{background:var(--bg)}
 #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -1595,7 +1624,8 @@ body.fit #preview-bar{top:auto;bottom:calc(var(--safe-bottom) + 70px);opacity:.0
 /* =========================================================
    GridJoy engine — puzzle generation, solving, hints
    ========================================================= */
-const Engine = (() => {
+// makeEngine has no outside dependencies, so game/puzzle-pool.js can also run it inside a background worker.
+function makeEngine() {
   const ROW = i => (i / 9) | 0, COL = i => i % 9, BOX = i => ((ROW(i) / 3) | 0) * 3 + ((COL(i) / 3) | 0);
   const UNITS = { row: [], col: [], box: [] };
   for (let u = 0; u < 9; u++) { UNITS.row.push([]); UNITS.col.push([]); UNITS.box.push([]); }
@@ -2170,7 +2200,8 @@ const Engine = (() => {
   }
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   return { ROW, COL, BOX, UNITS, PEERS, LEVELS, TECHNIQUES, TOD_SET, techOfDay, rng, hashStr, generate, generateGraded, fromBank, practiceSet, exampleFor, countSolutions, solve, candidates, digitsOf, explain, badNote, findSingle, grade, GRADES };
-})();
+}
+const Engine = makeEngine();
 /* Pre-graded puzzles per difficulty, made by scripts/make-puzzles.mjs. Do not edit by hand: run npm run puzzles. */
 // Each entry: 81 digits, row by row, 0 = empty. Engine.generate() picks one by seed and disguises it.
 const PUZZLE_BANK = [
@@ -3459,7 +3490,7 @@ function freshState() {
     settings: { ...DEFAULT_SETTINGS }, duels: [], firstPlayDay: '', bestStreak: 0, lastDiff: 2,
     solvesToday: { day: '', byLevel: {} }, perfects: 0, fastest: 0, hintsUsedTotal: 0, unlockedEarly: {}, shield: '', leagueBase: 0, tier: 0, bestTier: 0, tierHistory: [], leagueResult: null, weekBump: 0,
     owned: { themes: ['classic'], fonts: ['rounded'], frames: [] }, equip: { theme: 'classic', font: 'rounded', frame: '' }, login: { last: '', idx: 0 }, adCoins: { day: '', n: 0 }, premium: false, noAds: false, premHints: { day: '', used: 0 },
-    academy: {}, techSeen: {}, skillLog: {}, pendingUnlock: null
+    academy: {}, techSeen: {}, skillLog: {}, pendingUnlock: null, pool: {}, dailyPuzzle: null
   };
 }
 let S = load();
@@ -3724,7 +3755,8 @@ function newGame(levelIdx, opts = {}) {
   const daily = !!opts.daily;
   const seed = opts.seed ?? (daily ? Engine.hashStr('gridjoy-daily-' + opts.dayKey) : (Math.random() * 2 ** 31) | 0);
   const lvl = daily ? dailyLevel(opts.dayKey || dayKey()) : levelIdx;
-  const p = opts.bank ? Engine.fromBank(opts.bank.level, opts.bank.idx, seed) : Engine.generate(lvl, seed);
+  // opts.puzzle: a fresh puzzle from game/puzzle-pool.js (the normal path); otherwise Academy's bank puzzle, or a seeded bank puzzle (tests, Dev mode)
+  const p = opts.puzzle || (opts.bank ? Engine.fromBank(opts.bank.level, opts.bank.idx, seed) : Engine.generate(lvl, seed));
   G = {
     level: lvl, seed, daily, dayKey: opts.dayKey || null, practice: !!opts.practice, duelId: opts.duelId || null, academy: opts.academy || null, bankIdx: p.bankIdx ?? null,
     puzzle: p.puzzle, solution: p.solution, values: p.puzzle.slice(), notes: new Array(81).fill(0),
@@ -3741,8 +3773,8 @@ function startGameFlow(levelIdx, opts = {}) {
   const same = S.game && opts.daily && S.game.daily && S.game.dayKey === opts.dayKey;
   if (same) { resumeGame(); return; }
   if (inProgress && S.settings.confirmRestart) {
-    confirmSheet({ title: 'Start a new game?', body: `Your ${LV[S.game.level].name}${S.game.daily ? ' daily' : ''} game at ${fmt(S.game.time)} is saved for 7 days under Continue. Starting a new one replaces it.`, ok: 'Start new game', onOk: () => newGame(levelIdx, opts) });
-  } else newGame(levelIdx, opts);
+    confirmSheet({ title: 'Start a new game?', body: `Your ${LV[S.game.level].name}${S.game.daily ? ' daily' : ''} game at ${fmt(S.game.time)} is saved for 7 days under Continue. Starting a new one replaces it.`, ok: 'Start new game', onOk: () => beginGame(levelIdx, opts) });
+  } else beginGame(levelIdx, opts);
 }
 function resumeGame() { if (!S.game) return; G = S.game; G.paused = false; openGame(); }
 function saveGame() { if (!G) return; G.savedAt = Date.now(); S.game = G.finished ? null : G; save(); }
@@ -4263,7 +4295,7 @@ function winSheet(R, g) {
   const db = $('#w-double'); if (db) db.onclick = () => { if (doubled) return; showAd(`+${R.coins} coins`, () => { doubled = true; S.coins += R.coins; save(); db.disabled = true; db.innerHTML = `${ic('check', 'sm')}Doubled: +${R.coins * 2} coins`; $('#w-coins').textContent = '+' + R.coins * 2; const s = $('#w-coins-s'); if (s) s.textContent = '+' + R.coins * 2; }); };
   $('#w-share').onclick = async () => { try { if (navigator.share) await navigator.share({ text: share }); else { await navigator.clipboard.writeText(share); toast('Result copied to clipboard'); } } catch (e) { toast(share); } };
   if (R.academy && !R.academy.mastered) $('#w-next').textContent = 'Next practice puzzle';
-  $('#w-next').onclick = () => { closeSheet(true); if (R.academy && !R.academy.mastered) startPractice(R.academy.id); else if (R.academy) openLesson(R.academy.id); else newGame(R.daily ? S.lastDiff : R.level); };
+  $('#w-next').onclick = () => { closeSheet(true); if (R.academy && !R.academy.mastered) startPractice(R.academy.id); else if (R.academy) openLesson(R.academy.id); else startGameFlow(R.daily ? S.lastDiff : R.level); };
   $('#w-home').onclick = () => { closeSheet(true); showTab('home'); };
   if (R.academy && R.academy.justMastered) setTimeout(() => toast(`Badge earned: ${R.academy.name}`), 600);
   if (R.after > R.before) setTimeout(() => toast(`Level ${R.after} reached · ${titleFor(R.after)}${R.newFrames.length ? ` · ${R.newFrames.map(f => f.n).join(', ')} avatar frame` : ''}`), 900);
@@ -4348,6 +4380,100 @@ const coinBtn = () => { const claim = S.login.last !== dayKey(); return `<button
 
 const appbar = ({ back, title, sub, right = '', ext = '', left = '' }) => `<header class="appbar"><div class="ab-row">${back ? `<button class="icon-btn ab-back" data-act="settings-back" aria-label="Back">${ic('back')}</button>` : ''}${left}${title ? `<div class="ab-title"><h1>${title}</h1>${sub ? `<span>${sub}</span>` : ''}</div>` : '<span style="flex:1"></span>'}<div class="ab-right">${right}</div></div>${ext ? `<div class="ab-ext">${ext}</div>` : ''}</header>`;
 const gearBtn = () => `<button class="icon-btn filled" data-tab="settings" aria-label="Settings">${ic('gear')}</button>`;
+/* Fresh puzzles: a background worker makes graded puzzles, keeps one ready per difficulty, and the loader covers any wait. */
+/* Every new game gets a brand-new graded puzzle (Engine.generateGraded), made off the main thread so the app never freezes.
+   - S.pool[level] holds ready puzzles (POOL.perLevel each). New game takes one instantly, then the worker makes the next.
+   - If none is ready (mostly the very first time), the puzzle screen shows the loader until the worker finishes.
+   - Daily and duel puzzles are made on demand from their seed, so everyone gets the same puzzle; the loader covers that too.
+   - Academy practice uses PUZZLE_BANK (puzzles that need one specific technique), so it never waits. */
+const POOL = { perLevel: 1, minLoaderMs: 900 };
+let poolWorker = null, fgWorker = null, poolBusy = false, poolJobs = {}, poolNextId = 1;
+
+function makeWorker() {
+  try {
+    const src = `const Engine = (${makeEngine.toString()})();
+      onmessage = e => { const { id, level, seed } = e.data; const want = Engine.LEVELS[level].grade;
+        let s = seed, p = Engine.generateGraded(level, s);
+        for (let k = 1; k < 6 && p.grade !== want; k++) { s = Engine.hashStr(seed + ':' + k); p = Engine.generateGraded(level, s); }
+        postMessage({ id, level, seed, puzzle: p.puzzle, solution: p.solution, grade: p.grade }); };`;
+    const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    w.onmessage = e => { const job = poolJobs[e.data.id]; delete poolJobs[e.data.id]; if (job) job(e.data); };
+    return w;
+  } catch (e) { return null; } // e.g. a browser without workers: fall back to the main thread below
+}
+// Ask a worker for one puzzle. `fg` uses a separate worker so a player's request never waits behind background work.
+function workerPuzzle(level, seed, fg) {
+  return new Promise(resolve => {
+    let w = fg ? (fgWorker || (fgWorker = makeWorker())) : (poolWorker || (poolWorker = makeWorker()));
+    if (!w) { setTimeout(() => { const p = Engine.generateGraded(level, seed); resolve({ level, seed, puzzle: p.puzzle, solution: p.solution, grade: p.grade }); }, 60); return; }
+    const id = poolNextId++; poolJobs[id] = resolve; w.postMessage({ id, level, seed });
+  });
+}
+const randomSeed = () => (Math.random() * 2 ** 31) | 0;
+
+/* Background top-up: one level at a time, easiest first, until each has POOL.perLevel ready. */
+async function fillPool() {
+  if (poolBusy) return; poolBusy = true;
+  try {
+    for (let guard = 0; guard < 24; guard++) {
+      const lv = LV.findIndex((_, i) => (S.pool[i] || []).length < POOL.perLevel);
+      if (lv < 0) break;
+      const p = await workerPuzzle(lv, randomSeed(), false);
+      (S.pool[lv] || (S.pool[lv] = [])).push({ puzzle: p.puzzle, solution: p.solution, seed: p.seed });
+      save(); if (typeof insOpen === 'function' && insOpen()) renderInspector(true);
+    }
+  } finally { poolBusy = false; }
+}
+function takePuzzle(level) { const list = S.pool[level] || []; const p = list.shift(); if (p) { save(); setTimeout(fillPool, 300); } return p || null; }
+
+/* Start a game with a fresh puzzle: instant from the pool, otherwise the loader while one is made. */
+let loaderToken = 0;
+async function beginGame(levelIdx, opts = {}) {
+  if (opts.bank) { newGame(levelIdx, opts); return; } // Academy practice: bank puzzle, instant
+  const daily = !!opts.daily, lvl = daily ? dailyLevel(opts.dayKey || dayKey()) : levelIdx;
+  const fixedSeed = daily ? Engine.hashStr('gridjoy-daily-' + opts.dayKey) : opts.seed; // daily and duels: same for everyone
+  if (fixedSeed == null) { const ready = takePuzzle(lvl); if (ready) { newGame(lvl, { ...opts, puzzle: ready, seed: ready.seed }); return; } }
+  if (daily && S.dailyPuzzle && S.dailyPuzzle.dayKey === opts.dayKey) { newGame(lvl, { ...opts, puzzle: S.dailyPuzzle, seed: fixedSeed }); return; }
+  const token = ++loaderToken, t0 = Date.now();
+  showPuzzleLoader(lvl, { daily, duel: !!opts.duelId });
+  const p = await workerPuzzle(lvl, fixedSeed ?? randomSeed(), true);
+  await new Promise(r => setTimeout(r, Math.max(0, POOL.minLoaderMs - (Date.now() - t0)))); // let the animation land instead of flashing
+  if (token !== loaderToken) return; // the player cancelled
+  if (daily) S.dailyPuzzle = { dayKey: opts.dayKey, puzzle: p.puzzle, solution: p.solution };
+  hidePuzzleLoader();
+  newGame(lvl, { ...opts, puzzle: p, seed: p.seed });
+  setTimeout(fillPool, 500);
+}
+
+/* ---- the loader: an animated mini board filling in, shown over the puzzle screen ---- */
+const LOADER_LINES = ['Building a full grid', 'Taking numbers away', 'Checking it has exactly one answer', 'Grading the logic it needs', 'Polishing the last few cells'];
+let loaderTimer = null;
+function showPuzzleLoader(lvl, { daily, duel } = {}) {
+  hidePuzzleLoader(true);
+  const L = LV[lvl], T = Engine.GRADES[L.grade];
+  const cells = [5, 3, 8, 6, 1, 9, 2, 7, 4];
+  const el = document.createElement('div');
+  el.id = 'pz-loader'; el.className = 'pzl'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+  el.style.setProperty('--lvl', DIFF_COLORS[lvl]);
+  el.innerHTML = `<button class="pzl-x" data-act="loader-cancel" aria-label="Cancel and go back">${ic('back', 'sm')}</button>
+    <div class="pzl-core">
+      <div class="pzl-board" aria-hidden="true">${cells.map((d, i) => `<i style="--k:${i}"><b>${d}</b></i>`).join('')}<span class="pzl-sweep"></span></div>
+      <div class="pzl-eyebrow">${daily ? "Today's daily challenge" : duel ? 'Your duel puzzle' : 'New puzzle'}</div>
+      <h2 class="pzl-title">Crafting ${/^[AEIOU]/.test(L.name) ? 'an' : 'a'} <span>${L.name}</span> puzzle</h2>
+      <p class="pzl-line" id="pzl-line">${LOADER_LINES[0]}</p>
+      <div class="pzl-bar" aria-hidden="true"><i></i></div>
+      <p class="pzl-note">${L.grade ? `It will need ${T.charAt(0).toLowerCase() + T.slice(1)}, so every step can be explained by a hint.` : 'Singles only: every step is a number with one place to go.'}${daily ? ' Everyone gets the same puzzle today.' : ''}</p>
+    </div>`;
+  $('#app').appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  let k = 0; loaderTimer = setInterval(() => { const ln = $('#pzl-line'); if (!ln) return; k = (k + 1) % LOADER_LINES.length; ln.classList.remove('in'); void ln.offsetWidth; ln.textContent = LOADER_LINES[k]; ln.classList.add('in'); }, 1100);
+}
+function hidePuzzleLoader(now) {
+  clearInterval(loaderTimer); const el = $('#pz-loader'); if (!el) return;
+  if (now) { el.remove(); return; }
+  el.classList.remove('show'); el.classList.add('hide'); setTimeout(() => el.remove(), 260);
+}
+ACTIONS['loader-cancel'] = () => { loaderToken++; hidePuzzleLoader(); };
 /* Home screen. */
 /* ---------------- HOME ---------------- */
 function renderHome() {
@@ -5256,6 +5382,7 @@ $$('#preview-bar [data-pv]').forEach(b => b.onclick = () => {
 /* App start-up. */
 /* ---------------- init ---------------- */
 (function init() {
+  setTimeout(fillPool, 1200); // fresh puzzles for every difficulty, made in the background
   applySettings(); applyFreezes(); ensureWeek(); if (premiumWeeklyFreeze()) setTimeout(() => toast('Premium: your free streak freeze for this week is ready'), 800); buildNav(); paintThemeBtn();
   if (S.onboarded && S.leagueResult && !S.leagueResult.seen) setTimeout(() => { if (!$('#sheet').classList.contains('show')) leagueResultSheet(); }, 900);
   if (S.freezeUsed && S.freezeUsed.day === dayKey() && !S.freezeUsed.told) { S.freezeUsed.told = true; save(); setTimeout(() => toast(`Streak freeze used for ${S.freezeUsed.n} missed day${S.freezeUsed.n > 1 ? 's' : ''}. Your streak is safe.`), 600); }
@@ -5584,6 +5711,10 @@ function insDev() {
     <div class="dv-row">${devBtn('rank', `Jump to #${DV.rank}`, 'primary')}${devBtn('shield', S.shield === S.weekKey ? 'Remove shield' : 'Activate shield', 'ghost')}</div>
     <div class="dv-row">${devBtn('endweek', `${ic('refresh', 'xs')}End this week now`, 'primary wide')}</div>`; })() +
     insNote('End this week settles your current rank for real: the week reward is paid, you move league (with the first-time bonus if it applies), and the results screen opens. A new group then starts at 0 points.')) +
+  insCard('Fresh puzzles', `<div class="dv-kv"><span>Ready now</span><b>${LV.map((l, i) => `${l.name.slice(0, 3)} ${(S.pool[i] || []).length}`).join(' · ')}</b></div>
+    <div class="dv-kv"><span>Background worker</span><b>${poolBusy ? 'making a puzzle…' : 'idle'}</b></div>
+    <div class="dv-row">${devBtn('pool:empty', 'Empty (shows the loader next game)')}${devBtn('pool:fill', 'Fill now')}${devBtn('pool:loader', 'Preview the loader', 'ghost')}</div>` +
+    insNote(`Each difficulty keeps ${POOL.perLevel} fresh puzzle ready. New game takes it instantly and the worker makes the next one; with none ready, the loader shows while one is made.`)) +
   (() => { const av = TECHS.filter(t => t.hint), m = masteredTechs().length; return insCard('Technique Academy', `<div class="dv-kv"><span>Mastered</span><b>${m} of ${av.length}</b></div>
     <div class="dv-row">${devBtn('academy:none', 'None')}${devBtn('academy:one', 'One left to master')}${devBtn('academy:half', 'Half mastered')}${devBtn('academy:all', 'All mastered')}</div>` +
     insNote(`"One left to master" sets every technique to ${ECON.academy.practice - 1} of ${ECON.academy.practice} practice puzzles, so finishing any practice puzzle earns a badge.`)); })() +
@@ -5612,6 +5743,11 @@ function devStreak(n) {
 }
 const devHintBase = () => { S.devLearner = false; S.premium = false; S.freeHintUsed = true; S.hintDay = dayKey(); S.hintTokens = 0; adHintsLeft(); S.adHints.used = 0; };
 const DEV_ACTIONS = {
+  pool: v => {
+    if (v === 'empty') { S.pool = {}; S.dailyPuzzle = null; save(); renderInspector(true); toast('Puzzle pool emptied: the next game shows the loader'); return; }
+    if (v === 'fill') { fillPool().then(() => renderInspector(true)); renderInspector(true); toast('Making fresh puzzles in the background'); return; }
+    if (v === 'loader') { showPuzzleLoader(S.lastDiff); setTimeout(() => hidePuzzleLoader(), 3500); }
+  },
   academy: v => {
     const av = TECHS.filter(t => t.hint), keys = t => Engine.practiceSet(t.name, ECON.academy.practice).map(p => `${p.level}:${p.idx}`);
     S.academy = {};

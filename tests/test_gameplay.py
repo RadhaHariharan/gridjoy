@@ -102,3 +102,24 @@ async def test_new_player_summary_and_unlock_sheet(b):
     await pg.wait_for_timeout(900)
     expect(await pg.evaluate("!document.querySelector('.win-simple') && !document.getElementById('w-detail').hidden"), "full ledger after the first solves")
     expect(not errors, errors)
+
+async def test_fresh_puzzles_pool_and_loader(b):
+    pg, errors = await page(b, 393, 852, "S=freshState(); S.onboarded=true; S.pool={}; save()")
+    # nothing ready: the loader shows, then a fresh puzzle of the right grade opens
+    await pg.evaluate("S.pool={}; S.game=null; save(); startGameFlow(3)")
+    expect(await pg.evaluate("!!document.getElementById('pz-loader')"), "loader shows when no puzzle is ready")
+    await pg.wait_for_function("!document.getElementById('pz-loader') && document.getElementById('game').classList.contains('active')", timeout=20000)
+    r = await pg.evaluate("({lvl:G.level, grade:Engine.grade(G.puzzle).grade, want:LV[3].grade, unique:Engine.countSolutions(G.puzzle,2)===1, ok:G.puzzle.every((v,i)=>!v||v===G.solution[i])})")
+    expect(r['lvl'] == 3 and r['grade'] == r['want'] and r['unique'] and r['ok'], f"fresh puzzle {r}")
+    # the background fills one per difficulty; the next game is instant and uses it
+    await pg.wait_for_function("LV.every((_,i)=>(S.pool[i]||[]).length>=POOL.perLevel)", timeout=60000)
+    r = await pg.evaluate("(()=>{ const ready=S.pool[2][0].puzzle.join(''); S.game=null; startGameFlow(2); return {instant:!document.getElementById('pz-loader'), same:G.puzzle.join('')===ready} })()")
+    expect(r['instant'] and r['same'], f"next game from the pool {r}")
+    # daily: made from the date, so every player gets the same puzzle
+    r = await pg.evaluate("(async()=>{ const k=dayKey(), s=Engine.hashStr('gridjoy-daily-'+k); const a=await workerPuzzle(dailyLevel(k),s,true), b=await workerPuzzle(dailyLevel(k),s,false); return a.puzzle.join('')===b.puzzle.join('') })()")
+    expect(r, "daily puzzle is the same from any worker")
+    # cancelling the loader goes back without starting a game
+    await pg.evaluate("S.pool={}; S.game=null; G=null; save(); showTab('home'); startGameFlow(4)"); await pg.wait_for_timeout(200)
+    await pg.click('#pz-loader [data-act="loader-cancel"]'); await pg.wait_for_timeout(2500)
+    expect(await pg.evaluate("!document.getElementById('pz-loader') && !document.getElementById('game').classList.contains('active')"), "cancel returns without opening a game")
+    expect(not errors, errors)

@@ -1,0 +1,29 @@
+/* Puzzle loader: shown over the app while a fresh puzzle is made (game/puzzle-pool.js). */
+.pzl{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:calc(var(--safe-top,0px) + 24px) 28px calc(var(--safe-bottom,0px) + 24px);
+  background:radial-gradient(120% 70% at 50% 30%, color-mix(in srgb, var(--lvl) 16%, var(--bg)) 0%, var(--bg) 62%);opacity:0;transition:opacity .25s var(--ease)}
+.pzl.show{opacity:1}
+.pzl.hide{opacity:0}
+.pzl-x{position:absolute;top:calc(var(--safe-top,0px) + 10px);left:12px;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--ink-2)}
+.pzl-core{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:320px;width:100%}
+/* the mini board: 3×3 cells pop in one after another, forever, with a light sweeping across */
+.pzl-board{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:156px;height:156px;padding:8px;border-radius:24px;background:var(--surface);box-shadow:var(--shadow-lg);overflow:hidden;margin-bottom:26px;animation:pzl-float 3.2s var(--ease) infinite}
+.pzl-board i{display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--surface-2);font-style:normal}
+.pzl-board b{font-family:var(--font-num);font-size:26px;font-weight:650;color:var(--lvl);opacity:0;transform:scale(.4);animation:pzl-pop 2.7s var(--ease) infinite;animation-delay:calc(var(--k) * .18s)}
+.pzl-board i:nth-child(odd) b{color:var(--ink)}
+.pzl-sweep{position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,color-mix(in srgb, var(--lvl) 26%, transparent) 50%,transparent 60%);animation:pzl-sweep 2.7s linear infinite;pointer-events:none}
+.pzl-eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.pzl-title{margin:6px 0 10px;font-family:var(--font-display);font-size:26px;font-weight:750;letter-spacing:-.02em;color:var(--ink)}
+.pzl-title span{color:var(--lvl)}
+.pzl-line{margin:0;min-height:22px;font-size:15px;color:var(--ink-2)}
+.pzl-line.in{animation:pzl-in .35s var(--ease)}
+.pzl-bar{position:relative;width:180px;height:6px;margin:16px 0 18px;border-radius:3px;background:var(--surface-3);overflow:hidden}
+.pzl-bar i{position:absolute;top:0;bottom:0;width:40%;border-radius:3px;background:var(--lvl);animation:pzl-bar 1.4s var(--ease) infinite}
+.pzl-note{margin:0;font-size:13px;line-height:1.45;color:var(--ink-3)}
+@keyframes pzl-pop{0%,8%{opacity:0;transform:scale(.4)}18%,70%{opacity:1;transform:scale(1)}82%,100%{opacity:0;transform:scale(.85)}}
+@keyframes pzl-sweep{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
+@keyframes pzl-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pzl-bar{0%{left:-40%}100%{left:100%}}
+@keyframes pzl-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* reduced motion: a still, fully drawn board (base.css switches animations off) */
+[data-motion="reduce"] .pzl-board b{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.pzl-board b{opacity:1;transform:none}}

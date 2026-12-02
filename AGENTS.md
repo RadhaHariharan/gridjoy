@@ -177,6 +177,7 @@ Useful console helpers on the dev page (all globals):
 | 16 | `game/outcome.js` | win screen (uses `Rules`), mistake limit / second chance, `restartGame`, level-up coins, records |
 | 17 | `game/controls.js` | difficulty picker, the delegated `data-act` click dispatcher, quick settings, keyboard |
 | 18 | `ui/components.js` | `ACTIONS = {}` registry, `avatar`, shared fragments |
+| 18b | `game/puzzle-pool.js` | Fresh puzzles: a background worker (built from `makeEngine`) runs `Engine.generateGraded`; `S.pool` keeps `POOL.perLevel` ready per difficulty (`fillPool` on app open and after each game); `beginGame` (called by `startGameFlow`) takes one instantly or shows the animated loader (`showPuzzleLoader`). Daily and duels are made on demand from their seed (same for everyone); today's daily is kept in `S.dailyPuzzle`. Must load after `ui/components.js` (`ACTIONS`). |
 | 19 | `screens/home.js` | Home: greeting, continue card, difficulty towers, daily and duels strip, trophy strip, League card |
 | 20 | `screens/level.js` | Level and XP screen: progress, XP sources, the unlock road |
 | 21 | `screens/daily.js` | Daily: today's card, streak card and chain, freeze pill and sheet, month calendar, trophy |
@@ -199,7 +200,7 @@ Each file begins with a one-line `/* description */` header. Keep it accurate wh
 ### 5.3 State
 - **`S`** is the saved player state. It is stored as JSON in `localStorage['gridjoy.prototype.v1']`. Call `save()` after every change.
 - **`G`** is the current puzzle. It is mirrored into `S.game` by `saveGame()`, so a reload resumes the puzzle.
-- **`freshState()`** gives the default for every field: `coins: ECON.startCoins`, `xp`, `stats`, `dailyDone`, `frozen`, `freezes`, `weekKey`, `weekScore`, `tier`, `bestTier`, `tierHistory`, `leagueResult`, `shield`, `owned`, `equip`, `premium`, `premHints`, `academy` (technique id → `{ done: ['level:bankIndex', …] }`), `techSeen` (technique name → solved puzzles that needed it), `skillLog` (day → the 4 skill values after that day's last solve; kept for `ECON.skillTrendDays`), `pendingUnlock` (`{from, to}` levels; Home shows the one-time "New at Level N" sheet, `unlockSheet`), and so on.
+- **`freshState()`** gives the default for every field: `coins: ECON.startCoins`, `xp`, `stats`, `dailyDone`, `frozen`, `freezes`, `weekKey`, `weekScore`, `tier`, `bestTier`, `tierHistory`, `leagueResult`, `shield`, `owned`, `equip`, `premium`, `premHints`, `academy` (technique id → `{ done: ['level:bankIndex', …] }`), `techSeen` (technique name → solved puzzles that needed it), `skillLog` (day → the 4 skill values after that day's last solve; kept for `ECON.skillTrendDays`), `pool` (difficulty → ready fresh puzzles `[{puzzle, solution, seed}]`), `dailyPuzzle` (`{dayKey, puzzle, solution}`, today's daily once made), `pendingUnlock` (`{from, to}` levels; Home shows the one-time "New at Level N" sheet, `unlockSheet`), and so on.
 - These fields are added lazily: `hintTokens`, `adHints {day, used}`, `devLearner`, `freezeCheck`, `freezeUsed`, `weekBump` (Dev mode's simulated week end), `premFreezeWeek` (Monday of the week Premium's free freeze was given). Puzzle fields on `G`: `academy`, `bankIdx` (Academy practice), `boardCheckAt` (play time of the last Check my board).
 - **`load()`** merges `{...freshState(), ...saved}` and `settings` with `DEFAULT_SETTINGS`, then runs migrations: `themeMigrated`, a `tier` from old `devTier`/demo saves, and `bestTier`.
 - **Storage keys.** Only these exist; `npm run check` rule `storage` blocks others.
@@ -374,6 +375,7 @@ Dev mode changes **real saved data** through the same code paths as the game, so
   - Streak & daily (streak, freezes, Premium weekly freeze, clear daily)
   - Personal bests
   - Technique Academy (none, one left to master, half, all)
+  - Fresh puzzles (ready per difficulty, empty the pool, fill now, preview the loader)
   - League (points, rank, League, end week, shield)
   - Presets (sample, veteran, brand-new)
 - **Handlers** live in `DEV_ACTIONS` (key → function). Buttons are made with `devBtn('key:value', label)`. After a change, call `devRefresh('toast text')`, which saves, re-renders the app and the panel, and shows a toast.

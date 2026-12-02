@@ -15,7 +15,7 @@ function freshState() {
     settings: { ...DEFAULT_SETTINGS }, duels: [], firstPlayDay: '', bestStreak: 0, lastDiff: 2,
     solvesToday: { day: '', byLevel: {} }, perfects: 0, fastest: 0, hintsUsedTotal: 0, unlockedEarly: {}, shield: '', leagueBase: 0, tier: 0, bestTier: 0, tierHistory: [], leagueResult: null, weekBump: 0,
     owned: { themes: ['classic'], fonts: ['rounded'], frames: [] }, equip: { theme: 'classic', font: 'rounded', frame: '' }, login: { last: '', idx: 0 }, adCoins: { day: '', n: 0 }, premium: false, noAds: false, premHints: { day: '', used: 0 },
-    academy: {}, techSeen: {}, skillLog: {}, pendingUnlock: null
+    academy: {}, techSeen: {}, skillLog: {}, pendingUnlock: null, pool: {}, dailyPuzzle: null
   };
 }
 let S = load();

@@ -1,7 +1,8 @@
 /* =========================================================
    GridJoy engine — puzzle generation, solving, hints
    ========================================================= */
-const Engine = (() => {
+// makeEngine has no outside dependencies, so game/puzzle-pool.js can also run it inside a background worker.
+function makeEngine() {
   const ROW = i => (i / 9) | 0, COL = i => i % 9, BOX = i => ((ROW(i) / 3) | 0) * 3 + ((COL(i) / 3) | 0);
   const UNITS = { row: [], col: [], box: [] };
   for (let u = 0; u < 9; u++) { UNITS.row.push([]); UNITS.col.push([]); UNITS.box.push([]); }
@@ -576,4 +577,5 @@ const Engine = (() => {
   }
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   return { ROW, COL, BOX, UNITS, PEERS, LEVELS, TECHNIQUES, TOD_SET, techOfDay, rng, hashStr, generate, generateGraded, fromBank, practiceSet, exampleFor, countSolutions, solve, candidates, digitsOf, explain, badNote, findSingle, grade, GRADES };
-})();
+}
+const Engine = makeEngine();

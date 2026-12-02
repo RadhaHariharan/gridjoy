@@ -100,7 +100,7 @@ function winSheet(R, g) {
   const db = $('#w-double'); if (db) db.onclick = () => { if (doubled) return; showAd(`+${R.coins} coins`, () => { doubled = true; S.coins += R.coins; save(); db.disabled = true; db.innerHTML = `${ic('check', 'sm')}Doubled: +${R.coins * 2} coins`; $('#w-coins').textContent = '+' + R.coins * 2; const s = $('#w-coins-s'); if (s) s.textContent = '+' + R.coins * 2; }); };
   $('#w-share').onclick = async () => { try { if (navigator.share) await navigator.share({ text: share }); else { await navigator.clipboard.writeText(share); toast('Result copied to clipboard'); } } catch (e) { toast(share); } };
   if (R.academy && !R.academy.mastered) $('#w-next').textContent = 'Next practice puzzle';
-  $('#w-next').onclick = () => { closeSheet(true); if (R.academy && !R.academy.mastered) startPractice(R.academy.id); else if (R.academy) openLesson(R.academy.id); else newGame(R.daily ? S.lastDiff : R.level); };
+  $('#w-next').onclick = () => { closeSheet(true); if (R.academy && !R.academy.mastered) startPractice(R.academy.id); else if (R.academy) openLesson(R.academy.id); else startGameFlow(R.daily ? S.lastDiff : R.level); };
   $('#w-home').onclick = () => { closeSheet(true); showTab('home'); };
   if (R.academy && R.academy.justMastered) setTimeout(() => toast(`Badge earned: ${R.academy.name}`), 600);
   if (R.after > R.before) setTimeout(() => toast(`Level ${R.after} reached · ${titleFor(R.after)}${R.newFrames.length ? ` · ${R.newFrames.map(f => f.n).join(', ')} avatar frame` : ''}`), 900);

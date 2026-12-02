@@ -82,6 +82,10 @@ function insDev() {
     <div class="dv-row">${devBtn('rank', `Jump to #${DV.rank}`, 'primary')}${devBtn('shield', S.shield === S.weekKey ? 'Remove shield' : 'Activate shield', 'ghost')}</div>
     <div class="dv-row">${devBtn('endweek', `${ic('refresh', 'xs')}End this week now`, 'primary wide')}</div>`; })() +
     insNote('End this week settles your current rank for real: the week reward is paid, you move league (with the first-time bonus if it applies), and the results screen opens. A new group then starts at 0 points.')) +
+  insCard('Fresh puzzles', `<div class="dv-kv"><span>Ready now</span><b>${LV.map((l, i) => `${l.name.slice(0, 3)} ${(S.pool[i] || []).length}`).join(' · ')}</b></div>
+    <div class="dv-kv"><span>Background worker</span><b>${poolBusy ? 'making a puzzle…' : 'idle'}</b></div>
+    <div class="dv-row">${devBtn('pool:empty', 'Empty (shows the loader next game)')}${devBtn('pool:fill', 'Fill now')}${devBtn('pool:loader', 'Preview the loader', 'ghost')}</div>` +
+    insNote(`Each difficulty keeps ${POOL.perLevel} fresh puzzle ready. New game takes it instantly and the worker makes the next one; with none ready, the loader shows while one is made.`)) +
   (() => { const av = TECHS.filter(t => t.hint), m = masteredTechs().length; return insCard('Technique Academy', `<div class="dv-kv"><span>Mastered</span><b>${m} of ${av.length}</b></div>
     <div class="dv-row">${devBtn('academy:none', 'None')}${devBtn('academy:one', 'One left to master')}${devBtn('academy:half', 'Half mastered')}${devBtn('academy:all', 'All mastered')}</div>` +
     insNote(`"One left to master" sets every technique to ${ECON.academy.practice - 1} of ${ECON.academy.practice} practice puzzles, so finishing any practice puzzle earns a badge.`)); })() +
@@ -110,6 +114,11 @@ function devStreak(n) {
 }
 const devHintBase = () => { S.devLearner = false; S.premium = false; S.freeHintUsed = true; S.hintDay = dayKey(); S.hintTokens = 0; adHintsLeft(); S.adHints.used = 0; };
 const DEV_ACTIONS = {
+  pool: v => {
+    if (v === 'empty') { S.pool = {}; S.dailyPuzzle = null; save(); renderInspector(true); toast('Puzzle pool emptied: the next game shows the loader'); return; }
+    if (v === 'fill') { fillPool().then(() => renderInspector(true)); renderInspector(true); toast('Making fresh puzzles in the background'); return; }
+    if (v === 'loader') { showPuzzleLoader(S.lastDiff); setTimeout(() => hidePuzzleLoader(), 3500); }
+  },
   academy: v => {
     const av = TECHS.filter(t => t.hint), keys = t => Engine.practiceSet(t.name, ECON.academy.practice).map(p => `${p.level}:${p.idx}`);
     S.academy = {};

@@ -15,6 +15,7 @@
     "styles/screens/onboarding.css",
     "styles/game/board.css",
     "styles/game/hint.css",
+    "styles/game/loader.css",
     "styles/tools/preview.css",
     "styles/tools/inspector.css"
   ],
@@ -38,6 +39,7 @@
     "scripts/game/outcome.js",
     "scripts/game/controls.js",
     "scripts/ui/components.js",
+    "scripts/game/puzzle-pool.js",
     "scripts/screens/home.js",
     "scripts/screens/level.js",
     "scripts/screens/daily.js",

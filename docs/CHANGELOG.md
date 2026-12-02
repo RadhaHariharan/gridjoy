@@ -2,6 +2,18 @@
 
 Newest first. Every task adds an entry. The format is in AGENTS.md §16.
 
+## 2026-12-02 — Fresh puzzles for every game, with an animated loader
+- Every new game now gets a brand-new graded puzzle instead of a shuffled bank puzzle. A background worker (`game/puzzle-pool.js`, built from `makeEngine`) makes them with `Engine.generateGraded`, so the app never freezes.
+- When the app opens, the worker makes one puzzle per difficulty and saves it (`S.pool`). New game uses it instantly, then the worker makes the next one. Measured: an Expert game started in 3 ms from the pool, and all 6 difficulties were ready about 4 s after the first game.
+- With nothing ready (mostly the first time), the puzzle screen shows an animated loader: a mini board filling in, a moving bar, status lines and what the puzzle will need. It shows for at least 0.9 s so it never flashes, has a back button, and stays still with reduced motion.
+- Daily and duel puzzles are made on demand from their seed with the same loader, so everyone gets the same puzzle. Today's daily is kept after it's made (`S.dailyPuzzle`).
+- Academy practice still uses the bank (its puzzles must need one specific technique). Tests and Dev mode can still call `newGame` with a seed for a repeatable bank puzzle.
+- Files: src/scripts/game/puzzle-pool.js (new), src/styles/game/loader.css (new), engine/sudoku.js (`makeEngine`), game/setup.js, game/outcome.js, core/state.js, app/init.js, tools/dev-mode.js (Fresh puzzles card), manifest; AGENTS.md §5.2, §5.3, §8; docs/ARCHITECTURE.md.
+- Rules/numbers: none.
+- Tests: added gameplay · fresh puzzles pool and loader (loader with an empty pool, fresh puzzle of the right grade and unique, pool fills every difficulty, next game instant from the pool, daily identical from two workers, cancel).
+- PRD: matches "Every puzzle is verified for a unique solution at generation". The PRD's CloudKit daily bank (P1) can replace on-demand dailies later.
+- Follow-ups: none.
+
 ## 2026-12-02 — Academy, notes-aware hints, chains and coloring, PRD items (branch game-improvements)
 - Hints follow the player's pencil notes. A free Note check comes first when notes leave out a cell's answer, with a Refill notes button.
 - Technique Academy (`screens/academy.js`): a lesson per technique (rule, how to spot it, a worked example on a mini board). Every hint technique has 5 practice puzzles from the bank that need it, and finishing them earns its badge (no coins or XP). Open it from the hint's Learn button, the Home Technique of the day card, or Profile.
