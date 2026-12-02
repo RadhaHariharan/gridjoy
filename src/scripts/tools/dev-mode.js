@@ -82,7 +82,7 @@ function insDev() {
     <div class="dv-row">${devBtn('rank', `Jump to #${DV.rank}`, 'primary')}${devBtn('shield', S.shield === S.weekKey ? 'Remove shield' : 'Activate shield', 'ghost')}</div>
     <div class="dv-row">${devBtn('endweek', `${ic('refresh', 'xs')}End this week now`, 'primary wide')}</div>`; })() +
     insNote('End this week settles your current rank for real: the week reward is paid, you move league (with the first-time bonus if it applies), and the results screen opens. A new group then starts at 0 points.')) +
-  insCard('Sudoku Rush', `<div class="dv-kv"><span>Now</span><b>${rushOpen() ? 'unlocked' : 'locked'} · ${S.rush.runs} runs · best ${S.rush.best}</b></div>
+  insCard('Sudoku Rush', `<div class="dv-kv"><span>Now</span><b>${rushOpen() ? 'unlocked' : 'locked'} · ${S.rush.runs} runs · best ${S.rush.best} · League runs today ${S.rush.leagueDay && S.rush.leagueDay.day === dayKey() ? S.rush.leagueDay.runs : 0}/${ECON.rush.league.runsPerDay}</b></div>
     <div class="dv-row">${devBtn('rush:unlock', 'Unlock')}${devBtn('rush:first', 'First time (how to play + tutorial)')}${devBtn('rush:reset', 'Reset stats', 'ghost')}${RUSH && RUSH.phase === 'play' ? devBtn('rush:end', '5 s left', 'primary') : ''}</div>` +
     insNote(`A run is ${ECON.rush.seconds} s; a wrong number costs ${ECON.rush.wrongPenalty} s; the +${ECON.rush.boostSeconds} s boost is offered once when time runs out.`)) +
   insCard('Fresh puzzles', `<div class="dv-kv"><span>Ready now</span><b>${LV.map((l, i) => `${l.name.slice(0, 3)} ${(S.pool[i] || []).length}`).join(' · ')}</b></div>
@@ -120,7 +120,7 @@ const DEV_ACTIONS = {
   rush: v => {
     if (v === 'unlock') S.unlockedEarly.rush = true;
     if (v === 'first') S.rush = { ...S.rush, intro: false, tutorial: false };
-    if (v === 'reset') S.rush = { intro: S.rush.intro, tutorial: S.rush.tutorial, runs: 0, best: 0, puzzles: 0, bestPuzzles: 0, flawless: false };
+    if (v === 'reset') S.rush = { intro: S.rush.intro, tutorial: S.rush.tutorial, runs: 0, best: 0, puzzles: 0, bestPuzzles: 0, flawless: false, leagueDay: null };
     if (v === 'end' && RUSH && RUSH.phase === 'play') { RUSH.left = 5000; rushHud(); }
     devRefresh({ unlock: 'Sudoku Rush unlocked', first: 'Next Rush shows how to play and the tutorial', reset: 'Rush stats reset', end: '5 seconds left in this run' }[v]);
   },

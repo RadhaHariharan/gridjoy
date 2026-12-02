@@ -76,3 +76,21 @@ async def test_run_screen_fits_small_phones(b):
             expect(all(r.values()), f"{w}x{h} {n}x{n}: {r}")
         expect(not errors, errors)
         await pg.context.close()
+
+async def test_rush_league_points_are_capped(b):
+    """A run adds League points (capped per run); only the first runs each day count."""
+    pg, errors = await page(b, 393, 852, "loadDemo(); S.rush={...S.rush, intro:true, tutorial:true, leagueDay:null}; save()")
+    r = await pg.evaluate("""(()=>{ const L=ECON.rush.league, cap=Rules.rushRewards({solved4:3, solved6:20}).league, small=Rules.rushRewards({solved4:2, solved6:0}).league;
+      return {cap: cap===L.perRun, small: small===2*L[4]} })()""")
+    expect(all(r.values()), f"per-run cap {r}")
+    gains = []
+    for k in range(await pg.evaluate("ECON.rush.league.runsPerDay") + 1):
+        await pg.evaluate("closeSheet(true); openRush(); startRun()"); await pg.wait_for_function("RUSH && RUSH.phase==='play'", timeout=5000)
+        await pg.evaluate("RUSH.solved4=3; RUSH.solved6=1; RUSH.boostUsed=true")
+        w0 = await pg.evaluate("myWeek()")
+        await pg.evaluate("RUSH.left=150"); await pg.wait_for_timeout(600)
+        gains.append(await pg.evaluate(f"myWeek()-{w0}"))
+    per = await pg.evaluate("Rules.rushRewards({solved4:3, solved6:1}).league")
+    expect(gains[:-1] == [per] * (len(gains) - 1) and gains[-1] == 0, f"League points per run today: {gains} (expected {per} for the first runs, then 0)")
+    expect('League points' in await pg.inner_text('#sheet'), "results show the League line")
+    expect(not errors, errors)

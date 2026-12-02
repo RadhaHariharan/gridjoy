@@ -2,7 +2,7 @@
 /* ---------------- rules (single source for rewards; used by the game and the Inspector) ---------------- */
 const Rules = {
   // Sudoku Rush: points per solved puzzle by size; coins per puzzle (capped); XP base + per puzzle, within the PRD's 10–30.
-  rushRewards: ({ solved4 = 0, solved6 = 0 }) => { const R = ECON.rush; return { points: solved4 * R.points[4] + solved6 * R.points[6], coins: Math.min(R.coinCap, solved4 * R.coins[4] + solved6 * R.coins[6]), xp: Math.min(R.xp.max, R.xp.base + R.xp.per * (solved4 + solved6)) }; },
+  rushRewards: ({ solved4 = 0, solved6 = 0 }) => { const R = ECON.rush; return { points: solved4 * R.points[4] + solved6 * R.points[6], coins: Math.min(R.coinCap, solved4 * R.coins[4] + solved6 * R.coins[6]), xp: Math.min(R.xp.max, R.xp.base + R.xp.per * (solved4 + solved6)), league: Math.min(R.league.perRun, solved4 * R.league[4] + solved6 * R.league[6]) }; },
   // Coins for levels gained: every level pays levelUpCoins; after milestones.from, every `every` levels also pays milestones.coins.
   levelRewards: (before, after) => { const M = ECON.milestones, ms = []; for (let L = before + 1; L <= after; L++) if (L > M.from && (L - M.from) % M.every === 0) ms.push(L); return { coins: ECON.levelUpCoins * Math.max(0, after - before) + M.coins * ms.length, milestones: ms }; },
   speed: pct => ECON.coins.speed.find(([upTo]) => pct <= upTo)[1],

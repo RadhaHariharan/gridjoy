@@ -3915,7 +3915,8 @@ const ECON = Object.freeze({
   adCoins: { amount: 25, perDay: 5 },                       // Store: watch an ad for coins
   miniGames: { unlockEarly: 1000, boostCoins: 40 },
   // Sudoku Rush: a timed run of small Sudokus (4×4, then 6×6 after sizeUpAfter solves). givens = starting numbers per size.
-  rush: { seconds: 120, boostSeconds: 30, wrongPenalty: 5, sizeUpAfter: 3, givens: { 4: 6, 6: 14 }, points: { 4: 10, 6: 25 }, coins: { 4: 1, 6: 3 }, coinCap: 40, xp: { base: 10, per: 2, max: 30 }, ten: 10 },       // unlock a mini-game before its level; boost without the ad
+  rush: { seconds: 120, boostSeconds: 30, wrongPenalty: 5, sizeUpAfter: 3, givens: { 4: 6, 6: 14 }, points: { 4: 10, 6: 25 }, coins: { 4: 1, 6: 3 }, coinCap: 40, xp: { base: 10, per: 2, max: 30 }, ten: 10,
+    league: { 4: 30, 6: 80, perRun: 500, runsPerDay: 3 } }, // League points from a run: per puzzle, capped per run; only the first runsPerDay runs a day count       // unlock a mini-game before its level; boost without the ad
   inviteCoins: 200,                                         // each, when an invited friend joins (shown only in the prototype)
   coins: {
     speed: [[.5, 1.5], [.75, 1.3], [1, 1.15], [Infinity, 1]],   // [time ÷ par at most, multiplier]
@@ -3963,7 +3964,7 @@ const DIFF_COLORS = ['#38BDF8', '#22C55E', '#EAB308', '#F97316', '#EF4444', '#A8
 /* ---------------- rules (single source for rewards; used by the game and the Inspector) ---------------- */
 const Rules = {
   // Sudoku Rush: points per solved puzzle by size; coins per puzzle (capped); XP base + per puzzle, within the PRD's 10–30.
-  rushRewards: ({ solved4 = 0, solved6 = 0 }) => { const R = ECON.rush; return { points: solved4 * R.points[4] + solved6 * R.points[6], coins: Math.min(R.coinCap, solved4 * R.coins[4] + solved6 * R.coins[6]), xp: Math.min(R.xp.max, R.xp.base + R.xp.per * (solved4 + solved6)) }; },
+  rushRewards: ({ solved4 = 0, solved6 = 0 }) => { const R = ECON.rush; return { points: solved4 * R.points[4] + solved6 * R.points[6], coins: Math.min(R.coinCap, solved4 * R.coins[4] + solved6 * R.coins[6]), xp: Math.min(R.xp.max, R.xp.base + R.xp.per * (solved4 + solved6)), league: Math.min(R.league.perRun, solved4 * R.league[4] + solved6 * R.league[6]) }; },
   // Coins for levels gained: every level pays levelUpCoins; after milestones.from, every `every` levels also pays milestones.coins.
   levelRewards: (before, after) => { const M = ECON.milestones, ms = []; for (let L = before + 1; L <= after; L++) if (L > M.from && (L - M.from) % M.every === 0) ms.push(L); return { coins: ECON.levelUpCoins * Math.max(0, after - before) + M.coins * ms.length, milestones: ms }; },
   speed: pct => ECON.coins.speed.find(([upTo]) => pct <= upTo)[1],
@@ -5285,7 +5286,7 @@ function renderRushLobby() {
       <div class="rs-badges">${badges.map(b => { const ok = b.ok(); return `<button class="rs-badge ${ok ? 'on' : ''}" data-act="badge" data-id="${b.id}" aria-label="${b.n}, ${ok ? 'earned' : 'not earned yet'}"><span>${ic(ok ? b.i : 'lock', 'sm')}</span><b>${b.n}</b><em>${b.d}</em></button>`; }).join('')}</div>
     </section>
     <section class="card pad20 rs-rules"><h2 class="h-sec" style="margin-bottom:8px">Scoring</h2>
-      <div class="rs-rule"><span>4×4 solved</span><b>+${E.points[4]} pts</b></div><div class="rs-rule"><span>6×6 solved</span><b>+${E.points[6]} pts</b></div><div class="rs-rule"><span>Wrong number</span><b>−${E.wrongPenalty} s</b></div><div class="rs-rule"><span>Rewards</span><b>coins and ${E.xp.base}–${E.xp.max} XP</b></div>
+      <div class="rs-rule"><span>4×4 solved</span><b>+${E.points[4]} pts</b></div><div class="rs-rule"><span>6×6 solved</span><b>+${E.points[6]} pts</b></div><div class="rs-rule"><span>Wrong number</span><b>−${E.wrongPenalty} s</b></div><div class="rs-rule"><span>Rewards</span><b>coins and ${E.xp.base}–${E.xp.max} XP</b></div><div class="rs-rule"><span>League points</span><b>${E.league[4]} per 4×4, ${E.league[6]} per 6×6 · up to ${E.league.perRun} a run, ${E.league.runsPerDay} runs a day</b></div>
     </section>
   </div></div>`;
 }
@@ -5431,6 +5432,11 @@ function rushFinish() {
   st.runs++; st.puzzles += solved; st.best = Math.max(st.best, rw.points); st.bestPuzzles = Math.max(st.bestPuzzles, solved);
   if (solved >= 5 && !R.mistakes) st.flawless = true;
   S.coins += rw.coins; S.xp += rw.xp;
+  // League points: capped per run, and only the first ECON.rush.league.runsPerDay runs each day count
+  ensureWeek(); const today = dayKey();
+  if (!st.leagueDay || st.leagueDay.day !== today) st.leagueDay = { day: today, runs: 0 };
+  const leagueCounts = st.leagueDay.runs < ECON.rush.league.runsPerDay && rw.league > 0, leaguePts = leagueCounts ? rw.league : 0;
+  if (leagueCounts) { st.leagueDay.runs++; S.weekScore += leaguePts; }
   const after = levelInfo().level; let lvl = null;
   if (after > before) { lvl = grantLevels(before, after); if (UNLOCKS.some(u => u[0] > before && u[0] <= after)) S.pendingUnlock = { from: before, to: after }; }
   save();
@@ -5441,6 +5447,7 @@ function rushFinish() {
     <div class="ledger"><div class="l" style="color:var(--ink);font-weight:700"><span>Rewards</span><span><span style="color:var(--coin)">+${rw.coins} coins</span> · <span style="color:var(--xp)">+${rw.xp} XP</span></span></div>
       <div class="l"><span>Coins: ${ECON.rush.coins[4]} per 4×4, ${ECON.rush.coins[6]} per 6×6 (up to ${ECON.rush.coinCap})</span><span class="num">+${rw.coins}</span></div>
       <div class="l"><span>XP: ${ECON.rush.xp.base} + ${ECON.rush.xp.per} per puzzle (up to ${ECON.rush.xp.max})</span><span class="num">+${rw.xp}</span></div>
+      <div class="l"><span>${leagueCounts ? `League points (run ${st.leagueDay.runs} of ${ECON.rush.league.runsPerDay} today, up to ${ECON.rush.league.perRun})` : rw.league ? `League points: today's ${ECON.rush.league.runsPerDay} counted runs are used` : 'League points'}</span><span class="num">+${nf(leaguePts)}</span></div>
       ${lvl ? `<div class="l"><span>Level ${after} reached</span><span class="num">+${nf(lvl.coins)} coins</span></div>` : ''}</div>
     ${earned.length ? `<div class="rs-earned">${earned.map(b => `<span>${ic(b.i, 'xs')}${b.n}</span>`).join('')}</div>` : ''}
     <div class="row" style="gap:8px;margin-top:16px"><button class="btn ghost" style="flex:1" id="rr-lobby">Done</button><button class="btn primary" style="flex:2" id="rr-again">${ic('bolt', 'sm')}Play again</button></div>`, { onClose: () => renderRushLobby() });
@@ -6391,12 +6398,14 @@ function insLeagues() {
       <div class="in-toggles">${insToggle('l', 'shield', l.shield, 'League shield active')}${insToggle('l', 'reached', l.reached, 'Already reached the next league before')}</div></div>` +
       insResult([['Zone', zone, zone === 'Promotion' ? 'good' : zone === 'Demotion' ? 'neg' : ''], [`Week reward (${l.rank <= E.league.baseRanks[0] ? E.league.base[0] : l.rank <= E.league.baseRanks[1] ? E.league.base[1] : l.rank <= n - E.league.demote ? E.league.base[2] : 0} × ${T.mult})`, rw ? '+' + rw : '0'], ...(bonus ? [[`First time in ${TIERS[mv.to].name}`, '+' + nf(bonus), 'good']] : []), ['Next week', nextTxt, mv.outcome === 'up' ? 'good' : mv.outcome === 'down' ? 'neg' : ''], ['Points to reach 5th', l.rank <= 5 ? 'already there' : nf(need)]], '+' + nf(rw + bonus), ' coins', 'You get') +
       insNote('Points to promotion = 5th place points − your points + 10.'), 'try it') +
+    insCard('Sudoku Rush points', insTable(['Rule', 'Value'], [['Per solved puzzle', `${E.rush.league[4]} (4×4) · ${E.rush.league[6]} (6×6)`], ['Most per run', nf(E.rush.league.perRun)], ['Runs that count each day', `the first ${E.rush.league.runsPerDay}`], ['Most per day', nf(E.rush.league.perRun * E.rush.league.runsPerDay)]]) +
+      insNote("Sudoku solves are the main source of League points. Rush adds a little, with caps so a fast Rush player can't outrank strong Sudoku players.")) +
     insCard('League shield', insTable(['Rule', 'Value'], [['Price', `${E.shield.cost} coins`], ['Lasts', 'The current week'], ['Effect', `If you finish in the bottom ${E.league.demote}, you stay in your league`]]) +
       insNote('Prototype: rivals are sample players. In the app, groups sync through CloudKit.', 'warn'));
 }
 
 function insStore() {
-  return insCard('Ways to earn coins', insTable(['Source', 'Coins'], [['Solving a puzzle', 'See the Coins tab'], ['Daily puzzle', '+' + E.daily.coins], ['Level up', `+${E.levelUpCoins} per level`], [`Every ${E.milestones.every} levels after ${E.milestones.from}`, `+${E.milestones.coins} and an avatar frame`], ['League week (by rank and league)', `+${nf(Rules.leagueReward(E.league.baseRanks[1] + 1, E.league.group, 0))} to +${nf(Rules.leagueReward(1, E.league.group, TIERS.length - 1))} (see Leagues)`], ['First time reaching a league', `+${nf(TIERS[1].bonus)} to +${nf(TIERS[TIERS.length - 1].bonus)}`], ['Daily reward (7-day cycle)', LOGIN.map(v => '+' + v).join(', ')], ['Watch an ad in the Store', `+${E.adCoins.amount}, up to ${E.adCoins.perDay} a day`], ['Double a win (ad)', '× 2 that puzzle\'s coins'], ['Sudoku Rush run', `${E.rush.coins[4]} per 4×4, ${E.rush.coins[6]} per 6×6 solved (up to ${E.rush.coinCap}) and ${E.rush.xp.base}–${E.rush.xp.max} XP`], ['Invite a friend', `+${E.inviteCoins} each (shown, not active in the prototype)`]])) +
+  return insCard('Ways to earn coins', insTable(['Source', 'Coins'], [['Solving a puzzle', 'See the Coins tab'], ['Daily puzzle', '+' + E.daily.coins], ['Level up', `+${E.levelUpCoins} per level`], [`Every ${E.milestones.every} levels after ${E.milestones.from}`, `+${E.milestones.coins} and an avatar frame`], ['League week (by rank and league)', `+${nf(Rules.leagueReward(E.league.baseRanks[1] + 1, E.league.group, 0))} to +${nf(Rules.leagueReward(1, E.league.group, TIERS.length - 1))} (see Leagues)`], ['First time reaching a league', `+${nf(TIERS[1].bonus)} to +${nf(TIERS[TIERS.length - 1].bonus)}`], ['Daily reward (7-day cycle)', LOGIN.map(v => '+' + v).join(', ')], ['Watch an ad in the Store', `+${E.adCoins.amount}, up to ${E.adCoins.perDay} a day`], ['Double a win (ad)', '× 2 that puzzle\'s coins'], ['Sudoku Rush run', `${E.rush.coins[4]} per 4×4, ${E.rush.coins[6]} per 6×6 solved (up to ${E.rush.coinCap}), ${E.rush.xp.base}–${E.rush.xp.max} XP, up to ${E.rush.league.perRun} League points (${E.rush.league.runsPerDay} runs a day)`], ['Invite a friend', `+${E.inviteCoins} each (shown, not active in the prototype)`]])) +
     insCard('Ways to spend coins', insTable(['Item', 'Coins'], [['Technique / answer hint', `${E.hints.technique} / ${E.hints.answer} (see Hints)`], ['Second chance after the mistake limit', `${E.secondChance}, or watch an ad`], ['Check my board (when checking isn\'t Auto)', `${E.boardCheck.cost}, once per ${E.boardCheck.everyMin} min`], ['Sudoku Rush +' + E.rush.boostSeconds + ' seconds (once per run)', `${E.miniGames.boostCoins}, or watch an ad`], ['Duel rematch on the same puzzle', `${E.duel.rematchSameSeed} (a new puzzle is free)`], ['Streak freeze', String(E.freeze.cost)], ['League shield', String(E.shield.cost)], ['Unlock a mini-game early', nf(E.miniGames.unlockEarly)], ...THEMES.filter(t => t.id !== 'classic').map(t => [t.n + ' board theme', t.lvl ? 'Unlocks at Level ' + t.lvl : nf(t.price)]), ...FONTS.filter(f => f.price).map(f => [f.n + ' number font', nf(f.price)])])) +
     insCard('Purchases', insTable(['Item', 'Price'], Object.values(SKUS).map(([a, b]) => [a, b])) + insNote(`Any spend over ${E.confirmSpendOver} coins asks to confirm first; smaller ones are one tap.`) + insNote('Prototype: purchases are simulated. In the app, Apple shows your local price.', 'warn'));
 }
@@ -6559,7 +6568,7 @@ function insDev() {
     <div class="dv-row">${devBtn('rank', `Jump to #${DV.rank}`, 'primary')}${devBtn('shield', S.shield === S.weekKey ? 'Remove shield' : 'Activate shield', 'ghost')}</div>
     <div class="dv-row">${devBtn('endweek', `${ic('refresh', 'xs')}End this week now`, 'primary wide')}</div>`; })() +
     insNote('End this week settles your current rank for real: the week reward is paid, you move league (with the first-time bonus if it applies), and the results screen opens. A new group then starts at 0 points.')) +
-  insCard('Sudoku Rush', `<div class="dv-kv"><span>Now</span><b>${rushOpen() ? 'unlocked' : 'locked'} · ${S.rush.runs} runs · best ${S.rush.best}</b></div>
+  insCard('Sudoku Rush', `<div class="dv-kv"><span>Now</span><b>${rushOpen() ? 'unlocked' : 'locked'} · ${S.rush.runs} runs · best ${S.rush.best} · League runs today ${S.rush.leagueDay && S.rush.leagueDay.day === dayKey() ? S.rush.leagueDay.runs : 0}/${ECON.rush.league.runsPerDay}</b></div>
     <div class="dv-row">${devBtn('rush:unlock', 'Unlock')}${devBtn('rush:first', 'First time (how to play + tutorial)')}${devBtn('rush:reset', 'Reset stats', 'ghost')}${RUSH && RUSH.phase === 'play' ? devBtn('rush:end', '5 s left', 'primary') : ''}</div>` +
     insNote(`A run is ${ECON.rush.seconds} s; a wrong number costs ${ECON.rush.wrongPenalty} s; the +${ECON.rush.boostSeconds} s boost is offered once when time runs out.`)) +
   insCard('Fresh puzzles', `<div class="dv-kv"><span>Ready now</span><b>${LV.map((l, i) => `${l.name.slice(0, 3)} ${(S.pool[i] || []).length}`).join(' · ')}</b></div>
@@ -6597,7 +6606,7 @@ const DEV_ACTIONS = {
   rush: v => {
     if (v === 'unlock') S.unlockedEarly.rush = true;
     if (v === 'first') S.rush = { ...S.rush, intro: false, tutorial: false };
-    if (v === 'reset') S.rush = { intro: S.rush.intro, tutorial: S.rush.tutorial, runs: 0, best: 0, puzzles: 0, bestPuzzles: 0, flawless: false };
+    if (v === 'reset') S.rush = { intro: S.rush.intro, tutorial: S.rush.tutorial, runs: 0, best: 0, puzzles: 0, bestPuzzles: 0, flawless: false, leagueDay: null };
     if (v === 'end' && RUSH && RUSH.phase === 'play') { RUSH.left = 5000; rushHud(); }
     devRefresh({ unlock: 'Sudoku Rush unlocked', first: 'Next Rush shows how to play and the tutorial', reset: 'Rush stats reset', end: '5 seconds left in this run' }[v]);
   },

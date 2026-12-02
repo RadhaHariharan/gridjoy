@@ -2,6 +2,15 @@
 
 Newest first. Every task adds an entry. The format is in AGENTS.md §16.
 
+## 2026-12-02 — Sudoku Rush adds capped League points
+- A Rush run now adds League points: 30 per 4×4 and 80 per 6×6 solved, up to 500 a run. Only the first 3 runs each day count, so at most 1,500 a day. For comparison, a Medium Sudoku solve is worth several thousand, so Sudoku stays the main source.
+- The results screen shows the League line ("run 2 of 3 today" or "today's 3 counted runs are used"). The Rush lobby's Scoring card, Inspector → Leagues (new "Sudoku Rush points" card) and Earn & spend list the rule. Dev mode shows today's counted runs, and Reset stats clears them.
+- Files: core/config.js (`ECON.rush.league`), core/rules.js (`rushRewards().league`), screens/rush.js (`S.rush.leagueDay`), tools/inspector.js, tools/dev-mode.js; AGENTS.md §1 (PRD difference), §5.3, §6.
+- Rules/numbers: new `ECON.rush.league` {4: 30, 6: 80, perRun: 500, runsPerDay: 3}.
+- Tests: added rush · rush league points are capped (per-run cap; the first 3 runs count, the 4th adds 0).
+- PRD: differs. The PRD ranks Leagues by Sudoku puzzles only; this is a user decision, listed in AGENTS.md §1. The PRD itself is not changed.
+- Follow-ups: none.
+
 ## 2026-12-02 — Sudoku Rush (mini-game 1)
 - New mini-game, Sudoku Rush (PRD mini-game 1, unlocks at Level 3 or early for 1,000 coins): 2 minutes to solve as many small Sudokus as you can.
   - Starts with 4×4 and moves to 6×6 after 3 solves.
