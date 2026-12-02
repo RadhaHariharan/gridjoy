@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+__pycache__/
+tests/visual/latest/
+tests/.config-mutant.html

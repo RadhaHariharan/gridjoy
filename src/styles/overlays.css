@@ -1,0 +1,41 @@
+/* Bottom sheets, dialogs, scrim, toast, the sample ad, confetti and the win summary. */
+.scrim{position:absolute;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:var(--surface);border-radius:26px 26px 0 0;box-shadow:var(--shadow-lg);padding:8px 18px calc(var(--safe-bottom) + 18px);transform:translateY(105%);transition:transform .32s var(--ease);max-height:92%;display:flex;flex-direction:column}
+.sheet.show{transform:none}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line-2);margin:0 auto 10px;flex:none}
+.sheet-body{overflow-y:auto;min-height:0;overscroll-behavior:contain}
+.sheet h2{font-family:var(--font-display);font-size:21px;margin:0;letter-spacing:-.01em}
+@container app (min-width: 700px){
+  .sheet{left:50%;right:auto;bottom:50%;width:min(500px,90cqw);border-radius:26px;transform:translate(-50%,58%) scale(.96);opacity:0;transition:transform .28s var(--ease),opacity .2s;padding-bottom:20px;max-height:86%}
+  .sheet.show{transform:translate(-50%,50%);opacity:1}
+  .sheet .grab{display:none}
+  .sheet{padding-top:20px}
+}
+.toast{position:absolute;left:50%;top:calc(var(--safe-top) + 12px);transform:translate(-50%,-140%);z-index:60;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-size:14px;font-weight:600;box-shadow:var(--shadow-lg);transition:transform .3s var(--ease);max-width:88%;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.ad-veil{position:absolute;inset:0;z-index:80;background:#0B0D12;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:30px}
+.ad-veil.show{display:flex}
+/* win */
+.win-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:6px 0 4px}
+.win-badge{width:64px;height:64px;border-radius:50%;background:var(--success);color:#fff;display:flex;align-items:center;justify-content:center;animation:pop .45s var(--ease)}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--surface-2);border-radius:14px;padding:10px 12px}
+.stat span{font-size:11.5px;color:var(--ink-3);display:block}
+.stat b{font-size:19px;display:block;margin-top:2px}
+.stat small{font-size:11px;color:var(--ink-3)}
+.ledger{background:var(--surface-2);border-radius:14px;padding:12px 14px;font-size:14px}
+.ledger .l{display:flex;justify-content:space-between;padding:3px 0;color:var(--ink-2)}
+.confetti{position:absolute;inset:0;pointer-events:none;z-index:45;overflow:hidden}
+.confetti i{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:fall 1.6s linear forwards}
+.scrim{background:rgba(10,12,18,.36);backdrop-filter:blur(10px) saturate(1.15);-webkit-backdrop-filter:blur(10px) saturate(1.15)}
+.sheet{box-shadow:0 -10px 50px rgba(10,12,18,.22)}
+.sheet.dialog{left:50%;right:auto;bottom:auto;top:50%;width:min(380px,calc(100% - 40px));border-radius:28px;padding:24px 22px 20px;transform:translate(-50%,-46%) scale(.94);opacity:0;transition:transform .26s var(--ease),opacity .2s;max-height:86%}
+.sheet.dialog.show{transform:translate(-50%,-50%) scale(1);opacity:1}
+.sheet.dialog .grab{display:none}
+.dlg-icon{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;background:var(--accent-soft);color:var(--accent)}
+.dlg-icon.danger{background:var(--error-soft);color:var(--error)}
+.dlg-icon svg{width:26px;height:26px}
+.sheet:not(.show){pointer-events:none;visibility:hidden;transition:transform .32s var(--ease),opacity .2s,visibility 0s .32s}
+.toast{visibility:hidden;transform:translate(-50%,calc(-100% - var(--safe-top) - 40px))}
+.toast.show{visibility:visible;transform:translate(-50%,0)}

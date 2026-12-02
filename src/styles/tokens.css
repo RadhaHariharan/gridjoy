@@ -1,0 +1,81 @@
+/* Design tokens: colours, type, radii, shadows and every theme (light, dark, true dark, sepia, high contrast), accent colours and senior mode. */
+:root{
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-num: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --bg:#F2F3F7; --surface:#FFFFFF; --surface-2:#F5F6F9; --surface-3:#ECEEF3;
+  --ink:#12151C; --ink-2:#4A5262; --ink-3:#646C7C; --line:#E2E5EB; --line-2:#D3D8E1;
+  --accent:#2F5BEA; --accent-2:#2449C4; --accent-ink:#FFFFFF; --accent-soft:#E8EEFD;
+  --board-bg:#FFFFFF; --board-thick:#1F2532; --board-thin:#D6DBE3;
+  --cell-area:#EBF0FC; --cell-same:#D3E0FC; --cell-sel:#B7CBF7; --proof:#FBE1A0;
+  --given:#12151C; --player:#2F5BEA; --note:#4A5262;
+  --error:#C62828; --error-soft:#FCE9E9; --success:#18804A; --success-soft:#E2F3E9;
+  --coin:#875800; --coin-soft:#FCF0D6; --xp:#6A3FD1; --xp-soft:#EFE9FC;
+  --promo:#18804A; --promo-soft:#E5F4EB; --demo:#B3261E; --demo-soft:#FBEAEA;
+  --shadow-sm:0 1px 2px rgba(16,24,40,.06);
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 4px 14px rgba(16,24,40,.06);
+  --shadow-lg:0 12px 40px rgba(16,24,40,.18);
+  --scrim:rgba(13,16,23,.38);
+  --r-sm:10px; --r-md:14px; --r-lg:18px; --r-xl:24px;
+  --thick:2px; --num-scale:1;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+[data-theme="dark"]{
+  --bg:#0E1015; --surface:#191C23; --surface-2:#20242D; --surface-3:#2A2F39;
+  --ink:#ECEEF3; --ink-2:#B4BBC8; --ink-3:#9098A7; --line:#2B303A; --line-2:#3A404C;
+  --accent:#6E93FF; --accent-2:#8AA8FF; --accent-ink:#0B1020; --accent-soft:#1E2A4A;
+  --board-bg:#191C23; --board-thick:#8C95A6; --board-thin:#353B47;
+  --cell-area:#1F2638; --cell-same:#263457; --cell-sel:#30447A; --proof:#5A4512;
+  --given:#ECEEF3; --player:#8FAEFF; --note:#B4BBC8;
+  --error:#FF7A70; --error-soft:#3A1F22; --success:#55C98A; --success-soft:#173226;
+  --coin:#F2C14E; --coin-soft:#3A2F14; --xp:#B79CFF; --xp-soft:#2B2346;
+  --promo:#55C98A; --promo-soft:#173226; --demo:#FF8A80; --demo-soft:#3A1F22;
+  --shadow-sm:none; --shadow:0 1px 0 rgba(255,255,255,.03); --scrim:rgba(0,0,0,.55);
+}
+[data-theme="truedark"]{
+  --bg:#000000; --surface:#101114; --surface-2:#17191E; --surface-3:#22252C;
+  --ink:#F2F3F6; --ink-2:#B6BCC8; --ink-3:#959CAA; --line:#24272E; --line-2:#33373F;
+  --accent:#6E93FF; --accent-2:#8AA8FF; --accent-ink:#05080F; --accent-soft:#18223D;
+  --board-bg:#000000; --board-thick:#8C95A6; --board-thin:#2B2F37;
+  --cell-area:#141A28; --cell-same:#1E2A47; --cell-sel:#2A3D70; --proof:#4D3B0E;
+  --given:#F2F3F6; --player:#8FAEFF; --note:#B6BCC8;
+  --error:#FF7A70; --error-soft:#2E1517; --success:#55C98A; --success-soft:#10261B;
+  --coin:#F2C14E; --coin-soft:#2E2510; --xp:#B79CFF; --xp-soft:#221B38;
+  --promo:#55C98A; --promo-soft:#10261B; --demo:#FF8A80; --demo-soft:#2E1517;
+  --shadow-sm:none; --shadow:none; --scrim:rgba(0,0,0,.65);
+}
+[data-theme="sepia"]{
+  --bg:#EFE7D6; --surface:#FBF6EA; --surface-2:#F4ECDB; --surface-3:#EADFC9;
+  --ink:#33291D; --ink-2:#5E4F3B; --ink-3:#6E5E48; --line:#E1D5BD; --line-2:#D2C3A6;
+  --accent:#A0522D; --accent-2:#86421F; --accent-ink:#FFFFFF; --accent-soft:#F3E2D2;
+  --board-bg:#FBF6EA; --board-thick:#3E3224; --board-thin:#DCCDB0;
+  --cell-area:#F2E6CF; --cell-same:#EBD3B5; --cell-sel:#E2BF97; --proof:#F4D98C;
+  --given:#33291D; --player:#A0522D; --note:#5E4F3B;
+}
+[data-theme="contrast"]{
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F2F2F2; --surface-3:#E6E6E6;
+  --ink:#000000; --ink-2:#1A1A1A; --ink-3:#333333; --line:#000000; --line-2:#000000;
+  --accent:#0033CC; --accent-2:#002699; --accent-ink:#FFFFFF; --accent-soft:#D9E2FF;
+  --board-bg:#FFFFFF; --board-thick:#000000; --board-thin:#5A5A5A;
+  --cell-area:#E3E9FF; --cell-same:#BFCCFF; --cell-sel:#94A8FF; --proof:#FFD966;
+  --given:#000000; --player:#0033CC; --note:#000000;
+  --error:#B00000; --error-soft:#FFE0E0; --thick:3px;
+}
+[data-accent="teal"]{--accent:#0E7C70;--accent-2:#0A6157;--accent-soft:#DDF1EE;--player:#0E7C70;--cell-area:#E6F3F1;--cell-same:#C9E8E3;--cell-sel:#A6D8CF}
+[data-accent="violet"]{--accent:#6A3FD1;--accent-2:#5530AF;--accent-soft:#EEE8FC;--player:#6A3FD1;--cell-area:#F0EBFC;--cell-same:#E0D5FA;--cell-sel:#CDBBF6}
+[data-accent="amber"]{--accent:#B45A00;--accent-2:#924900;--accent-soft:#FCEBD9;--player:#B45A00;--cell-area:#FDF1E4;--cell-same:#FADFC2;--cell-sel:#F5C99A}
+[data-theme="dark"][data-accent], [data-theme="truedark"][data-accent]{--cell-area:#1F2638;--cell-same:#263457;--cell-sel:#30447A}
+[data-senior="on"]{--num-scale:1.3; --thick:3px}
+[data-theme="dark"] #device .homebar,[data-theme="truedark"] #device .homebar{background:rgba(255,255,255,.75)}
+[data-theme="dark"] .scrim,[data-theme="truedark"] .scrim{background:rgba(0,0,0,.55)}
+:root{--art-blue:#EAF1FF;--art-gold:#FFF3D1}
+[data-theme="dark"],[data-theme="truedark"]{--art-blue:#1E2740;--art-gold:#3A2F12}
+[data-theme="sepia"]{--art-blue:#EDE3CF;--art-gold:#F4E2B8}
+[data-theme="dark"] .tile-foot.hot,[data-theme="truedark"] .tile-foot.hot{background:#3A2218;color:#FF9A6A}
+[data-theme="dark"] .prem,[data-theme="truedark"] .prem{background:linear-gradient(155deg,#3A2F14 0%,#261F40 100%);color:#F2F3F6}
+[data-theme="dark"] .prem-eyebrow,[data-theme="truedark"] .prem-eyebrow{color:#F2C14E}
+[data-theme="dark"] .wk.frozen i,[data-theme="dark"] .cd.frozen,[data-theme="truedark"] .wk.frozen i,[data-theme="truedark"] .cd.frozen{background:#1D3355;color:#8DB8FF}
+[data-theme="dark"] .dl-cup,[data-theme="truedark"] .dl-cup{background:#3A2F0E;color:#FFC53D}
+[data-theme="dark"] .dl-flame,[data-theme="truedark"] .dl-flame{background:#3A2216;color:#FF8A5C}
+[data-theme="dark"] .lg-me .lr,[data-theme="truedark"] .lg-me .lr{box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent),0 10px 28px rgba(0,0,0,.5)}

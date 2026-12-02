@@ -1,0 +1,27 @@
+/* Saved player state (localStorage), default settings and loading with migrations. */
+/* ---------------- state ---------------- */
+const KEY = 'gridjoy.prototype.v1';
+const DEFAULT_SETTINGS = {
+  checking: 'auto', limit: 3, dup: true, area: true, same: true, hideUsed: true, remaining: true,
+  autoRemove: true, autoNotes: false, input: 'cell', hintDepth: 3, showTimer: true, showScore: false,
+  confirmRestart: true, theme: 'light', senior: false, numSize: 'medium', accent: 'blue', coords: false,
+  sound: true, music: false, haptics: 'light', celebrations: 'full', lefty: false, longPress: true,
+  reminder: false, streakRisk: true, leagueNotif: true, icloud: true, motion: 'system', themeMigrated: true
+};
+function freshState() {
+  return {
+    v: 1, onboarded: false, demo: false, name: 'You', coins: ECON.startCoins, xp: 0, stats: {}, dailyDone: {}, frozen: {},
+    freezes: 0, hintDay: '', freeHintUsed: false, completed: 0, weekKey: '', weekScore: 0, game: null,
+    settings: { ...DEFAULT_SETTINGS }, duels: [], firstPlayDay: '', bestStreak: 0, lastDiff: 2,
+    solvesToday: { day: '', byLevel: {} }, perfects: 0, fastest: 0, hintsUsedTotal: 0, unlockedEarly: {}, shield: '', leagueBase: 0, tier: 0, bestTier: 0, tierHistory: [], leagueResult: null, weekBump: 0,
+    owned: { themes: ['classic'], fonts: ['rounded'], frames: [] }, equip: { theme: 'classic', font: 'rounded', frame: '' }, login: { last: '', idx: 0 }, adCoins: { day: '', n: 0 }, premium: false, noAds: false, premHints: { day: '', used: 0 }
+  };
+}
+let S = load();
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { const f = freshState(); const m = { ...f, ...s }; m.settings = { ...DEFAULT_SETTINGS, ...s.settings }; if (!s.settings || !s.settings.themeMigrated) { m.settings.theme = 'light'; m.settings.themeMigrated = true; } if (s.tier === undefined) { m.tier = s.devTier != null ? s.devTier : s.demo ? 3 : 0; if (s.demo && !s.tierHistory) m.tierHistory = []; } if (s.bestTier === undefined) m.bestTier = Math.max(m.tier || 0, ...((m.tierHistory || []).map(h => h.to))); m.owned = { ...f.owned, ...(s.owned || {}) }; m.equip = { ...f.equip, ...(s.equip || {}) }; return m; } } catch (e) { }
+  return freshState();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+
+const DIFF_COLORS = ['#38BDF8', '#22C55E', '#EAB308', '#F97316', '#EF4444', '#A855F7'];

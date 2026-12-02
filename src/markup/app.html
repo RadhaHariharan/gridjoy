@@ -1,0 +1,70 @@
+
+<div id="stage"><div id="device"><div id="app">
+
+  <!-- Main shell with tabs -->
+  <div class="screen active" id="main">
+    <div class="shell">
+      <nav class="sidebar" aria-label="Main">
+        <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>GridJoy</div>
+        <div id="side-items"></div>
+        <div class="side-foot" id="side-foot"></div>
+      </nav>
+      <div class="shell-body">
+        <section class="scroll" id="tab-home" data-tab="home"></section>
+        <section class="scroll" id="tab-daily" data-tab="daily" hidden></section>
+        <section class="scroll" id="tab-games" data-tab="games" hidden></section>
+        <section class="scroll" id="tab-leagues" data-tab="leagues" hidden></section>
+        <section class="scroll" id="tab-profile" data-tab="profile" hidden></section>
+        <section class="scroll" id="tab-settings" data-tab="settings" hidden></section>
+        <section class="scroll" id="tab-store" data-tab="store" hidden></section>
+      </div>
+      <nav class="tabbar" aria-label="Main" id="tabbar"></nav>
+    </div>
+  </div>
+
+  <!-- Game -->
+  <div class="screen" id="game" aria-label="Sudoku game">
+    <div class="g-wrap" id="g-wrap">
+      <div class="g-main">
+        <div class="g-top">
+          <div class="gt-l"><button class="gt-btn" id="g-back" aria-label="Back to Home"><svg class="i"><use href="#i-back"/></svg></button></div>
+          <div class="g-title"><b id="g-name">Medium</b><span id="g-sub">New game</span></div>
+          <div class="gt-r">
+            <button class="gt-btn" id="g-restart" aria-label="Restart puzzle"><svg class="i"><use href="#i-refresh"/></svg></button>
+            <button class="gt-btn" id="g-timer-btn" aria-label="Pause game"><span class="pz"><svg class="i"><use href="#i-pause"/></svg></span></button>
+            <button class="gt-btn" id="g-menu" aria-label="Game settings"><svg class="i"><use href="#i-gear"/></svg></button>
+          </div>
+        </div>
+        <div class="g-status" id="g-status">
+          <div class="gs" id="g-best"><span class="gs-l">Best</span><span class="gs-v"><svg class="i"><use href="#i-trophy"/></svg><b class="num">--</b></span></div>
+          <div class="gs"><span class="gs-l">Mistakes</span><span class="gs-v" id="g-mist">0/3</span></div>
+          <div class="gs" id="g-mid"><span class="gs-l">Score</span><span class="gs-v num">0</span></div>
+          <div class="gs gs-time"><span class="gs-l">Time</span><span class="gs-v num" id="g-timer">00:00</span></div>
+        </div>
+        <div id="board-frame" style="position:relative">
+          <div class="board" id="board" role="grid" aria-label="Sudoku board, 9 by 9"></div>
+        </div>
+        <div class="tools" id="tools-a"></div>
+        <div class="pad" id="pad-a"></div>
+        <div class="hint-panel" id="hint-panel" aria-live="polite"></div>
+      </div>
+      <aside class="g-side" id="g-side">
+        <div class="side-card" id="side-info"></div>
+        <div class="tools" id="tools-b"></div>
+        <div class="pad grid3" id="pad-b"></div>
+        <div class="side-card hint-inline" id="side-hint"></div>
+      </aside>
+    </div>
+    <div class="pause-ov" id="pause-ov" role="dialog" aria-modal="true" aria-labelledby="pz-title"></div>
+  </div>
+
+  <!-- Onboarding -->
+  <div class="screen" id="onboard"><div class="scroll"><div class="ob" id="ob"></div></div></div>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="grab"></div><div class="sheet-body" id="sheet-body"></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="ad-veil" id="ad-veil" role="dialog" aria-label="Sample rewarded ad"></div>
+  <div class="confetti" id="confetti"></div>
+</div></div></div>
+

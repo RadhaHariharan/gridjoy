@@ -1,0 +1,37 @@
+/* Starting, resuming and saving a puzzle. */
+let G = null;
+function newGame(levelIdx, opts = {}) {
+  const daily = !!opts.daily;
+  const seed = opts.seed ?? (daily ? Engine.hashStr('gridjoy-daily-' + opts.dayKey) : (Math.random() * 2 ** 31) | 0);
+  const lvl = daily ? 2 : levelIdx;
+  const p = Engine.generate(lvl, seed);
+  G = {
+    level: lvl, seed, daily, dayKey: opts.dayKey || null, practice: !!opts.practice, duelId: opts.duelId || null,
+    puzzle: p.puzzle, solution: p.solution, values: p.puzzle.slice(), notes: new Array(81).fill(0),
+    given: p.puzzle.map(v => !!v), mistakes: 0, hintsL1: 0, hintsL2: 0, hintsL3: 0, paidHints: 0, time: 0, started: false,
+    paused: false, sel: -1, undo: [], redo: [], score: 0, combo: 0, lastCorrect: 0, errors: [], notesMode: false, lock: 0,
+    autoNotesUsed: false, relax: false, secondChance: false, finished: false, scored: [], doneUnits: [], doneNums: [], hintCells: [], moves: 0
+  };
+  if (S.settings.autoNotes) { fillAllNotes(); G.autoNotesUsed = true; }
+  S.lastDiff = daily ? S.lastDiff : lvl;
+  saveGame(); openGame();
+}
+function startGameFlow(levelIdx, opts = {}) {
+  const inProgress = S.game && !S.game.finished && S.game.moves > 0;
+  const same = S.game && opts.daily && S.game.daily && S.game.dayKey === opts.dayKey;
+  if (same) { resumeGame(); return; }
+  if (inProgress && S.settings.confirmRestart) {
+    confirmSheet({ title: 'Start a new game?', body: `Your ${LV[S.game.level].name}${S.game.daily ? ' daily' : ''} game at ${fmt(S.game.time)} is saved for 7 days under Continue. Starting a new one replaces it.`, ok: 'Start new game', onOk: () => newGame(levelIdx, opts) });
+  } else newGame(levelIdx, opts);
+}
+function resumeGame() { if (!S.game) return; G = S.game; G.paused = false; openGame(); }
+function saveGame() { if (!G) return; G.savedAt = Date.now(); S.game = G.finished ? null : G; save(); }
+function openGame() {
+  G.hintView = null; G.hint = null; if (!G.finished) G.started = true;
+  $('.g-main').classList.remove('hinting'); $('#hint-panel').innerHTML = ''; $('#side-hint').innerHTML = ''; $('#side-hint').style.display = '';
+  showScreen('game'); buildBoard(); buildControls(); renderGame(); layoutGame();
+  $('#board').classList.toggle('paused', !!G.paused);
+}
+function fillAllNotes() {
+  for (let i = 0; i < 81; i++) if (!G.values[i]) { let m = Engine.candidates(G.values, i); G.notes[i] = m; }
+}

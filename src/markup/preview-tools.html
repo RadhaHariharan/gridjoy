@@ -1,0 +1,26 @@
+<aside id="inspector" aria-label="Inspector: how GridJoy's numbers work">
+  <header class="ins-head"><span class="ins-logo"><svg class="i"><use href="#i-info"/></svg></span><div><b>Inspector</b><span>How GridJoy's numbers work</span></div><button id="ins-close" aria-label="Close inspector"><svg class="i sm"><use href="#i-close"/></svg></button></header>
+  <div id="ins-mode" class="ins-mode" role="tablist" aria-label="Inspector mode"></div>
+  <nav id="ins-tabs" role="tablist" aria-label="Topics"></nav>
+  <div id="ins-body"></div>
+</aside>
+<div id="preview-bar" role="toolbar" aria-label="Device preview">
+  <span class="pv-grip" id="pv-grip" title="Drag to move · double-click to put back" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  <div class="pv-rows">
+    <div class="pv-row" role="group" aria-label="Device size">
+      <span class="pv-label">Size</span>
+      <button data-dev="se" title="iPhone SE"><em class="lf">iPhone SE</em><em class="ls" aria-hidden="true">SE</em></button>
+      <button data-dev="phone" title="iPhone 15"><em class="lf">iPhone 15</em><em class="ls" aria-hidden="true">iPhone</em></button>
+      <button data-dev="ipadp" title="iPad portrait"><em class="lf">iPad portrait</em><em class="ls" aria-hidden="true">iPad</em></button>
+      <button data-dev="ipadl" title="iPad landscape"><em class="lf">iPad landscape</em><em class="ls" aria-hidden="true">iPad wide</em></button>
+      <button data-dev="fit" title="Fill window"><em class="lf">Fill window</em><em class="ls" aria-hidden="true">Fill</em></button>
+    </div>
+    <div class="pv-row" role="group" aria-label="Data and tools">
+      <span class="pv-label">Tools</span>
+      <button data-pv="sample" class="pv-act" title="Load sample data"><em class="lf">Load sample data</em><em class="ls" aria-hidden="true">Sample</em></button>
+      <button data-pv="fresh" class="pv-act" title="Fresh start"><em class="lf">Fresh start</em><em class="ls" aria-hidden="true">Reset</em></button>
+      <button data-pv="theme" class="pv-act" id="pv-theme">Dark</button>
+      <button id="pv-ins" class="pv-act pv-ins" aria-pressed="false" aria-controls="inspector" title="Inspector"><svg class="i xs"><use href="#i-info"/></svg><em class="lf">Inspector</em><em class="ls" aria-hidden="true">Info</em></button>
+    </div>
+  </div>
+</div>

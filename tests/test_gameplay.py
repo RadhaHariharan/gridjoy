@@ -1,0 +1,53 @@
+"""Gameplay: solving puzzles pays exactly what the rules say; daily, timer, pause, mistakes and streak freezes."""
+from helpers import *
+
+SOLVE = """async (o)=>{ newGame(o.level, o.daily ? {daily:true, dayKey:dayKey()} : {seed:o.seed}); openGame(); G.started=true;
+  for (let i=0;i<81;i++) if(!G.values[i]) place(i, G.solution[i]); await new Promise(r=>setTimeout(r,700)); }"""
+
+async def test_solve_pays_what_rules_say(b):
+    pg, errors = await page(b, 393, 852, "loadDemo(); S.firstPlayDay=dayKey(); save()")
+    before = await pg.evaluate("({coins:S.coins, xp:S.xp, done:S.completed, week:S.weekScore})")
+    # an instant solve is under 50% of par, so speed is ×1.5; no mistakes ×1.2; no hints ×1.0
+    expected = await pg.evaluate("Rules.coins({level:2,t:1,mistakes:0,l2:0,l3:0,autoNotes:false,capped:false,solvesAtLevelToday:S.solvesToday.day===dayKey()?(S.solvesToday.byLevel[2]||0):0,daily:false,streak:streak()}).coins")
+    await pg.evaluate(SOLVE, {'level': 2, 'seed': 31, 'daily': False})
+    after = await pg.evaluate("({coins:S.coins, xp:S.xp, done:S.completed, week:S.weekScore, sheet:document.getElementById('sheet').classList.contains('show')})")
+    expect(after['done'] == before['done'] + 1, "solve not counted")
+    expect(after['coins'] - before['coins'] == expected, f"coins +{after['coins']-before['coins']}, rules say +{expected}")
+    expect(after['xp'] - before['xp'] == 50, f"perfect Medium should give 40 × 1.25 = 50 XP, got {after['xp']-before['xp']}")
+    expect(after['week'] > before['week'], "no league points added")
+    expect(after['sheet'], "win screen not shown")
+    expect(not errors, errors)
+
+async def test_daily_puzzle_and_streak(b):
+    pg, errors = await page(b, 393, 852, "S=freshState(); S.onboarded=true; save()")
+    await pg.evaluate(SOLVE, {'level': 2, 'seed': 0, 'daily': True})
+    r = await pg.evaluate("({done:!!S.dailyDone[dayKey()], streak:streak(), coins:S.coins, xp:S.xp})")
+    expect(r['done'] and r['streak'] == 1, f"daily not recorded {r}")
+    expect(r['xp'] >= 50 + 20 + 40, f"daily XP should include +50 daily and +20 first solve: {r}")
+    expect(not errors, errors)
+
+async def test_timer_runs_and_pause_freezes(b):
+    pg, _ = await page(b, 393, 852)
+    await pg.evaluate("newGame(2,{seed:5}); openGame(); G.started=true")
+    t0 = await pg.evaluate("G.time"); await pg.wait_for_timeout(2300); t1 = await pg.evaluate("G.time")
+    expect(t1 - t0 >= 2, f"timer not running ({t0} → {t1})")
+    await pg.click('#g-timer-btn'); await pg.wait_for_timeout(300)
+    p0 = await pg.evaluate("G.time"); await pg.wait_for_timeout(1800); p1 = await pg.evaluate("G.time")
+    expect(p0 == p1, "timer kept running while paused")
+    expect(await pg.evaluate("document.getElementById('pause-ov').classList.contains('show')"), "pause screen not shown")
+
+async def test_mistake_limit_opens_second_chance(b):
+    pg, _ = await page(b, 393, 852)
+    await pg.evaluate("newGame(2,{seed:8}); openGame(); G.started=true; S.settings.checking='auto'; S.settings.limit=3")
+    await pg.evaluate("(()=>{let k=0;for(let i=0;i<81&&k<3;i++) if(!G.values[i]){place(i,(G.solution[i]%9)+1);k++}})()"); await pg.wait_for_timeout(500)
+    t = await pg.evaluate("document.getElementById('sheet').classList.contains('show') && document.getElementById('sheet-body').innerText")
+    expect(t and ('chance' in t.lower() or 'mistake' in t.lower()), f"no second-chance sheet after 3 mistakes: {t!r}"[:160])
+
+async def test_streak_freeze_is_used_automatically(b):
+    setup = lambda gap, fz: f"S=freshState(); S.onboarded=true; S.freezes={fz}; for(let k={gap}+1;k<={gap}+7;k++) S.dailyDone[dayKey(addDays(new Date(),-k))]={{t:500,m:0,h:0}}; save()"
+    for gap, fz, kept in ((1, 1, True), (2, 2, True), (2, 1, False), (3, 2, False)):
+        pg, _ = await page(b, 393, 852, setup(gap, fz)); await pg.wait_for_timeout(300)
+        r = await pg.evaluate("({streak:streak(), freezes:S.freezes})")
+        expect((r['streak'] >= 7) == kept, f"missed {gap} day(s) holding {fz}: streak {r['streak']}")
+        expect(r['freezes'] == (fz - gap if kept else fz), f"missed {gap} holding {fz}: freezes left {r['freezes']}")
+        await pg.context.close()
