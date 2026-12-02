@@ -15,6 +15,9 @@ const BADGES = [
   { id: 'killer1', n: 'Cage opener', i: 'grid', c: '--error', ok: () => LV.some((L, i) => (S.stats[statKey(i, 'killer')] || {}).won), d: 'Solve your first Killer Sudoku.' },
   { id: 'killerhard', n: 'Cage crusher', i: 'target', c: '--error', ok: () => LV.some((L, i) => i >= 3 && (S.stats[statKey(i, 'killer')] || {}).won), d: 'Solve a Killer Sudoku on Hard or harder.' },
   { id: 'killerperfect', n: 'Clean cages', i: 'star', c: '--error', ok: () => LV.some((L, i) => (S.stats[statKey(i, 'killer')] || {}).perfect), d: 'Finish a Killer Sudoku with no mistakes and no hints.' },
+  { id: 'rush1', n: 'Rush starter', i: 'bolt', c: '--promo', ok: () => S.rush.runs >= 1, d: 'Finish a Sudoku Rush run.' },
+  { id: 'rush10', n: 'Ten in a rush', i: 'clock', c: '--promo', ok: () => S.rush.bestPuzzles >= ECON.rush.ten, d: `Solve ${ECON.rush.ten} puzzles in one Rush run.` },
+  { id: 'rushclean', n: 'Steady hands', i: 'check', c: '--promo', ok: () => S.rush.flawless, d: 'Solve 5 or more puzzles in a Rush run with no wrong numbers.' },
   { id: 'hundred', n: 'Centurion', i: 'grid', c: '--accent', ok: () => S.completed >= 100, d: 'Finish 100 puzzles.' }
 ];
 function skills() {

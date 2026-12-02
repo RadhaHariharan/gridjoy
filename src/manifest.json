@@ -8,6 +8,7 @@
     "styles/screens/level.css",
     "styles/screens/daily.css",
     "styles/screens/games.css",
+    "styles/screens/rush.css",
     "styles/screens/leagues.css",
     "styles/screens/profile.css",
     "styles/screens/academy.css",
@@ -22,6 +23,7 @@
   "scripts": [
     "scripts/engine/sudoku.js",
     "scripts/engine/killer.js",
+    "scripts/engine/mini.js",
     "scripts/engine/puzzle-bank.js",
     "scripts/core/utils.js",
     "scripts/core/config.js",
@@ -45,6 +47,7 @@
     "scripts/screens/level.js",
     "scripts/screens/daily.js",
     "scripts/screens/games.js",
+    "scripts/screens/rush.js",
     "scripts/screens/leagues.js",
     "scripts/screens/profile.js",
     "scripts/screens/academy.js",

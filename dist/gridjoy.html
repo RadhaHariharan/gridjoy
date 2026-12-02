@@ -648,6 +648,75 @@ svg.i.xs{width:15px;height:15px}
 /* Classic and Killer cards: Continue / New when a game is in progress, How to play as an info button */
 .gm-actions{display:flex;align-items:center;gap:8px;margin-top:10px}
 .gm-how{margin-left:auto;color:var(--ink-3)}
+/* Sudoku Rush: lobby (hero, stats, badges, scoring) and the timed run (HUD, board, number pad, countdown). */
+#rush{--rush:#0E7C70;--rush-soft:color-mix(in srgb, var(--rush) 14%, var(--surface))}
+#rush .scroll{flex:1;overflow-y:auto;min-height:0}
+.rs-bar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:calc(var(--safe-top,0px) + 6px) 12px 6px;flex:none}
+.rs-bar b{text-align:center;font-family:var(--font-display);font-size:17px;font-weight:700}
+.rs-lobby{display:flex;flex-direction:column;gap:14px;padding:0 16px calc(var(--safe-bottom,0px) + 24px);max-width:560px;margin:0 auto;width:100%}
+.rs-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 8px 4px}
+.rs-hero-art{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:112px;height:112px;padding:10px;border-radius:28px;background:var(--rush);box-shadow:0 12px 30px color-mix(in srgb, var(--rush) 35%, transparent)}
+.rs-hero-art i{border-radius:6px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font:700 15px var(--font-num);font-style:normal;color:var(--rush)}
+.rs-hero-art i:not(:empty){background:#fff}
+.rs-hero h1{margin:16px 0 6px;font-family:var(--font-display);font-size:28px;letter-spacing:-.02em}
+.rs-hero p{margin:0 0 16px;max-width:320px;font-size:15px;line-height:1.45;color:var(--ink-2)}
+.rs-play{width:100%;max-width:340px}
+.rs-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.rs-stat-grid div{display:flex;flex-direction:column;gap:2px;padding:10px 8px;border-radius:12px;background:var(--surface-2);text-align:center}
+.rs-stat-grid b{font-size:19px;font-weight:750}
+.rs-stat-grid span{font-size:11.5px;color:var(--ink-3)}
+.rs-badges{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.rs-badge{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;min-height:56px;padding:8px 10px;border-radius:12px;text-align:left;color:var(--ink-3);background:var(--surface-2)}
+.rs-badge>span{grid-row:1/3;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--surface-3)}
+.rs-badge b{font-size:14.5px;color:var(--ink-2)}
+.rs-badge em{font-style:normal;font-size:12.5px}
+.rs-badge.on>span{background:var(--rush);color:#fff}
+.rs-badge.on b{color:var(--ink)}
+.rs-rule{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--ink-2)}
+.rs-rule:first-of-type{border-top:0}
+.rs-rule b{color:var(--ink);text-align:right}
+/* the run */
+.rs-play-wrap{flex:1;display:flex;flex-direction:column;align-items:center;min-height:0;padding:0 16px calc(var(--safe-bottom,0px) + 16px);width:100%;max-width:560px;margin:0 auto}
+.rs-play-wrap>.rs-bar{width:100%;padding-left:0;padding-right:0}
+.rs-hud{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;width:100%;margin:4px 0 14px}
+.rs-hud>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow-sm)}
+.rs-hud span{font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3)}
+.rs-hud b{font-size:22px;font-weight:750;font-variant-numeric:tabular-nums}
+.rs-time i{display:block;height:5px;margin-top:4px;border-radius:3px;background:var(--surface-3);overflow:hidden}
+.rs-time i b{display:block;height:100%;border-radius:3px;background:var(--rush);transition:width .1s linear}
+.rs-time.low>b{color:var(--error)}
+.rs-time.low i b{background:var(--error)}
+.rs-coach{display:flex;gap:10px;align-items:flex-start;width:100%;margin:4px 0 14px;padding:12px 14px;border-radius:14px;background:var(--rush-soft);font-size:14px;line-height:1.45;color:var(--ink)}
+.rs-coach .i{flex:none;color:var(--rush);margin-top:2px}
+.rs-board-wrap{position:relative;width:min(100%, 420px);aspect-ratio:1}
+.rs-board{display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);width:100%;height:100%;border:2.5px solid var(--board-thick);border-radius:14px;overflow:hidden;background:var(--board-bg);transition:transform .2s var(--ease)}
+.rs-c{display:flex;align-items:center;justify-content:center;border-right:1px solid var(--board-thin);border-bottom:1px solid var(--board-thin);font-family:var(--font-num);font-size:calc(min(100vw, 420px) / var(--n) * .42);font-weight:600;color:var(--player);background:var(--board-bg);min-width:0;min-height:0;transition:background .12s}
+.rs-c.given{color:var(--given)}
+.rs-c.sel{background:var(--cell-sel)}
+.rs-c.br{border-right:2.5px solid var(--board-thick)}
+.rs-c.bb{border-bottom:2.5px solid var(--board-thick)}
+.rs-c.pop{animation:rs-pop .22s var(--ease)}
+.rs-c.wrong{color:var(--error);background:var(--error-soft);animation:rs-shake .35s}
+.rs-board.solved{transform:scale(.97);box-shadow:0 0 0 4px color-mix(in srgb, var(--success) 45%, transparent)}
+.rs-board.solved .rs-c{background:var(--success-soft)}
+.rs-pad{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px;width:min(100%, 420px);margin-top:16px}
+.rs-k{height:clamp(52px, 8vh, 64px);border-radius:14px;background:var(--surface);box-shadow:var(--shadow-sm);font-family:var(--font-num);font-size:26px;font-weight:600;color:var(--player)}
+.rs-k:active{transform:scale(.96);background:var(--surface-2)}
+.rs-k.done{opacity:.35}
+.rs-play-wrap.counting .rs-board{filter:blur(6px)}
+.rs-play-wrap.paused .rs-board{filter:blur(8px)}
+.rs-count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.rs-count b{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--rush);color:#fff;font:800 56px var(--font-num);box-shadow:0 12px 40px color-mix(in srgb, var(--rush) 45%, transparent)}
+.rs-count.pop b{animation:rs-pop .4s var(--ease)}
+.rs-float{position:absolute;z-index:30;transform:translate(-50%,-50%);font:800 24px var(--font-num);pointer-events:none;animation:rs-float .9s var(--ease) forwards}
+.rs-float.good{color:var(--success)}
+.rs-float.bad{color:var(--error);font-size:18px}
+.rs-earned{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.rs-earned span{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:999px;background:var(--success-soft);color:var(--success);font-size:13px;font-weight:650}
+.win-badge.rs-win{background:var(--rush, #0E7C70)}
+@keyframes rs-pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes rs-shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+@keyframes rs-float{from{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(-50%,-140%)}}
 /* Leagues: league card, all-leagues ladder, standings, floating rank row, friends podium, duels, global ranking and the week results sheet. */
 .tier{flex:1;height:44px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:700;background:rgba(255,255,255,.12);opacity:.65}
 .tier.cur{background:#fff;color:#1d2433;opacity:1}
@@ -1754,6 +1823,7 @@ body.fit #preview-bar{top:auto;bottom:calc(var(--safe-bottom) + 70px);opacity:.0
   </div>
 
   <!-- Onboarding -->
+  <div class="screen" id="rush" aria-label="Sudoku Rush"></div>
   <div class="screen" id="onboard"><div class="scroll"><div class="ob" id="ob"></div></div></div>
 
   <div class="scrim" id="scrim"></div>
@@ -2539,6 +2609,54 @@ function makeKiller(E) {
   return { SPEC, COMBOS, combosFor, makeCages, finders, grade, explain, generate };
 }
 const Killer = makeKiller(Engine);
+/* Mini Sudoku engine (4×4 and 6×6) for Sudoku Rush: generator with exactly one solution, solvable by singles. */
+/* UI-free. A puzzle is { n, bw, bh, puzzle, solution } with boxes bw wide and bh tall (4×4: 2×2, 6×6: 3 wide × 2 tall).
+   Every puzzle has exactly one solution and can be solved with singles alone, so Rush stays fast and fair. */
+function makeMini(E) {
+  const SHAPES = { 4: [2, 2], 6: [3, 2] };
+  function geometry(n) {
+    const [bw, bh] = SHAPES[n], units = [];
+    for (let r = 0; r < n; r++) units.push([...Array(n).keys()].map(c => r * n + c));
+    for (let c = 0; c < n; c++) units.push([...Array(n).keys()].map(r => r * n + c));
+    for (let br = 0; br < n / bh; br++) for (let bc = 0; bc < n / bw; bc++) { const u = []; for (let r = 0; r < bh; r++) for (let c = 0; c < bw; c++) u.push((br * bh + r) * n + bc * bw + c); units.push(u); }
+    const peers = [...Array(n * n).keys()].map(i => [...new Set(units.filter(u => u.includes(i)).flat())].filter(j => j !== i));
+    return { n, bw, bh, units, peers, box: i => ((Math.floor(i / n / bh) * (n / bw)) + Math.floor((i % n) / bw)) };
+  }
+  const GEO = { 4: geometry(4), 6: geometry(6) };
+  const cand = (geo, g, i) => { let m = 0; for (let d = 1; d <= geo.n; d++) m |= 1 << d; for (const p of geo.peers[i]) if (g[p]) m &= ~(1 << g[p]); return m; };
+  function full(geo, r) {
+    const g = new Array(geo.n * geo.n).fill(0);
+    const go = i => { if (i === g.length) return true; const ds = E.util.shuffle([...Array(geo.n)].map((_, k) => k + 1), r); for (const d of ds) if (cand(geo, g, i) & (1 << d)) { g[i] = d; if (go(i + 1)) return true; } g[i] = 0; return false; };
+    go(0); return g;
+  }
+  function count(geo, g0, limit = 2) {
+    const g = g0.slice(); let n = 0;
+    const go = () => { if (n >= limit) return; let best = -1, bm = 0, bc = 99; for (let i = 0; i < g.length; i++) if (!g[i]) { const m = cand(geo, g, i), c = E.util.bitCount(m); if (c < bc) { bc = c; best = i; bm = m; } } if (best < 0) { n++; return; } for (let d = 1; d <= geo.n; d++) if (bm & (1 << d)) { g[best] = d; go(); g[best] = 0; if (n >= limit) return; } };
+    go(); return n;
+  }
+  function singlesSolve(geo, g0) {
+    const g = g0.slice();
+    for (let moved = true; moved;) {
+      moved = false;
+      for (let i = 0; i < g.length; i++) if (!g[i]) { const m = cand(geo, g, i); if (E.util.bitCount(m) === 1) { g[i] = E.digitsOf(m)[0]; moved = true; } }
+      for (const u of geo.units) for (let d = 1; d <= geo.n; d++) { if (u.some(i => g[i] === d)) continue; const sp = u.filter(i => !g[i] && cand(geo, g, i) & (1 << d)); if (sp.length === 1) { g[sp[0]] = d; moved = true; } }
+    }
+    return g.every(v => v);
+  }
+  // remove numbers while the puzzle keeps one solution and stays solvable by singles, down to `keep` givens
+  function generate(n, seed, keep) {
+    const geo = GEO[n], r = E.rng(seed), solution = full(geo, r), puzzle = solution.slice();
+    let filled = puzzle.length;
+    for (const i of E.util.shuffle([...Array(puzzle.length).keys()], r)) {
+      if (filled <= keep) break;
+      const k = puzzle[i]; puzzle[i] = 0;
+      if (count(geo, puzzle) !== 1 || !singlesSolve(geo, puzzle)) puzzle[i] = k; else filled--;
+    }
+    return { n, bw: geo.bw, bh: geo.bh, puzzle, solution, seed };
+  }
+  return { GEO, generate, count, singlesSolve, cand };
+}
+const Mini = makeMini(Engine);
 /* Pre-graded puzzles per difficulty, made by scripts/make-puzzles.mjs. Do not edit by hand: run npm run puzzles. */
 // Each entry: 81 digits, row by row, 0 = empty. Engine.generate() picks one by seed and disguises it.
 const PUZZLE_BANK = [
@@ -3795,7 +3913,9 @@ const ECON = Object.freeze({
   duel: { rematchSameSeed: 20 },                            // rematch with a fresh puzzle is free; the same puzzle costs this
   secondChance: 50,                                         // coins to continue after the mistake limit
   adCoins: { amount: 25, perDay: 5 },                       // Store: watch an ad for coins
-  miniGames: { unlockEarly: 1000, boostCoins: 40 },       // unlock a mini-game before its level; boost without the ad
+  miniGames: { unlockEarly: 1000, boostCoins: 40 },
+  // Sudoku Rush: a timed run of small Sudokus (4×4, then 6×6 after sizeUpAfter solves). givens = starting numbers per size.
+  rush: { seconds: 120, boostSeconds: 30, wrongPenalty: 5, sizeUpAfter: 3, givens: { 4: 6, 6: 14 }, points: { 4: 10, 6: 25 }, coins: { 4: 1, 6: 3 }, coinCap: 40, xp: { base: 10, per: 2, max: 30 }, ten: 10 },       // unlock a mini-game before its level; boost without the ad
   inviteCoins: 200,                                         // each, when an invited friend joins (shown only in the prototype)
   coins: {
     speed: [[.5, 1.5], [.75, 1.3], [1, 1.15], [Infinity, 1]],   // [time ÷ par at most, multiplier]
@@ -3827,12 +3947,13 @@ function freshState() {
     settings: { ...DEFAULT_SETTINGS }, duels: [], firstPlayDay: '', bestStreak: 0, lastDiff: 2,
     solvesToday: { day: '', byLevel: {} }, perfects: 0, fastest: 0, hintsUsedTotal: 0, unlockedEarly: {}, shield: '', leagueBase: 0, tier: 0, bestTier: 0, tierHistory: [], leagueResult: null, weekBump: 0,
     owned: { themes: ['classic'], fonts: ['rounded'], frames: [] }, equip: { theme: 'classic', font: 'rounded', frame: '' }, login: { last: '', idx: 0 }, adCoins: { day: '', n: 0 }, premium: false, noAds: false, premHints: { day: '', used: 0 },
-    academy: {}, techSeen: {}, skillLog: {}, pendingUnlock: null, pool: {}, dailyPuzzle: null, killerOn: false, lastKiller: 2, killerIntro: false, saved: {}
+    academy: {}, techSeen: {}, skillLog: {}, pendingUnlock: null, pool: {}, dailyPuzzle: null, killerOn: false, lastKiller: 2, killerIntro: false, saved: {},
+    rush: { intro: false, tutorial: false, runs: 0, best: 0, puzzles: 0, bestPuzzles: 0, flawless: false }
   };
 }
 let S = load();
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { const f = freshState(); const m = { ...f, ...s }; m.settings = { ...DEFAULT_SETTINGS, ...s.settings }; if (!s.settings || !s.settings.themeMigrated) { m.settings.theme = 'light'; m.settings.themeMigrated = true; } if (s.tier === undefined) { m.tier = s.devTier != null ? s.devTier : s.demo ? 3 : 0; if (s.demo && !s.tierHistory) m.tierHistory = []; } if (s.bestTier === undefined) m.bestTier = Math.max(m.tier || 0, ...((m.tierHistory || []).map(h => h.to))); if (!s.saved && s.game && !s.game.finished) m.saved = { [s.game.variant === 'killer' ? 'killer' : 'classic']: s.game }; m.owned = { ...f.owned, ...(s.owned || {}) }; m.equip = { ...f.equip, ...(s.equip || {}) }; return m; } } catch (e) { }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { const f = freshState(); const m = { ...f, ...s }; m.settings = { ...DEFAULT_SETTINGS, ...s.settings }; if (!s.settings || !s.settings.themeMigrated) { m.settings.theme = 'light'; m.settings.themeMigrated = true; } if (s.tier === undefined) { m.tier = s.devTier != null ? s.devTier : s.demo ? 3 : 0; if (s.demo && !s.tierHistory) m.tierHistory = []; } if (s.bestTier === undefined) m.bestTier = Math.max(m.tier || 0, ...((m.tierHistory || []).map(h => h.to))); m.rush = { ...f.rush, ...(s.rush || {}) }; if (!s.saved && s.game && !s.game.finished) m.saved = { [s.game.variant === 'killer' ? 'killer' : 'classic']: s.game }; m.owned = { ...f.owned, ...(s.owned || {}) }; m.equip = { ...f.equip, ...(s.equip || {}) }; return m; } } catch (e) { }
   return freshState();
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
@@ -3841,6 +3962,8 @@ const DIFF_COLORS = ['#38BDF8', '#22C55E', '#EAB308', '#F97316', '#EF4444', '#A8
 /* Reward formulas in one place: coins, points, XP, hint prices, league rewards and moves. The game and the Inspector both use these. */
 /* ---------------- rules (single source for rewards; used by the game and the Inspector) ---------------- */
 const Rules = {
+  // Sudoku Rush: points per solved puzzle by size; coins per puzzle (capped); XP base + per puzzle, within the PRD's 10–30.
+  rushRewards: ({ solved4 = 0, solved6 = 0 }) => { const R = ECON.rush; return { points: solved4 * R.points[4] + solved6 * R.points[6], coins: Math.min(R.coinCap, solved4 * R.coins[4] + solved6 * R.coins[6]), xp: Math.min(R.xp.max, R.xp.base + R.xp.per * (solved4 + solved6)) }; },
   // Coins for levels gained: every level pays levelUpCoins; after milestones.from, every `every` levels also pays milestones.coins.
   levelRewards: (before, after) => { const M = ECON.milestones, ms = []; for (let L = before + 1; L <= after; L++) if (L > M.from && (L - M.from) % M.every === 0) ms.push(L); return { coins: ECON.levelUpCoins * Math.max(0, after - before) + M.coins * ms.length, milestones: ms }; },
   speed: pct => ECON.coins.speed.find(([upTo]) => pct <= upTo)[1],
@@ -5111,11 +5234,12 @@ function renderGames() {
     <div class="between" style="margin:0 4px 10px"><h2 class="h-sec">Mini-games</h2><span class="muted" style="font-size:12.5px">One new game every 4–6 weeks</span></div>
     <div class="games">${MINI.map((g, i) => {
     const open = li.level >= g.lvl || S.unlockedEarly[g.id];
-    return `<button class="game-card ${open ? '' : 'locked'}" data-act="mini" data-id="${g.id}" aria-label="${g.name}, ${open ? 'unlocked, coming soon' : 'unlocks at level ' + g.lvl}">
+    const live = g.id === 'rush'; // built so far: Sudoku Rush
+    return `<button class="game-card ${open ? '' : 'locked'}" data-act="${live && open ? 'rush-open' : 'mini'}" data-id="${g.id}" aria-label="${g.name}, ${open ? (live ? 'play' : 'unlocked, coming soon') : 'unlocks at level ' + g.lvl}">
         <div class="game-art" style="background:${g.color}">${miniArt(g, i)}</div>
         ${open ? '' : `<span class="lock">${ic('lock', 'xs')}</span>`}
         <b>${g.name}</b><p>${g.desc}</p>
-        <span class="chip ${open ? 'accent' : ''}" style="align-self:flex-start;margin-top:auto">${open ? 'Coming soon' : 'Unlocks at Level ' + g.lvl}</span>
+        <span class="chip ${open ? (live ? 'good' : 'accent') : ''}" style="align-self:flex-start;margin-top:auto">${open ? (live ? (S.rush.best ? `Play · best ${nf(S.rush.best)}` : 'Play now') : 'Coming soon') : 'Unlocks at Level ' + g.lvl}</span>
       </button>`;
   }).join('')}</div>
   </div>`;
@@ -5131,8 +5255,227 @@ ACTIONS['mini'] = t => {
     </div>
     <div class="sample-note" style="margin-bottom:14px">${ic('info', 'sm')}Mini-games launch one at a time after Classic Sudoku. This prototype includes Classic Sudoku only.</div>
     ${open ? `<button class="btn ghost block" data-act="close-sheet">Got it</button>` : `<button class="btn primary block" id="unlock-early" ${S.coins < ECON.miniGames.unlockEarly ? 'disabled' : ''}>${ic('lock', 'sm')}Unlock early · ${nf(ECON.miniGames.unlockEarly)} coins</button>${S.coins < ECON.miniGames.unlockEarly ? `<p class="muted" style="text-align:center;font-size:12.5px;margin:8px 0 0">You have ${nf(S.coins)} coins</p>` : ''}`}`);
-  const u = $('#unlock-early'); if (u) u.onclick = () => { closeSheet(true); spendCoins(ECON.miniGames.unlockEarly, `unlocking ${g.name} early`, () => { S.unlockedEarly[g.id] = true; save(); render('games'); toast(`${g.name} unlocked`); }); };
+  const u = $('#unlock-early'); if (u) u.onclick = () => { closeSheet(true); spendCoins(ECON.miniGames.unlockEarly, `unlocking ${g.name} early`, () => { S.unlockedEarly[g.id] = true; save(); render('games'); toast(`${g.name} unlocked`); if (g.id === 'rush') openRush(); }); };
 };
+/* Sudoku Rush (mini-game 1): lobby with stats and badges, how to play, a guided tutorial, the 2-minute run, boost and results. */
+/* A run: ECON.rush.seconds to solve as many small Sudokus as possible (4×4, then 6×6 after sizeUpAfter solves). A wrong
+   number costs wrongPenalty seconds. When time runs out, once per run: +boostSeconds for an ad or ECON.miniGames.boostCoins.
+   Rewards come from Rules.rushRewards. Stats live in S.rush; the run itself (RUSH) is not saved: leaving ends it. */
+let RUSH = null, rushTimer = null;
+const rushOpen = () => { const g = MINI.find(x => x.id === 'rush'); return levelInfo().level >= g.lvl || S.unlockedEarly.rush; };
+const rushFmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${pad2(s % 60)}`; };
+const rushSay = t => { const l = $('#rs-live'); if (l) l.textContent = t; };
+
+/* ---------- lobby ---------- */
+function renderRushLobby() {
+  const R = S.rush, avg = R.runs ? (R.puzzles / R.runs).toFixed(1) : '–', E = ECON.rush;
+  const badges = BADGES.filter(b => b.id.startsWith('rush'));
+  $('#rush').innerHTML = `<div class="scroll"><div class="rs-lobby">
+    <header class="rs-bar"><button class="icon-btn" data-act="rush-back" aria-label="Back to Games">${ic('back')}</button><b>Sudoku Rush</b><button class="icon-btn" data-act="rush-how" aria-label="How to play">${ic('info')}</button></header>
+    <section class="rs-hero">
+      <div class="rs-hero-art" aria-hidden="true">${[1, 0, 3, 0, 0, 4, 0, 2, 2, 0, 4, 0, 0, 1, 0, 3].map(v => `<i>${v || ''}</i>`).join('')}</div>
+      <h1>Sudoku Rush</h1>
+      <p>Solve as many small Sudokus as you can in ${E.seconds % 60 ? `${E.seconds} seconds` : `${E.seconds / 60} minutes`}. 4×4 first, then 6×6.</p>
+      <button class="btn primary big rs-play" data-act="rush-start">${ic('bolt', 'sm')}Start a run</button>
+    </section>
+    <section class="card pad20 rs-stats"><div class="between"><h2 class="h-sec">Your stats</h2><span class="muted" style="font-size:12.5px">${R.runs} run${R.runs === 1 ? '' : 's'}</span></div>
+      <div class="rs-stat-grid"><div><b class="num">${nf(R.best)}</b><span>Best points</span></div><div><b class="num">${R.bestPuzzles}</b><span>Most solved</span></div><div><b class="num">${nf(R.puzzles)}</b><span>Puzzles</span></div><div><b class="num">${avg}</b><span>Per run</span></div></div>
+    </section>
+    <section class="card pad20"><div class="between"><h2 class="h-sec">Rush badges</h2><span class="muted num" style="font-size:12.5px">${badges.filter(b => b.ok()).length} / ${badges.length}</span></div>
+      <div class="rs-badges">${badges.map(b => { const ok = b.ok(); return `<button class="rs-badge ${ok ? 'on' : ''}" data-act="badge" data-id="${b.id}" aria-label="${b.n}, ${ok ? 'earned' : 'not earned yet'}"><span>${ic(ok ? b.i : 'lock', 'sm')}</span><b>${b.n}</b><em>${b.d}</em></button>`; }).join('')}</div>
+    </section>
+    <section class="card pad20 rs-rules"><h2 class="h-sec" style="margin-bottom:8px">Scoring</h2>
+      <div class="rs-rule"><span>4×4 solved</span><b>+${E.points[4]} pts</b></div><div class="rs-rule"><span>6×6 solved</span><b>+${E.points[6]} pts</b></div><div class="rs-rule"><span>Wrong number</span><b>−${E.wrongPenalty} s</b></div><div class="rs-rule"><span>Rewards</span><b>coins and ${E.xp.base}–${E.xp.max} XP</b></div>
+    </section>
+  </div></div>`;
+}
+function openRush() {
+  if (!rushOpen()) return;
+  showScreen('rush'); renderRushLobby();
+  if (!S.rush.intro) { rushSlide = 0; rushHow(true); }
+}
+
+/* ---------- how to play (3 slides) and the tutorial ---------- */
+const RUSH_HOW = [
+  ['bolt', 'Beat the clock', `You have ${ECON.rush.seconds / 60} minutes. Solve one small Sudoku and the next one appears straight away.`],
+  ['grid', 'Small grids, same rules', 'Every row, column and box holds each number once: 1 to 4 on a 4×4, 1 to 6 on a 6×6. After 3 solves, the grids grow to 6×6.'],
+  ['clock', 'Careful beats fast', `A wrong number costs ${ECON.rush.wrongPenalty} seconds. When time runs out you can add ${ECON.rush.boostSeconds} seconds once, for an ad or ${ECON.miniGames.boostCoins} coins.`]
+];
+let rushSlide = 0, rushHowFirst = false;
+function rushHow(first) {
+  rushHowFirst = first;
+  const [i, t, d] = RUSH_HOW[rushSlide], last = rushSlide === RUSH_HOW.length - 1;
+  openSheet(`${sheetHead('How to play Rush', `${rushSlide + 1} of ${RUSH_HOW.length}`)}
+    <div class="kh"><span class="kh-ic">${ic(i)}</span><h3>${t}</h3><p>${d}</p></div>
+    <div class="kh-dots" aria-hidden="true">${RUSH_HOW.map((_, k) => `<i class="${k === rushSlide ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="row" style="gap:8px;margin-top:16px"><button class="btn ghost" style="flex:1" data-act="rush-how-step" data-d="-1" ${rushSlide ? '' : 'disabled'}>Back</button><button class="btn primary" style="flex:2" data-act="${last ? 'rush-how-done' : 'rush-how-step'}" data-d="1">${last ? (first && !S.rush.tutorial ? 'Try a practice grid' : 'Got it') : 'Next'}</button></div>`);
+}
+function startTutorial() {
+  rushStop();
+  const p = Mini.generate(4, 20251202, 8);
+  RUSH = { phase: 'tutorial', p, values: p.puzzle.slice(), sel: p.puzzle.findIndex(v => !v), solved4: 0, solved6: 0, mistakes: 0, left: 0 };
+  showScreen('rush'); renderRushPlay();
+}
+
+/* ---------- the run ---------- */
+function rushPuzzle() {
+  const n = RUSH.solved4 + RUSH.solved6 >= ECON.rush.sizeUpAfter ? 6 : 4;
+  RUSH.p = Mini.generate(n, (Math.random() * 2 ** 31) | 0, ECON.rush.givens[n]);
+  RUSH.values = RUSH.p.puzzle.slice(); RUSH.sel = RUSH.values.findIndex(v => !v);
+}
+function startRun() {
+  rushStop(); closeSheet(true);
+  RUSH = { phase: 'count', solved4: 0, solved6: 0, mistakes: 0, left: ECON.rush.seconds * 1000, boostUsed: false, paused: false, count: 3 };
+  rushPuzzle(); showScreen('rush'); renderRushPlay();
+  const step = () => {
+    if (!RUSH || RUSH.phase !== 'count') return;
+    RUSH.count--; const c = $('#rs-count');
+    if (RUSH.count > 0) { if (c) { c.innerHTML = `<b>${RUSH.count}</b>`; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); } setTimeout(step, 650); return; }
+    RUSH.phase = 'play'; RUSH.last = performance.now(); if (c) c.remove(); $('#rush .rs-play-wrap').classList.remove('counting');
+    rushTimer = setInterval(rushTick, 100); rushSay('Go');
+  };
+  setTimeout(step, 650);
+}
+function rushTick() {
+  if (!RUSH || RUSH.phase !== 'play') return;
+  const now = performance.now(), dt = now - RUSH.last; RUSH.last = now;
+  if (RUSH.paused) return;
+  RUSH.left -= dt; rushHud();
+  if (RUSH.left <= 0) rushTimeUp();
+}
+const rushStop = () => { clearInterval(rushTimer); rushTimer = null; };
+function rushHud() {
+  if (!RUSH || RUSH.phase === 'tutorial') return;
+  const t = $('#rs-t'), bar = $('#rs-tbar'), pts = Rules.rushRewards(RUSH).points;
+  if (t) { t.textContent = rushFmt(RUSH.left); t.parentElement.classList.toggle('low', RUSH.left < 15000); }
+  if (bar) bar.style.width = `${Math.max(0, Math.min(100, RUSH.left / (ECON.rush.seconds * 1000) * 100))}%`;
+  const s = $('#rs-s'); if (s) s.textContent = nf(pts);
+  const n = $('#rs-n'); if (n) n.textContent = RUSH.solved4 + RUSH.solved6;
+}
+function renderRushPlay() {
+  const R = RUSH, p = R.p, tut = R.phase === 'tutorial';
+  $('#rush').innerHTML = `<div class="rs-play-wrap ${R.phase === 'count' ? 'counting' : ''}" style="--n:${p.n}">
+    <header class="rs-bar"><button class="icon-btn" data-act="${tut ? 'rush-back' : 'rush-pause'}" aria-label="${tut ? 'Leave practice' : 'Pause'}">${ic(tut ? 'back' : 'pause')}</button><b>${tut ? 'Practice grid' : `Sudoku Rush · ${p.n}×${p.n}`}</b><span class="rs-bar-sp"></span></header>
+    ${tut ? `<div class="rs-coach">${ic('bulb', 'sm')}<span>Tap an empty cell, then the number that fits. Each row, column and 2×2 box holds 1 to 4 once. No clock on this one.</span></div>`
+      : `<div class="rs-hud"><div class="rs-time"><span>Time</span><b id="rs-t" class="num">${rushFmt(R.left)}</b><i><b id="rs-tbar" style="width:${R.left / (ECON.rush.seconds * 1000) * 100}%"></b></i></div><div class="rs-sc"><span>Points</span><b id="rs-s" class="num">${nf(Rules.rushRewards(R).points)}</b></div><div class="rs-sc"><span>Solved</span><b id="rs-n" class="num">${R.solved4 + R.solved6}</b></div></div>`}
+    <div class="rs-board-wrap"><div class="rs-board" id="rs-board" role="grid" aria-label="${p.n} by ${p.n} Sudoku">${p.puzzle.map((_, i) => `<button class="rs-c" data-act="rush-cell" data-i="${i}"></button>`).join('')}</div>${R.phase === 'count' ? `<div class="rs-count" id="rs-count" aria-live="assertive"><b>3</b></div>` : ''}</div>
+    <div class="rs-pad">${[...Array(p.n)].map((_, k) => `<button class="rs-k" data-act="rush-key" data-d="${k + 1}" aria-label="Number ${k + 1}">${k + 1}</button>`).join('')}</div>
+    <p class="sr-only" id="rs-live" aria-live="polite"></p>
+  </div>`;
+  rushPaint();
+}
+function rushPaint() {
+  const R = RUSH, p = R.p, n = p.n;
+  $$('#rs-board .rs-c').forEach(el => {
+    const i = +el.dataset.i, v = R.values[i], r = Math.floor(i / n), c = i % n;
+    el.textContent = v || '';
+    el.className = 'rs-c' + (p.puzzle[i] ? ' given' : v ? ' player' : '') + (i === R.sel ? ' sel' : '') + ((c + 1) % p.bw === 0 && c < n - 1 ? ' br' : '') + ((r + 1) % p.bh === 0 && r < n - 1 ? ' bb' : '');
+    el.setAttribute('aria-label', `Row ${r + 1}, column ${c + 1}, ${v ? v + (p.puzzle[i] ? ', given' : '') : 'empty'}`);
+  });
+  const used = {}; R.values.forEach(v => { if (v) used[v] = (used[v] || 0) + 1; });
+  $$('#rush .rs-k').forEach(k => k.classList.toggle('done', (used[+k.dataset.d] || 0) >= n));
+}
+function rushFloat(text, cls, anchor) {
+  const a = anchor || $('#rs-board'); if (!a) return;
+  const f = document.createElement('span'); f.className = 'rs-float ' + cls; f.textContent = text;
+  const b = a.getBoundingClientRect(), w = $('#rush').getBoundingClientRect();
+  f.style.left = `${b.left - w.left + b.width / 2}px`; f.style.top = `${b.top - w.top + b.height / 2}px`;
+  $('#rush').appendChild(f); setTimeout(() => f.remove(), 900);
+}
+function rushPlace(d) {
+  const R = RUSH; if (!R || (R.phase !== 'play' && R.phase !== 'tutorial') || R.paused) return;
+  const i = R.sel; if (i < 0 || R.p.puzzle[i] || R.values[i] === R.p.solution[i]) return;
+  const cell = $(`#rs-board .rs-c[data-i="${i}"]`);
+  if (d !== R.p.solution[i]) { // wrong: shake, and in a run cost time
+    R.mistakes++; haptic('bad'); sound('bad');
+    if (cell) { cell.textContent = d; cell.classList.add('wrong'); setTimeout(() => { if (cell) { cell.classList.remove('wrong'); cell.textContent = R.values[i] || ''; } }, 450); }
+    if (R.phase === 'play') { R.left -= ECON.rush.wrongPenalty * 1000; rushHud(); rushFloat(`−${ECON.rush.wrongPenalty} s`, 'bad', $('#rs-t')); rushSay(`Not ${d}. Minus ${ECON.rush.wrongPenalty} seconds.`); if (R.left <= 0) rushTimeUp(); }
+    else rushSay(`Not ${d}. Look at its row, column and box.`);
+    return;
+  }
+  R.values[i] = d; haptic(); sound('ok');
+  if (cell) { cell.classList.add('pop'); setTimeout(() => cell && cell.classList.remove('pop'), 220); }
+  const next = (() => { for (let k = 1; k <= R.values.length; k++) { const j = (i + k) % R.values.length; if (!R.values[j]) return j; } return -1; })();
+  R.sel = next; rushPaint();
+  if (next < 0) rushSolved();
+}
+function rushSolved() {
+  const R = RUSH, n = R.p.n;
+  if (R.phase === 'tutorial') { S.rush.tutorial = true; S.rush.intro = true; save(); $('#rs-board').classList.add('solved'); rushSay('Solved'); setTimeout(() => { renderRushLobby(); toast("Nice. You're ready for a real run."); }, 700); return; }
+  if (n === 4) R.solved4++; else R.solved6++;
+  $('#rs-board').classList.add('solved'); rushFloat(`+${ECON.rush.points[n]}`, 'good'); rushHud(); rushSay(`Solved. ${R.solved4 + R.solved6} so far.`);
+  setTimeout(() => { if (!RUSH || RUSH !== R || R.phase !== 'play') return; rushPuzzle(); renderRushPlay(); }, 380);
+}
+function rushTimeUp() {
+  const R = RUSH; if (!R || R.phase !== 'play') return;
+  R.left = 0; R.phase = 'over'; rushStop(); rushHud();
+  if (R.boostUsed) { rushFinish(); return; }
+  const c = ECON.miniGames.boostCoins, s = ECON.rush.boostSeconds, solved = R.solved4 + R.solved6;
+  openSheet(`${sheetHead("Time's up", `You solved ${solved} puzzle${solved === 1 ? '' : 's'}. Keep going?`)}
+    <div class="list">
+      <button class="li" id="rb-ad"><span style="color:var(--accent)">${ic('video')}</span><div style="flex:1"><div class="t">Watch a short ad · +${s} seconds</div><div class="s">Once per run</div></div>${ic('chev', 'sm')}</button>
+      <button class="li" id="rb-coins" ${S.coins < c ? 'aria-disabled="true"' : ''}><span style="color:var(--coin)">${ic('coin')}</span><div style="flex:1"><div class="t">${c} coins · +${s} seconds</div><div class="s">${S.coins < c ? `You have ${nf(S.coins)} coins` : 'Once per run'}</div></div>${ic('chev', 'sm')}</button>
+    </div>
+    <button class="btn primary block" style="margin-top:14px" id="rb-end">See results</button>`, { onClose: () => { if (RUSH === R && R.phase === 'over') rushFinish(); } });
+  const resume = () => { R.boostUsed = true; R.left = s * 1000; R.phase = 'play'; R.last = performance.now(); closeSheet(true); rushHud(); rushTimer = setInterval(rushTick, 100); rushSay(`Plus ${s} seconds`); rushFloat(`+${s} s`, 'good', $('#rs-t')); };
+  $('#rb-ad').onclick = () => { closeSheet(true); showAd(`+${s} seconds`, resume); };
+  $('#rb-coins').onclick = () => { if (S.coins < c) { toast(`Not enough coins: +${s} seconds costs ${c}`); return; } closeSheet(true); spendCoins(c, `+${s} seconds`, resume); };
+  $('#rb-end').onclick = () => { closeSheet(true); rushFinish(); };
+}
+function rushFinish() {
+  const R = RUSH; if (!R || R.phase === 'done') return;
+  R.phase = 'done'; rushStop();
+  const rw = Rules.rushRewards(R), solved = R.solved4 + R.solved6, st = S.rush, before = levelInfo().level;
+  const prevBadges = new Set(BADGES.filter(b => b.ok()).map(b => b.id));
+  const newBest = rw.points > st.best;
+  st.runs++; st.puzzles += solved; st.best = Math.max(st.best, rw.points); st.bestPuzzles = Math.max(st.bestPuzzles, solved);
+  if (solved >= 5 && !R.mistakes) st.flawless = true;
+  S.coins += rw.coins; S.xp += rw.xp;
+  const after = levelInfo().level; let lvl = null;
+  if (after > before) { lvl = grantLevels(before, after); if (UNLOCKS.some(u => u[0] > before && u[0] <= after)) S.pendingUnlock = { from: before, to: after }; }
+  save();
+  const earned = BADGES.filter(b => b.ok() && !prevBadges.has(b.id));
+  sound('win');
+  openSheet(`<header class="sh-head win-hero"><button class="icon-btn sh-close win-x" data-act="close-sheet" aria-label="Close">${ic('close', 'sm')}</button><div class="win-badge rs-win">${ic('bolt')}</div><h2 id="sheet-title" style="font-size:26px">${nf(rw.points)} points</h2><div class="muted" style="font-size:14px">${newBest ? 'New personal best · ' : ''}Sudoku Rush</div></header>
+    <div class="statgrid" style="margin:4px 0 10px"><div class="stat"><span>Solved</span><b class="num">${solved}</b><small>${R.solved4} × 4×4 · ${R.solved6} × 6×6</small></div><div class="stat"><span>Mistakes</span><b>${R.mistakes}</b><small>−${R.mistakes * ECON.rush.wrongPenalty} s</small></div><div class="stat"><span>Best</span><b class="num">${nf(st.best)}</b><small>points</small></div></div>
+    <div class="ledger"><div class="l" style="color:var(--ink);font-weight:700"><span>Rewards</span><span><span style="color:var(--coin)">+${rw.coins} coins</span> · <span style="color:var(--xp)">+${rw.xp} XP</span></span></div>
+      <div class="l"><span>Coins: ${ECON.rush.coins[4]} per 4×4, ${ECON.rush.coins[6]} per 6×6 (up to ${ECON.rush.coinCap})</span><span class="num">+${rw.coins}</span></div>
+      <div class="l"><span>XP: ${ECON.rush.xp.base} + ${ECON.rush.xp.per} per puzzle (up to ${ECON.rush.xp.max})</span><span class="num">+${rw.xp}</span></div>
+      ${lvl ? `<div class="l"><span>Level ${after} reached</span><span class="num">+${nf(lvl.coins)} coins</span></div>` : ''}</div>
+    ${earned.length ? `<div class="rs-earned">${earned.map(b => `<span>${ic(b.i, 'xs')}${b.n}</span>`).join('')}</div>` : ''}
+    <div class="row" style="gap:8px;margin-top:16px"><button class="btn ghost" style="flex:1" id="rr-lobby">Done</button><button class="btn primary" style="flex:2" id="rr-again">${ic('bolt', 'sm')}Play again</button></div>`, { onClose: () => renderRushLobby() });
+  $('#rr-again').onclick = () => { closeSheet(true); startRun(); };
+  $('#rr-lobby').onclick = () => { closeSheet(true); renderRushLobby(); };
+  if (earned.length) setTimeout(() => toast(`Badge earned: ${earned[0].n}`), 700);
+}
+function rushPause(on) {
+  const R = RUSH; if (!R || R.phase !== 'play') return;
+  R.paused = on; R.last = performance.now();
+  $('#rush .rs-play-wrap').classList.toggle('paused', on);
+  if (on) openSheet(`${sheetHead('Paused', `${rushFmt(R.left)} left · ${R.solved4 + R.solved6} solved`)}<div class="stack gap8"><button class="btn primary block" id="rp-go">${ic('play', 'sm')}Resume</button><button class="btn ghost block" id="rp-end">End this run</button></div>`, { onClose: () => rushPause(false) });
+  else closeSheet(true);
+  const go = $('#rp-go'); if (go) go.onclick = () => rushPause(false);
+  const end = $('#rp-end'); if (end) end.onclick = () => { closeSheet(true); R.paused = false; R.phase = 'over'; rushFinish(); };
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && RUSH && RUSH.phase === 'play' && !RUSH.paused) rushPause(true); });
+document.addEventListener('keydown', e => {
+  if (!$('#rush').classList.contains('active') || !RUSH || $('#sheet').classList.contains('show')) return;
+  const n = RUSH.p ? RUSH.p.n : 4;
+  if (/^[1-9]$/.test(e.key) && +e.key <= n) { e.preventDefault(); rushPlace(+e.key); return; }
+  const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n }[e.key];
+  if (mv && RUSH.sel >= 0) { e.preventDefault(); const j = RUSH.sel + mv; if (j >= 0 && j < n * n) { RUSH.sel = j; rushPaint(); } }
+  if (e.key === 'p' || e.key === 'P') rushPause(true);
+});
+
+ACTIONS['rush-open'] = () => openRush();
+ACTIONS['rush-start'] = () => { if (!S.rush.tutorial) { startTutorial(); return; } startRun(); };
+ACTIONS['rush-back'] = () => { rushStop(); RUSH = null; showTab('games'); };
+ACTIONS['rush-how'] = () => { rushSlide = 0; rushHow(false); };
+ACTIONS['rush-how-step'] = t => { rushSlide = Math.max(0, Math.min(RUSH_HOW.length - 1, rushSlide + +t.dataset.d)); rushHow(rushHowFirst); };
+ACTIONS['rush-how-done'] = () => { closeSheet(true); S.rush.intro = true; save(); if (rushHowFirst && !S.rush.tutorial) startTutorial(); };
+ACTIONS['rush-cell'] = t => { if (!RUSH || RUSH.phase === 'count') return; const i = +t.dataset.i; if (RUSH.p.puzzle[i]) return; RUSH.sel = i; rushPaint(); };
+ACTIONS['rush-key'] = t => rushPlace(+t.dataset.d);
+ACTIONS['rush-pause'] = () => rushPause(true);
 /* Leagues: league ladder, weekly groups and week settlement, friends and duels, global ranking. */
 /* ---------------- LEAGUES ---------------- */
 // The 6 leagues. Moving up = bigger weekly rewards (mult), tougher rivals (strength), and a one-time bonus the first time you get there.
@@ -5387,6 +5730,9 @@ const BADGES = [
   { id: 'killer1', n: 'Cage opener', i: 'grid', c: '--error', ok: () => LV.some((L, i) => (S.stats[statKey(i, 'killer')] || {}).won), d: 'Solve your first Killer Sudoku.' },
   { id: 'killerhard', n: 'Cage crusher', i: 'target', c: '--error', ok: () => LV.some((L, i) => i >= 3 && (S.stats[statKey(i, 'killer')] || {}).won), d: 'Solve a Killer Sudoku on Hard or harder.' },
   { id: 'killerperfect', n: 'Clean cages', i: 'star', c: '--error', ok: () => LV.some((L, i) => (S.stats[statKey(i, 'killer')] || {}).perfect), d: 'Finish a Killer Sudoku with no mistakes and no hints.' },
+  { id: 'rush1', n: 'Rush starter', i: 'bolt', c: '--promo', ok: () => S.rush.runs >= 1, d: 'Finish a Sudoku Rush run.' },
+  { id: 'rush10', n: 'Ten in a rush', i: 'clock', c: '--promo', ok: () => S.rush.bestPuzzles >= ECON.rush.ten, d: `Solve ${ECON.rush.ten} puzzles in one Rush run.` },
+  { id: 'rushclean', n: 'Steady hands', i: 'check', c: '--promo', ok: () => S.rush.flawless, d: 'Solve 5 or more puzzles in a Rush run with no wrong numbers.' },
   { id: 'hundred', n: 'Centurion', i: 'grid', c: '--accent', ok: () => S.completed >= 100, d: 'Finish 100 puzzles.' }
 ];
 function skills() {
@@ -6050,8 +6396,8 @@ function insLeagues() {
 }
 
 function insStore() {
-  return insCard('Ways to earn coins', insTable(['Source', 'Coins'], [['Solving a puzzle', 'See the Coins tab'], ['Daily puzzle', '+' + E.daily.coins], ['Level up', `+${E.levelUpCoins} per level`], [`Every ${E.milestones.every} levels after ${E.milestones.from}`, `+${E.milestones.coins} and an avatar frame`], ['League week (by rank and league)', `+${nf(Rules.leagueReward(E.league.baseRanks[1] + 1, E.league.group, 0))} to +${nf(Rules.leagueReward(1, E.league.group, TIERS.length - 1))} (see Leagues)`], ['First time reaching a league', `+${nf(TIERS[1].bonus)} to +${nf(TIERS[TIERS.length - 1].bonus)}`], ['Daily reward (7-day cycle)', LOGIN.map(v => '+' + v).join(', ')], ['Watch an ad in the Store', `+${E.adCoins.amount}, up to ${E.adCoins.perDay} a day`], ['Double a win (ad)', '× 2 that puzzle\'s coins'], ['Invite a friend', `+${E.inviteCoins} each (shown, not active in the prototype)`]])) +
-    insCard('Ways to spend coins', insTable(['Item', 'Coins'], [['Technique / answer hint', `${E.hints.technique} / ${E.hints.answer} (see Hints)`], ['Second chance after the mistake limit', `${E.secondChance}, or watch an ad`], ['Check my board (when checking isn\'t Auto)', `${E.boardCheck.cost}, once per ${E.boardCheck.everyMin} min`], ['Duel rematch on the same puzzle', `${E.duel.rematchSameSeed} (a new puzzle is free)`], ['Streak freeze', String(E.freeze.cost)], ['League shield', String(E.shield.cost)], ['Unlock a mini-game early', nf(E.miniGames.unlockEarly)], ...THEMES.filter(t => t.id !== 'classic').map(t => [t.n + ' board theme', t.lvl ? 'Unlocks at Level ' + t.lvl : nf(t.price)]), ...FONTS.filter(f => f.price).map(f => [f.n + ' number font', nf(f.price)])])) +
+  return insCard('Ways to earn coins', insTable(['Source', 'Coins'], [['Solving a puzzle', 'See the Coins tab'], ['Daily puzzle', '+' + E.daily.coins], ['Level up', `+${E.levelUpCoins} per level`], [`Every ${E.milestones.every} levels after ${E.milestones.from}`, `+${E.milestones.coins} and an avatar frame`], ['League week (by rank and league)', `+${nf(Rules.leagueReward(E.league.baseRanks[1] + 1, E.league.group, 0))} to +${nf(Rules.leagueReward(1, E.league.group, TIERS.length - 1))} (see Leagues)`], ['First time reaching a league', `+${nf(TIERS[1].bonus)} to +${nf(TIERS[TIERS.length - 1].bonus)}`], ['Daily reward (7-day cycle)', LOGIN.map(v => '+' + v).join(', ')], ['Watch an ad in the Store', `+${E.adCoins.amount}, up to ${E.adCoins.perDay} a day`], ['Double a win (ad)', '× 2 that puzzle\'s coins'], ['Sudoku Rush run', `${E.rush.coins[4]} per 4×4, ${E.rush.coins[6]} per 6×6 solved (up to ${E.rush.coinCap}) and ${E.rush.xp.base}–${E.rush.xp.max} XP`], ['Invite a friend', `+${E.inviteCoins} each (shown, not active in the prototype)`]])) +
+    insCard('Ways to spend coins', insTable(['Item', 'Coins'], [['Technique / answer hint', `${E.hints.technique} / ${E.hints.answer} (see Hints)`], ['Second chance after the mistake limit', `${E.secondChance}, or watch an ad`], ['Check my board (when checking isn\'t Auto)', `${E.boardCheck.cost}, once per ${E.boardCheck.everyMin} min`], ['Sudoku Rush +' + E.rush.boostSeconds + ' seconds (once per run)', `${E.miniGames.boostCoins}, or watch an ad`], ['Duel rematch on the same puzzle', `${E.duel.rematchSameSeed} (a new puzzle is free)`], ['Streak freeze', String(E.freeze.cost)], ['League shield', String(E.shield.cost)], ['Unlock a mini-game early', nf(E.miniGames.unlockEarly)], ...THEMES.filter(t => t.id !== 'classic').map(t => [t.n + ' board theme', t.lvl ? 'Unlocks at Level ' + t.lvl : nf(t.price)]), ...FONTS.filter(f => f.price).map(f => [f.n + ' number font', nf(f.price)])])) +
     insCard('Purchases', insTable(['Item', 'Price'], Object.values(SKUS).map(([a, b]) => [a, b])) + insNote(`Any spend over ${E.confirmSpendOver} coins asks to confirm first; smaller ones are one tap.`) + insNote('Prototype: purchases are simulated. In the app, Apple shows your local price.', 'warn'));
 }
 
@@ -6213,6 +6559,9 @@ function insDev() {
     <div class="dv-row">${devBtn('rank', `Jump to #${DV.rank}`, 'primary')}${devBtn('shield', S.shield === S.weekKey ? 'Remove shield' : 'Activate shield', 'ghost')}</div>
     <div class="dv-row">${devBtn('endweek', `${ic('refresh', 'xs')}End this week now`, 'primary wide')}</div>`; })() +
     insNote('End this week settles your current rank for real: the week reward is paid, you move league (with the first-time bonus if it applies), and the results screen opens. A new group then starts at 0 points.')) +
+  insCard('Sudoku Rush', `<div class="dv-kv"><span>Now</span><b>${rushOpen() ? 'unlocked' : 'locked'} · ${S.rush.runs} runs · best ${S.rush.best}</b></div>
+    <div class="dv-row">${devBtn('rush:unlock', 'Unlock')}${devBtn('rush:first', 'First time (how to play + tutorial)')}${devBtn('rush:reset', 'Reset stats', 'ghost')}${RUSH && RUSH.phase === 'play' ? devBtn('rush:end', '5 s left', 'primary') : ''}</div>` +
+    insNote(`A run is ${ECON.rush.seconds} s; a wrong number costs ${ECON.rush.wrongPenalty} s; the +${ECON.rush.boostSeconds} s boost is offered once when time runs out.`)) +
   insCard('Fresh puzzles', `<div class="dv-kv"><span>Ready now</span><b>${LV.map((l, i) => `${l.name.slice(0, 3)} ${(S.pool[i] || []).length}`).join(' · ')}</b></div>
     <div class="dv-kv"><span>Background worker</span><b>${poolBusy ? 'making a puzzle…' : 'idle'}</b></div>
     <div class="dv-row">${devBtn('pool:empty', 'Empty (shows the loader next game)')}${devBtn('pool:fill', 'Fill now')}${devBtn('pool:loader', 'Preview the loader', 'ghost')}</div>` +
@@ -6245,6 +6594,13 @@ function devStreak(n) {
 }
 const devHintBase = () => { S.devLearner = false; S.premium = false; S.freeHintUsed = true; S.hintDay = dayKey(); S.hintTokens = 0; adHintsLeft(); S.adHints.used = 0; };
 const DEV_ACTIONS = {
+  rush: v => {
+    if (v === 'unlock') S.unlockedEarly.rush = true;
+    if (v === 'first') S.rush = { ...S.rush, intro: false, tutorial: false };
+    if (v === 'reset') S.rush = { intro: S.rush.intro, tutorial: S.rush.tutorial, runs: 0, best: 0, puzzles: 0, bestPuzzles: 0, flawless: false };
+    if (v === 'end' && RUSH && RUSH.phase === 'play') { RUSH.left = 5000; rushHud(); }
+    devRefresh({ unlock: 'Sudoku Rush unlocked', first: 'Next Rush shows how to play and the tutorial', reset: 'Rush stats reset', end: '5 seconds left in this run' }[v]);
+  },
   pool: v => {
     if (v === 'empty') { S.pool = {}; S.dailyPuzzle = null; save(); renderInspector(true); toast('Puzzle pool emptied: the next game shows the loader'); return; }
     if (v === 'fill') { fillPool().then(() => renderInspector(true)); renderInspector(true); toast('Making fresh puzzles in the background'); return; }

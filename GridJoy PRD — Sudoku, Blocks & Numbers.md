@@ -622,7 +622,7 @@ A "Show score" setting displays the live score at the top of the board; it is of
 | Paused | The board blurs so time can't be spent looking at it; manual pause button plus automatic pause when the app goes to the background |
 | Completed | Win screen with time, mistakes, hints, score and the coin breakdown (base × each multiplier) |
 | Failed | Reached the mistake limit; see below |
-| Abandoned | Starting a new game asks to confirm; the old game is kept in "Continue" for 7 days |
+| Abandoned | Each mode (Classic Sudoku, Killer Sudoku) keeps one unfinished game under "Continue", with no time limit. Starting a new game asks to confirm only when it would replace the unfinished game of the same mode |
 
 **When the mistake limit is reached,** the player chooses one of:
 

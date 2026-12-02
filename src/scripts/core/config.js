@@ -18,7 +18,9 @@ const ECON = Object.freeze({
   duel: { rematchSameSeed: 20 },                            // rematch with a fresh puzzle is free; the same puzzle costs this
   secondChance: 50,                                         // coins to continue after the mistake limit
   adCoins: { amount: 25, perDay: 5 },                       // Store: watch an ad for coins
-  miniGames: { unlockEarly: 1000, boostCoins: 40 },       // unlock a mini-game before its level; boost without the ad
+  miniGames: { unlockEarly: 1000, boostCoins: 40 },
+  // Sudoku Rush: a timed run of small Sudokus (4×4, then 6×6 after sizeUpAfter solves). givens = starting numbers per size.
+  rush: { seconds: 120, boostSeconds: 30, wrongPenalty: 5, sizeUpAfter: 3, givens: { 4: 6, 6: 14 }, points: { 4: 10, 6: 25 }, coins: { 4: 1, 6: 3 }, coinCap: 40, xp: { base: 10, per: 2, max: 30 }, ten: 10 },       // unlock a mini-game before its level; boost without the ad
   inviteCoins: 200,                                         // each, when an invited friend joins (shown only in the prototype)
   coins: {
     speed: [[.5, 1.5], [.75, 1.3], [1, 1.15], [Infinity, 1]],   // [time ÷ par at most, multiplier]
