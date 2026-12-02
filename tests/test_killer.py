@@ -51,3 +51,22 @@ async def test_killer_lessons(b):
     n = await pg.evaluate("masteredTechs().length + '/' + TECHS.filter(practiceable).length")
     expect(n.split('/')[1] == str(await pg.evaluate("TECHS.filter(t=>t.hint&&!t.variant).length")), f"Killer techniques are not counted as Academy badges ({n})")
     expect(not errors, errors)
+
+async def test_each_mode_keeps_its_own_game(b):
+    """Classic and Killer each keep an unfinished game; the Games tab offers Continue for each; Home resumes the latest."""
+    pg, errors = await page(b, 393, 852, "loadDemo(); S.killerIntro=true; S.saved={}; S.game=null; save()")
+    await pg.evaluate("newGame(2,{seed:21}); openGame(); G.started=true; G.time=192; const i=G.values.findIndex(v=>!v); place(i, G.solution[i]); saveGame()")
+    await pg.evaluate("newGame(3,{seed:22,variant:'killer'}); openGame(); G.started=true; G.time=75; const j=G.values.findIndex(v=>!v); place(j, G.solution[j]); saveGame(); showTab('games')")
+    await pg.wait_for_timeout(250)
+    r = await pg.evaluate("({c:!!savedGame('classic'), k:!!savedGame('killer'), home:S.game.variant, btns:[...document.querySelectorAll('[data-act=\"resume-mode\"]')].map(b=>b.dataset.mode)})")
+    expect(r == {'c': True, 'k': True, 'home': 'killer', 'btns': ['classic', 'killer']}, f"both games kept {r}")
+    await pg.click('[data-act="resume-mode"][data-mode="classic"]'); await pg.wait_for_timeout(300)
+    expect(await pg.evaluate("G.variant===null && G.level===2 && G.time>=192"), "Continue on Classic resumes the Classic game")
+    # starting a new Killer game doesn't ask about the Classic one
+    await pg.evaluate("saveGame(); showTab('games'); startGameFlow(1,{variant:'killer'})"); await pg.wait_for_timeout(250)
+    expect(await pg.evaluate("!document.getElementById('sheet').classList.contains('show') || document.getElementById('sheet-title').textContent!=='Start a new game?' || document.getElementById('sheet-body').innerText.includes('Killer')"), "only a same-mode game is replaced")
+    # finishing the Killer game leaves the Classic one for Home's Continue
+    await pg.evaluate("closeSheet(true); resumeGame('killer'); G.values=G.solution.slice(); checkComplete()"); await pg.wait_for_timeout(900)
+    r = await pg.evaluate("({k:!!savedGame('killer'), c:!!savedGame('classic'), home:S.game && S.game.variant})")
+    expect(r == {'k': False, 'c': True, 'home': None}, f"after finishing Killer {r}")
+    expect(not errors, errors)

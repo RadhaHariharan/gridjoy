@@ -175,7 +175,7 @@ const DEV_ACTIONS = {
     if (v === 'sample') { loadDemo(); G = null; }
     else if (v === 'new') { S = freshState(); S.onboarded = true; S.settings = st; G = null; }
     else { loadDemo(); G = null; S.xp = xpAt(30) + 900; S.coins = 25000; S.tier = 5; S.bestTier = 5; S.tierHistory = []; S.freezes = 2; S.bestStreak = 60; devStreak(45); S.completed = 640; S.perfects = 180; S.hintTokens = 10; }
-    S.settings = st; S.game = null; showTab('home'); devRefresh({ sample: 'Sample player loaded', new: 'Brand-new player', veteran: 'Veteran loaded: Level 30, Diamond League' }[v]);
+    S.settings = st; S.game = null; S.saved = {}; showTab('home'); devRefresh({ sample: 'Sample player loaded', new: 'Brand-new player', veteran: 'Veteran loaded: Level 30, Diamond League' }[v]);
   },
   reset: () => confirmSheet({ title: 'Reset everything?', body: 'Deletes all progress, coins and history in this browser. Your settings are kept.', ok: 'Reset', danger: true, onOk: () => { const st = { ...S.settings }; S = freshState(); S.settings = st; S.onboarded = true; G = null; showTab('home'); devRefresh('Everything reset'); } })
 };

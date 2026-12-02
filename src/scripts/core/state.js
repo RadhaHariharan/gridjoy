@@ -15,12 +15,12 @@ function freshState() {
     settings: { ...DEFAULT_SETTINGS }, duels: [], firstPlayDay: '', bestStreak: 0, lastDiff: 2,
     solvesToday: { day: '', byLevel: {} }, perfects: 0, fastest: 0, hintsUsedTotal: 0, unlockedEarly: {}, shield: '', leagueBase: 0, tier: 0, bestTier: 0, tierHistory: [], leagueResult: null, weekBump: 0,
     owned: { themes: ['classic'], fonts: ['rounded'], frames: [] }, equip: { theme: 'classic', font: 'rounded', frame: '' }, login: { last: '', idx: 0 }, adCoins: { day: '', n: 0 }, premium: false, noAds: false, premHints: { day: '', used: 0 },
-    academy: {}, techSeen: {}, skillLog: {}, pendingUnlock: null, pool: {}, dailyPuzzle: null, killerOn: false, lastKiller: 2, killerIntro: false
+    academy: {}, techSeen: {}, skillLog: {}, pendingUnlock: null, pool: {}, dailyPuzzle: null, killerOn: false, lastKiller: 2, killerIntro: false, saved: {}
   };
 }
 let S = load();
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { const f = freshState(); const m = { ...f, ...s }; m.settings = { ...DEFAULT_SETTINGS, ...s.settings }; if (!s.settings || !s.settings.themeMigrated) { m.settings.theme = 'light'; m.settings.themeMigrated = true; } if (s.tier === undefined) { m.tier = s.devTier != null ? s.devTier : s.demo ? 3 : 0; if (s.demo && !s.tierHistory) m.tierHistory = []; } if (s.bestTier === undefined) m.bestTier = Math.max(m.tier || 0, ...((m.tierHistory || []).map(h => h.to))); m.owned = { ...f.owned, ...(s.owned || {}) }; m.equip = { ...f.equip, ...(s.equip || {}) }; return m; } } catch (e) { }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { const f = freshState(); const m = { ...f, ...s }; m.settings = { ...DEFAULT_SETTINGS, ...s.settings }; if (!s.settings || !s.settings.themeMigrated) { m.settings.theme = 'light'; m.settings.themeMigrated = true; } if (s.tier === undefined) { m.tier = s.devTier != null ? s.devTier : s.demo ? 3 : 0; if (s.demo && !s.tierHistory) m.tierHistory = []; } if (s.bestTier === undefined) m.bestTier = Math.max(m.tier || 0, ...((m.tierHistory || []).map(h => h.to))); if (!s.saved && s.game && !s.game.finished) m.saved = { [s.game.variant === 'killer' ? 'killer' : 'classic']: s.game }; m.owned = { ...f.owned, ...(s.owned || {}) }; m.equip = { ...f.equip, ...(s.equip || {}) }; return m; } } catch (e) { }
   return freshState();
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }

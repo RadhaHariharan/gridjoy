@@ -68,7 +68,7 @@ function finishGame() {
   }
   const result = { L, t, coins, lines, xp, xpLines, score, perfect, pb, lvlCoins, before, after, replay, daily: G.daily, mistakes: G.mistakes, hints: G.hintsL2 + G.hintsL3, duelRes, best: s.best, level: G.level, variant: G.variant, academy, newFrames, needed, simple: S.completed <= ECON.intro.simpleWins };
   if (after > before && UNLOCKS.some(u => u[0] > before && u[0] <= after)) S.pendingUnlock = { from: before, to: after };
-  const finished = G; G.finished = true; S.game = null; save();
+  const finished = G; G.finished = true; if (S.saved) S.saved[gameMode(G)] = null; S.game = savedGame(gameMode(G) === 'killer' ? 'classic' : 'killer'); save();
   sound('win'); if (st.celebrations !== 'off' && st.motion !== 'reduce') confetti(st.celebrations === 'simple' ? 24 : 70);
   winSheet(result, finished);
 }

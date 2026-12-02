@@ -4,6 +4,10 @@ let G = null;
 const variantName = v => v === 'killer' ? 'Killer' : '';
 const levelLabel = (lvl, v) => (v ? variantName(v) + ' · ' : '') + LV[lvl].name;
 const levelTech = (lvl, v) => v === 'killer' ? Killer.SPEC[lvl].desc : LV[lvl].tech;
+// Each mode keeps its own unfinished game in S.saved[mode], so starting Killer never replaces a Classic game.
+const gameMode = g => g && g.variant === 'killer' ? 'killer' : 'classic';
+const savedGame = mode => { const g = S.saved && S.saved[mode]; return g && !g.finished ? g : null; };
+const gameProgress = g => { const empty = g.given.filter(x => !x).length, filled = g.values.filter((v, i) => v && !g.given[i]).length; return `${filled} of ${empty} cells`; };
 const statKey = (lvl, v) => (v ? v + '-' : '') + LV[lvl].id;
 function newGame(levelIdx, opts = {}) {
   const daily = !!opts.daily;
@@ -24,15 +28,23 @@ function newGame(levelIdx, opts = {}) {
   saveGame(); openGame();
 }
 function startGameFlow(levelIdx, opts = {}) {
-  const inProgress = S.game && !S.game.finished && S.game.moves > 0;
-  const same = S.game && opts.daily && S.game.daily && S.game.dayKey === opts.dayKey;
-  if (same) { resumeGame(); return; }
+  const mode = opts.variant === 'killer' ? 'killer' : 'classic', cur = savedGame(mode); // only a game of the same mode is replaced
+  const inProgress = cur && cur.moves > 0;
+  const same = cur && opts.daily && cur.daily && cur.dayKey === opts.dayKey;
+  if (same) { resumeGame(mode); return; }
   if (inProgress && S.settings.confirmRestart) {
-    confirmSheet({ title: 'Start a new game?', body: `Your ${LV[S.game.level].name}${S.game.daily ? ' daily' : ''} game at ${fmt(S.game.time)} is saved for 7 days under Continue. Starting a new one replaces it.`, ok: 'Start new game', onOk: () => beginGame(levelIdx, opts) });
+    confirmSheet({ title: 'Start a new game?', body: `Your ${levelLabel(cur.level, cur.variant)}${cur.daily ? ' daily' : ''} game at ${fmt(cur.time)} is saved under Continue. Starting a new ${mode === 'killer' ? 'Killer ' : ''}game replaces it.`, ok: 'Start new game', onOk: () => beginGame(levelIdx, opts) });
   } else beginGame(levelIdx, opts);
 }
-function resumeGame() { if (!S.game) return; G = S.game; G.paused = false; openGame(); }
-function saveGame() { if (!G) return; G.savedAt = Date.now(); S.game = G.finished ? null : G; save(); }
+function resumeGame(mode) { const g = mode ? savedGame(mode) : (S.game && !S.game.finished ? S.game : null); if (!g) return; G = g; G.paused = false; openGame(); }
+function saveGame() {
+  if (!G) return; G.savedAt = Date.now();
+  if (!S.saved) S.saved = {};
+  const mode = gameMode(G);
+  S.saved[mode] = G.finished ? null : G;
+  S.game = G.finished ? (savedGame(mode === 'killer' ? 'classic' : 'killer') || null) : G; // Home's Continue: the most recent unfinished game
+  save();
+}
 function openGame() {
   G.hintView = null; G.hint = null; if (!G.finished) G.started = true;
   $('.g-main').classList.remove('hinting'); $('#hint-panel').innerHTML = ''; $('#side-hint').innerHTML = ''; $('#side-hint').style.display = '';

@@ -15,10 +15,11 @@ function killerCard() {
   const won = LV.reduce((a, L, i) => a + ((S.stats[statKey(i, 'killer')] || {}).won || 0), 0);
   const cg = [[0, 0, 1, 1], [0, 2, 2, 1], [3, 3, 2, 4], [5, 3, 4, 4]], sums = { '0,0': 11, '0,2': 9, '1,1': 14, '2,0': 8, '2,3': 15, '3,0': 6 };
   const art = cg.map((row, r) => row.map((k, c) => { const b = (dr, dc) => cg[r + dr] && cg[r + dr][c + dc] === k; return `<i style="border-top:${b(-1, 0) ? 0 : 1.5}px dashed rgba(255,255,255,.85);border-left:${b(0, -1) ? 0 : 1.5}px dashed rgba(255,255,255,.85);border-right:${b(0, 1) ? 0 : 1.5}px dashed rgba(255,255,255,.85);border-bottom:${b(1, 0) ? 0 : 1.5}px dashed rgba(255,255,255,.85)">${sums[r + ',' + c] ? `<em>${sums[r + ',' + c]}</em>` : ''}</i>`; }).join('')).join('');
+  const kg = savedGame('killer');
   return `<section class="card featured-game killer-game" style="margin-bottom:20px">
       <div class="kg-art" aria-hidden="true">${art}</div>
-      <div style="flex:1;min-width:0"><div class="chip accent" style="margin-bottom:6px">New · Sudoku variant</div><div style="font-weight:700;font-size:17px">Killer Sudoku</div><div class="muted" style="font-size:13px;margin-top:2px">Cages add up to their sums. Same six levels, hints that explain cage logic.${won ? ` ${won} solved.` : ''}</div>
-        <div class="row" style="gap:8px;margin-top:10px"><button class="btn primary sm" data-act="killer-play">Play</button><button class="btn ghost sm" data-act="killer-how">How to play</button></div></div>
+      <div style="flex:1;min-width:0">${kg ? `<div class="chip accent" style="margin-bottom:6px">In progress · ${LV[kg.level].name}</div>` : '<div class="chip accent" style="margin-bottom:6px">New · Sudoku variant</div>'}<div style="font-weight:700;font-size:17px">Killer Sudoku</div><div class="muted" style="font-size:13px;margin-top:2px">${kg ? `${fmt(kg.time)} · ${gameProgress(kg)}` : `Cages add up to their sums. Same six levels, hints that explain cage logic.${won ? ` ${won} solved.` : ''}`}</div>
+        <div class="gm-actions">${kg ? `<button class="btn primary sm" data-act="resume-mode" data-mode="killer">Continue</button><button class="btn ghost sm" data-act="killer-play">New</button>` : '<button class="btn primary sm" data-act="killer-play">Play</button>'}<button class="icon-btn gm-how" data-act="killer-how" aria-label="How to play Killer Sudoku">${ic('info', 'sm')}</button></div></div>
     </section>`;
 }
 const KILLER_HOW = [
@@ -36,6 +37,7 @@ function killerHow(thenPlay) {
   killerHowThenPlay = thenPlay;
 }
 let killerHowThenPlay = false;
+ACTIONS['resume-mode'] = t => resumeGame(t.dataset.mode);
 ACTIONS['killer-play'] = () => { if (!S.killerIntro) { killerSlide = 0; killerHow(true); return; } pickDifficulty('killer'); };
 ACTIONS['killer-how'] = () => { killerSlide = 0; killerHow(false); };
 ACTIONS['killer-how-step'] = t => { killerSlide = Math.max(0, Math.min(KILLER_HOW.length - 1, killerSlide + +t.dataset.d)); killerHow(killerHowThenPlay); };
@@ -46,8 +48,9 @@ function renderGames() {
   return `${appbar({ title: 'Games', sub: `Level ${li.level} · ${unlocked} of ${MINI.length} unlocked`, right: coinBtn() })}<div class="page">
     <section class="card featured-game" style="margin-bottom:20px">
       <div style="width:84px;height:84px;border-radius:20px;background:var(--accent);display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:10px;flex:none" aria-hidden="true">${[5, 3, '', '', 7, '', 6, '', 9].map(v => `<i style="background:rgba(255,255,255,${v ? 1 : .25});border-radius:4px;font:600 13px/19px var(--font-num);color:var(--accent);text-align:center;font-style:normal">${v}</i>`).join('')}</div>
-      <div style="flex:1;min-width:0"><div class="chip good" style="margin-bottom:6px">Available now</div><div style="font-weight:700;font-size:17px">Classic Sudoku</div><div class="muted" style="font-size:13px;margin-top:2px">Six levels, why-hints, daily challenge</div></div>
-      <button class="btn primary sm" data-act="start-new">Play</button>
+      <div style="flex:1;min-width:0">${savedGame('classic') ? `<div class="chip accent" style="margin-bottom:6px">In progress · ${levelLabel(savedGame('classic').level)}${savedGame('classic').daily ? ' daily' : ''}</div>` : '<div class="chip good" style="margin-bottom:6px">Available now</div>'}<div style="font-weight:700;font-size:17px">Classic Sudoku</div><div class="muted" style="font-size:13px;margin-top:2px">${savedGame('classic') ? `${fmt(savedGame('classic').time)} · ${gameProgress(savedGame('classic'))}` : `Six levels, why-hints, daily challenge`}</div>
+        <div class="gm-actions">${savedGame('classic') ? `<button class="btn primary sm" data-act="resume-mode" data-mode="classic">Continue</button><button class="btn ghost sm" data-act="start-new">New</button>` : '<button class="btn primary sm" data-act="start-new">Play</button>'}</div></div>
+
     </section>
     ${killerCard()}
     <div class="between" style="margin:0 4px 10px"><h2 class="h-sec">Mini-games</h2><span class="muted" style="font-size:12.5px">One new game every 4–6 weeks</span></div>

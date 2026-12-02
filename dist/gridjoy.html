@@ -634,7 +634,7 @@ svg.i.xs{width:15px;height:15px}
 .game-card .lock{position:absolute;top:22px;right:22px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center}
 .game-card.locked .game-art{filter:grayscale(.85) opacity(.7)}
 /* Killer Sudoku card and its how-to-play sheet */
-.killer-game{align-items:flex-start}
+.killer-game,.featured-game{align-items:flex-start}
 .kg-art{width:84px;height:84px;border-radius:20px;background:#C2410C;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);padding:9px;flex:none;gap:0}
 .kg-art i{position:relative;margin:1px;border-radius:2px}
 .kg-art em{position:absolute;top:1px;left:2px;font:700 8px/1 var(--font);font-style:normal;color:#fff}
@@ -645,6 +645,9 @@ svg.i.xs{width:15px;height:15px}
 .kh-dots{display:flex;justify-content:center;gap:6px;margin-top:16px}
 .kh-dots i{width:7px;height:7px;border-radius:50%;background:var(--line-2)}
 .kh-dots i.on{background:var(--accent);width:18px;border-radius:4px}
+/* Classic and Killer cards: Continue / New when a game is in progress, How to play as an info button */
+.gm-actions{display:flex;align-items:center;gap:8px;margin-top:10px}
+.gm-how{margin-left:auto;color:var(--ink-3)}
 /* Leagues: league card, all-leagues ladder, standings, floating rank row, friends podium, duels, global ranking and the week results sheet. */
 .tier{flex:1;height:44px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:700;background:rgba(255,255,255,.12);opacity:.65}
 .tier.cur{background:#fff;color:#1d2433;opacity:1}
@@ -3824,12 +3827,12 @@ function freshState() {
     settings: { ...DEFAULT_SETTINGS }, duels: [], firstPlayDay: '', bestStreak: 0, lastDiff: 2,
     solvesToday: { day: '', byLevel: {} }, perfects: 0, fastest: 0, hintsUsedTotal: 0, unlockedEarly: {}, shield: '', leagueBase: 0, tier: 0, bestTier: 0, tierHistory: [], leagueResult: null, weekBump: 0,
     owned: { themes: ['classic'], fonts: ['rounded'], frames: [] }, equip: { theme: 'classic', font: 'rounded', frame: '' }, login: { last: '', idx: 0 }, adCoins: { day: '', n: 0 }, premium: false, noAds: false, premHints: { day: '', used: 0 },
-    academy: {}, techSeen: {}, skillLog: {}, pendingUnlock: null, pool: {}, dailyPuzzle: null, killerOn: false, lastKiller: 2, killerIntro: false
+    academy: {}, techSeen: {}, skillLog: {}, pendingUnlock: null, pool: {}, dailyPuzzle: null, killerOn: false, lastKiller: 2, killerIntro: false, saved: {}
   };
 }
 let S = load();
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { const f = freshState(); const m = { ...f, ...s }; m.settings = { ...DEFAULT_SETTINGS, ...s.settings }; if (!s.settings || !s.settings.themeMigrated) { m.settings.theme = 'light'; m.settings.themeMigrated = true; } if (s.tier === undefined) { m.tier = s.devTier != null ? s.devTier : s.demo ? 3 : 0; if (s.demo && !s.tierHistory) m.tierHistory = []; } if (s.bestTier === undefined) m.bestTier = Math.max(m.tier || 0, ...((m.tierHistory || []).map(h => h.to))); m.owned = { ...f.owned, ...(s.owned || {}) }; m.equip = { ...f.equip, ...(s.equip || {}) }; return m; } } catch (e) { }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { const f = freshState(); const m = { ...f, ...s }; m.settings = { ...DEFAULT_SETTINGS, ...s.settings }; if (!s.settings || !s.settings.themeMigrated) { m.settings.theme = 'light'; m.settings.themeMigrated = true; } if (s.tier === undefined) { m.tier = s.devTier != null ? s.devTier : s.demo ? 3 : 0; if (s.demo && !s.tierHistory) m.tierHistory = []; } if (s.bestTier === undefined) m.bestTier = Math.max(m.tier || 0, ...((m.tierHistory || []).map(h => h.to))); if (!s.saved && s.game && !s.game.finished) m.saved = { [s.game.variant === 'killer' ? 'killer' : 'classic']: s.game }; m.owned = { ...f.owned, ...(s.owned || {}) }; m.equip = { ...f.equip, ...(s.equip || {}) }; return m; } } catch (e) { }
   return freshState();
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
@@ -4096,6 +4099,10 @@ let G = null;
 const variantName = v => v === 'killer' ? 'Killer' : '';
 const levelLabel = (lvl, v) => (v ? variantName(v) + ' · ' : '') + LV[lvl].name;
 const levelTech = (lvl, v) => v === 'killer' ? Killer.SPEC[lvl].desc : LV[lvl].tech;
+// Each mode keeps its own unfinished game in S.saved[mode], so starting Killer never replaces a Classic game.
+const gameMode = g => g && g.variant === 'killer' ? 'killer' : 'classic';
+const savedGame = mode => { const g = S.saved && S.saved[mode]; return g && !g.finished ? g : null; };
+const gameProgress = g => { const empty = g.given.filter(x => !x).length, filled = g.values.filter((v, i) => v && !g.given[i]).length; return `${filled} of ${empty} cells`; };
 const statKey = (lvl, v) => (v ? v + '-' : '') + LV[lvl].id;
 function newGame(levelIdx, opts = {}) {
   const daily = !!opts.daily;
@@ -4116,15 +4123,23 @@ function newGame(levelIdx, opts = {}) {
   saveGame(); openGame();
 }
 function startGameFlow(levelIdx, opts = {}) {
-  const inProgress = S.game && !S.game.finished && S.game.moves > 0;
-  const same = S.game && opts.daily && S.game.daily && S.game.dayKey === opts.dayKey;
-  if (same) { resumeGame(); return; }
+  const mode = opts.variant === 'killer' ? 'killer' : 'classic', cur = savedGame(mode); // only a game of the same mode is replaced
+  const inProgress = cur && cur.moves > 0;
+  const same = cur && opts.daily && cur.daily && cur.dayKey === opts.dayKey;
+  if (same) { resumeGame(mode); return; }
   if (inProgress && S.settings.confirmRestart) {
-    confirmSheet({ title: 'Start a new game?', body: `Your ${LV[S.game.level].name}${S.game.daily ? ' daily' : ''} game at ${fmt(S.game.time)} is saved for 7 days under Continue. Starting a new one replaces it.`, ok: 'Start new game', onOk: () => beginGame(levelIdx, opts) });
+    confirmSheet({ title: 'Start a new game?', body: `Your ${levelLabel(cur.level, cur.variant)}${cur.daily ? ' daily' : ''} game at ${fmt(cur.time)} is saved under Continue. Starting a new ${mode === 'killer' ? 'Killer ' : ''}game replaces it.`, ok: 'Start new game', onOk: () => beginGame(levelIdx, opts) });
   } else beginGame(levelIdx, opts);
 }
-function resumeGame() { if (!S.game) return; G = S.game; G.paused = false; openGame(); }
-function saveGame() { if (!G) return; G.savedAt = Date.now(); S.game = G.finished ? null : G; save(); }
+function resumeGame(mode) { const g = mode ? savedGame(mode) : (S.game && !S.game.finished ? S.game : null); if (!g) return; G = g; G.paused = false; openGame(); }
+function saveGame() {
+  if (!G) return; G.savedAt = Date.now();
+  if (!S.saved) S.saved = {};
+  const mode = gameMode(G);
+  S.saved[mode] = G.finished ? null : G;
+  S.game = G.finished ? (savedGame(mode === 'killer' ? 'classic' : 'killer') || null) : G; // Home's Continue: the most recent unfinished game
+  save();
+}
 function openGame() {
   G.hintView = null; G.hint = null; if (!G.finished) G.started = true;
   $('.g-main').classList.remove('hinting'); $('#hint-panel').innerHTML = ''; $('#side-hint').innerHTML = ''; $('#side-hint').style.display = '';
@@ -4633,7 +4648,7 @@ function finishGame() {
   }
   const result = { L, t, coins, lines, xp, xpLines, score, perfect, pb, lvlCoins, before, after, replay, daily: G.daily, mistakes: G.mistakes, hints: G.hintsL2 + G.hintsL3, duelRes, best: s.best, level: G.level, variant: G.variant, academy, newFrames, needed, simple: S.completed <= ECON.intro.simpleWins };
   if (after > before && UNLOCKS.some(u => u[0] > before && u[0] <= after)) S.pendingUnlock = { from: before, to: after };
-  const finished = G; G.finished = true; S.game = null; save();
+  const finished = G; G.finished = true; if (S.saved) S.saved[gameMode(G)] = null; S.game = savedGame(gameMode(G) === 'killer' ? 'classic' : 'killer'); save();
   sound('win'); if (st.celebrations !== 'off' && st.motion !== 'reduce') confetti(st.celebrations === 'simple' ? 24 : 70);
   winSheet(result, finished);
 }
@@ -5055,10 +5070,11 @@ function killerCard() {
   const won = LV.reduce((a, L, i) => a + ((S.stats[statKey(i, 'killer')] || {}).won || 0), 0);
   const cg = [[0, 0, 1, 1], [0, 2, 2, 1], [3, 3, 2, 4], [5, 3, 4, 4]], sums = { '0,0': 11, '0,2': 9, '1,1': 14, '2,0': 8, '2,3': 15, '3,0': 6 };
   const art = cg.map((row, r) => row.map((k, c) => { const b = (dr, dc) => cg[r + dr] && cg[r + dr][c + dc] === k; return `<i style="border-top:${b(-1, 0) ? 0 : 1.5}px dashed rgba(255,255,255,.85);border-left:${b(0, -1) ? 0 : 1.5}px dashed rgba(255,255,255,.85);border-right:${b(0, 1) ? 0 : 1.5}px dashed rgba(255,255,255,.85);border-bottom:${b(1, 0) ? 0 : 1.5}px dashed rgba(255,255,255,.85)">${sums[r + ',' + c] ? `<em>${sums[r + ',' + c]}</em>` : ''}</i>`; }).join('')).join('');
+  const kg = savedGame('killer');
   return `<section class="card featured-game killer-game" style="margin-bottom:20px">
       <div class="kg-art" aria-hidden="true">${art}</div>
-      <div style="flex:1;min-width:0"><div class="chip accent" style="margin-bottom:6px">New · Sudoku variant</div><div style="font-weight:700;font-size:17px">Killer Sudoku</div><div class="muted" style="font-size:13px;margin-top:2px">Cages add up to their sums. Same six levels, hints that explain cage logic.${won ? ` ${won} solved.` : ''}</div>
-        <div class="row" style="gap:8px;margin-top:10px"><button class="btn primary sm" data-act="killer-play">Play</button><button class="btn ghost sm" data-act="killer-how">How to play</button></div></div>
+      <div style="flex:1;min-width:0">${kg ? `<div class="chip accent" style="margin-bottom:6px">In progress · ${LV[kg.level].name}</div>` : '<div class="chip accent" style="margin-bottom:6px">New · Sudoku variant</div>'}<div style="font-weight:700;font-size:17px">Killer Sudoku</div><div class="muted" style="font-size:13px;margin-top:2px">${kg ? `${fmt(kg.time)} · ${gameProgress(kg)}` : `Cages add up to their sums. Same six levels, hints that explain cage logic.${won ? ` ${won} solved.` : ''}`}</div>
+        <div class="gm-actions">${kg ? `<button class="btn primary sm" data-act="resume-mode" data-mode="killer">Continue</button><button class="btn ghost sm" data-act="killer-play">New</button>` : '<button class="btn primary sm" data-act="killer-play">Play</button>'}<button class="icon-btn gm-how" data-act="killer-how" aria-label="How to play Killer Sudoku">${ic('info', 'sm')}</button></div></div>
     </section>`;
 }
 const KILLER_HOW = [
@@ -5076,6 +5092,7 @@ function killerHow(thenPlay) {
   killerHowThenPlay = thenPlay;
 }
 let killerHowThenPlay = false;
+ACTIONS['resume-mode'] = t => resumeGame(t.dataset.mode);
 ACTIONS['killer-play'] = () => { if (!S.killerIntro) { killerSlide = 0; killerHow(true); return; } pickDifficulty('killer'); };
 ACTIONS['killer-how'] = () => { killerSlide = 0; killerHow(false); };
 ACTIONS['killer-how-step'] = t => { killerSlide = Math.max(0, Math.min(KILLER_HOW.length - 1, killerSlide + +t.dataset.d)); killerHow(killerHowThenPlay); };
@@ -5086,8 +5103,9 @@ function renderGames() {
   return `${appbar({ title: 'Games', sub: `Level ${li.level} · ${unlocked} of ${MINI.length} unlocked`, right: coinBtn() })}<div class="page">
     <section class="card featured-game" style="margin-bottom:20px">
       <div style="width:84px;height:84px;border-radius:20px;background:var(--accent);display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:10px;flex:none" aria-hidden="true">${[5, 3, '', '', 7, '', 6, '', 9].map(v => `<i style="background:rgba(255,255,255,${v ? 1 : .25});border-radius:4px;font:600 13px/19px var(--font-num);color:var(--accent);text-align:center;font-style:normal">${v}</i>`).join('')}</div>
-      <div style="flex:1;min-width:0"><div class="chip good" style="margin-bottom:6px">Available now</div><div style="font-weight:700;font-size:17px">Classic Sudoku</div><div class="muted" style="font-size:13px;margin-top:2px">Six levels, why-hints, daily challenge</div></div>
-      <button class="btn primary sm" data-act="start-new">Play</button>
+      <div style="flex:1;min-width:0">${savedGame('classic') ? `<div class="chip accent" style="margin-bottom:6px">In progress · ${levelLabel(savedGame('classic').level)}${savedGame('classic').daily ? ' daily' : ''}</div>` : '<div class="chip good" style="margin-bottom:6px">Available now</div>'}<div style="font-weight:700;font-size:17px">Classic Sudoku</div><div class="muted" style="font-size:13px;margin-top:2px">${savedGame('classic') ? `${fmt(savedGame('classic').time)} · ${gameProgress(savedGame('classic'))}` : `Six levels, why-hints, daily challenge`}</div>
+        <div class="gm-actions">${savedGame('classic') ? `<button class="btn primary sm" data-act="resume-mode" data-mode="classic">Continue</button><button class="btn ghost sm" data-act="start-new">New</button>` : '<button class="btn primary sm" data-act="start-new">Play</button>'}</div></div>
+
     </section>
     ${killerCard()}
     <div class="between" style="margin:0 4px 10px"><h2 class="h-sec">Mini-games</h2><span class="muted" style="font-size:12.5px">One new game every 4–6 weeks</span></div>
@@ -6288,7 +6306,7 @@ const DEV_ACTIONS = {
     if (v === 'sample') { loadDemo(); G = null; }
     else if (v === 'new') { S = freshState(); S.onboarded = true; S.settings = st; G = null; }
     else { loadDemo(); G = null; S.xp = xpAt(30) + 900; S.coins = 25000; S.tier = 5; S.bestTier = 5; S.tierHistory = []; S.freezes = 2; S.bestStreak = 60; devStreak(45); S.completed = 640; S.perfects = 180; S.hintTokens = 10; }
-    S.settings = st; S.game = null; showTab('home'); devRefresh({ sample: 'Sample player loaded', new: 'Brand-new player', veteran: 'Veteran loaded: Level 30, Diamond League' }[v]);
+    S.settings = st; S.game = null; S.saved = {}; showTab('home'); devRefresh({ sample: 'Sample player loaded', new: 'Brand-new player', veteran: 'Veteran loaded: Level 30, Diamond League' }[v]);
   },
   reset: () => confirmSheet({ title: 'Reset everything?', body: 'Deletes all progress, coins and history in this browser. Your settings are kept.', ok: 'Reset', danger: true, onOk: () => { const st = { ...S.settings }; S = freshState(); S.settings = st; S.onboarded = true; G = null; showTab('home'); devRefresh('Everything reset'); } })
 };

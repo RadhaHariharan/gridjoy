@@ -8,7 +8,7 @@
 .game-card .lock{position:absolute;top:22px;right:22px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center}
 .game-card.locked .game-art{filter:grayscale(.85) opacity(.7)}
 /* Killer Sudoku card and its how-to-play sheet */
-.killer-game{align-items:flex-start}
+.killer-game,.featured-game{align-items:flex-start}
 .kg-art{width:84px;height:84px;border-radius:20px;background:#C2410C;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);padding:9px;flex:none;gap:0}
 .kg-art i{position:relative;margin:1px;border-radius:2px}
 .kg-art em{position:absolute;top:1px;left:2px;font:700 8px/1 var(--font);font-style:normal;color:#fff}
@@ -19,3 +19,6 @@
 .kh-dots{display:flex;justify-content:center;gap:6px;margin-top:16px}
 .kh-dots i{width:7px;height:7px;border-radius:50%;background:var(--line-2)}
 .kh-dots i.on{background:var(--accent);width:18px;border-radius:4px}
+/* Classic and Killer cards: Continue / New when a game is in progress, How to play as an info button */
+.gm-actions{display:flex;align-items:center;gap:8px;margin-top:10px}
+.gm-how{margin-left:auto;color:var(--ink-3)}

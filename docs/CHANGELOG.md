@@ -2,6 +2,17 @@
 
 Newest first. Every task adds an entry. The format is in AGENTS.md §16.
 
+## 2026-12-02 — One saved game per mode; Continue in the Games tab
+- Classic and Killer each keep their own unfinished game (`S.saved.classic`, `S.saved.killer`). Starting a Killer game no longer replaces a Classic game in progress, and the reverse. A confirm only appears before replacing a game of the same mode, and it names the game (e.g. "Your Killer · Hard game at 1:15").
+- Games tab: the Classic and Killer cards show "In progress · level", the time and cells filled, with Continue and New. Both cards use the same layout (buttons under the text); How to play is an info button on the Killer card.
+- Home's Continue resumes the most recently played unfinished game. When you finish one, it falls back to the other mode's game.
+- Old saves move their single `S.game` into the right slot on load.
+- Files: game/setup.js (`gameMode`, `savedGame`, `gameProgress`, `resumeGame(mode)`, `saveGame`), game/outcome.js, core/state.js, screens/games.js, styles/screens/games.css, tools/dev-mode.js; AGENTS.md §5.3.
+- Rules/numbers: none.
+- Tests: added killer · each mode keeps its own game. Visual baseline updated after review for games (Classic's Play button now under its text).
+- PRD: matches "Abandoned: … the old game is kept in Continue for 7 days", per mode. The 7-day expiry itself is still not enforced (it wasn't before either).
+- Follow-ups: none.
+
 ## 2026-12-02 — Killer Sudoku (Sudoku variant)
 - New: Killer Sudoku in the Games tab, as a Sudoku variant. The PRD lists Killer under "P2: Variants", not among the mini-games. It uses the Sudoku screen, the six levels, rewards, League points, hints, Check my board and the loader.
 - Engine (`engine/killer.js`, UI-free; the worker runs it too):
