@@ -2,7 +2,7 @@
 from helpers import *
 import os, re
 
-TOPICS = ['coins', 'lower', 'xp', 'league', 'hints', 'daily', 'games', 'fair']
+TOPICS = ['coins', 'lower', 'xp', 'league', 'hints', 'daily', 'games', 'calc', 'fair']
 
 def bad_text(t):
     out = [b for b in ('${', 'undefined', 'NaN', '[object', 'Infinity') if b in t]
