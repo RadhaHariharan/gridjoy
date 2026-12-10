@@ -11,6 +11,10 @@ Open `dist/gridjoy.html` in Chrome or Safari. On a desktop you get the preview t
 - **Inspector → Dev mode**: change real saved data and simulate real wins to test any scenario, including every hint and league outcome.
 - **Inspector → Technique of the day**: today's technique, the next 7 days, and every technique the app teaches. "Show on Home" puts any of them on the Home card in the device.
 
+## Online (GitHub Pages)
+
+Every push to `main` publishes the prototype to GitHub Pages through `.github/workflows/pages.yml` (it runs `npm run check` and `npm run build`, then serves `dist/gridjoy.html` as `index.html`). One-time setup: repository **Settings → Pages → Source: GitHub Actions**. The site is public even if the repository is private.
+
 ## Develop
 
 ```
