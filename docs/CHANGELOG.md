@@ -2,6 +2,14 @@
 
 Newest first. Every task adds an entry. The format is in AGENTS.md §16.
 
+## 2026-12-10 — Publish the prototype on GitHub Pages
+- New GitHub Actions workflow: every push to `main` (or a manual run) runs `npm run check`, builds `dist/gridjoy.html` and publishes it as the Pages site's `index.html`. Only the built prototype is published, not the PRD or the source.
+- Files: .github/workflows/pages.yml (new); README ("Online (GitHub Pages)"); AGENTS.md §3.
+- Rules/numbers: none.
+- Tests: no app change, no visual change. On a Linux machine 31 of 33 pass; the same 2 fail without this change too: `copy · text follows config` ("150 coins") and `visual · screens match baseline` (all 64 screens differ, so most likely font rendering against the Mac baselines).
+- PRD: n/a.
+- Follow-ups: the repository owner must set Settings → Pages → Source to "GitHub Actions". Pages on a private repository needs a paid GitHub plan; otherwise make the repository public.
+
 ## 2026-12-02 — Hints and grading: Hidden Pair, Hidden Triple, Swordfish, XY-Wing
 - Hints now explain 11 techniques. New: Hidden Pair, Hidden Triple, Swordfish and XY-Wing, each with its cells highlighted and a plain explanation.
 - Grades are now: 0 singles · 1 Pointing, Naked or Hidden Pair · 2 Box-Line Reduction or a Naked or Hidden Triple · 3 X-Wing or Swordfish · 4 XY-Wing · 5 beyond (chains, coloring).

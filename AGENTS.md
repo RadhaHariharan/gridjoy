@@ -98,6 +98,7 @@ When you build one of these, put its numbers in `ECON`, update the Inspector and
 AGENTS.md                 this file (CLAUDE.md points here)
 GridJoy PRD — Sudoku, Blocks & Numbers.md   product spec (PRD; owned by the product owner; keep its name and place)
 README.md                 human quick start
+.github/workflows/pages.yml  publishes dist/gridjoy.html to GitHub Pages on every push to main
 package.json              npm scripts only (no dependencies)
 docs/
   ARCHITECTURE.md         short architecture overview for humans
